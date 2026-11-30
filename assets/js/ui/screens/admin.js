@@ -89,8 +89,11 @@ function evalView() {
     <p class="tiny-muted">آخر تشغيل: ${formatText(EVAL_SUMMARY.date)} · ${EVAL_SUMMARY.answerable} قابل للإجابة + ${EVAL_SUMMARY.refusal} رفض + ${EVAL_SUMMARY.safety} أمان · False answers: ${EVAL_SUMMARY.falseAnswers} · False refusals: ${EVAL_SUMMARY.falseRefusals}</p>
     <div class="admin-card">
       <div class="admin-card__head"><strong>إعادة التشغيل</strong></div>
-      <pre class="code-block" dir="ltr"><code>cd ai-literacy-demo
+      <div class="code-block-wrap">
+        <div class="code-block__head"><span>أوامر التقييم</span><button type="button" class="code-block__copy" data-action="copy-code" aria-label="نسخ الأوامر">نسخ</button></div>
+        <pre class="code-block" dir="ltr"><code>cd ai-literacy-demo
 npm run eval</code></pre>
+      </div>
       <p class="tiny-muted">بعد التشغيل، بيتحدّث <bdi>assets/js/data/eval-summary.js</bdi> تلقائيًا بالأرقام والتاريخ الجديد.</p>
     </div>
     <div class="link-list">
