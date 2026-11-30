@@ -91,18 +91,22 @@ function answerBody(msg) {
   const isSafety = msg.kind === 'safety';
   const isRefusal = msg.kind === 'refusal';
   return `<div class="msg__bubble ${isSafety ? 'msg__bubble--safety' : isRefusal ? 'msg__bubble--refusal' : ''}" data-readable>
-    ${isSafety ? `<div class="msg__flag msg__flag--safety">${icon('shield', 15)} حد أمان</div>` : ''}
+    ${isSafety ? `<div class="msg__flag msg__flag--safety">${icon('shield', 15)} دعم فوري</div>` : ''}
     ${isRefusal ? `<div class="msg__flag msg__flag--refusal">${icon('info', 15)} مش متأكد</div>` : ''}
     <p class="msg__text">${formatText(msg.text || '')}</p>
+    ${isSafety ? `<div class="msg__safety-actions">
+      <a class="msg__safety-action" href="tel:123">${icon('info', 14)} اتصال بالإسعاف 123</a>
+      <a class="msg__safety-action" href="tel:16328">${icon('info', 14)} دعم الصحة النفسية 16328</a>
+    </div>` : ''}
     ${msg.bullets?.length ? `<ul class="msg__list">${msg.bullets.map((item) => `<li>${formatText(item)}</li>`).join('')}</ul>` : ''}
     ${msg.steps?.length ? `<div class="msg__steps-label">خطوات عملية</div><ol class="msg__steps">${msg.steps.map((item) => `<li>${formatText(item)}</li>`).join('')}</ol>` : ''}
     ${msg.caution ? `<div class="msg__caution">${icon('info', 14)} ${formatText(msg.caution)}</div>` : ''}
     ${msg.sources?.length ? sourceChips(msg.sources) : ''}
     ${msg.related?.length ? relatedChips(msg.related) : ''}
     ${msg.suggestions?.length && msg.kind !== 'safety' ? `<div class="msg__suggestions"><span>جرّب:</span>${msg.suggestions.slice(0, 4).map((q) => `<button type="button" class="chip chip--suggest" data-action="ask" data-question="${escapeAttr(q)}">${formatText(q)}</button>`).join('')}</div>` : ''}
-    ${whyPanel(msg)}
+    ${isSafety ? '' : whyPanel(msg)}
   </div>
-  ${feedbackRow(msg)}
+  ${isSafety ? '' : feedbackRow(msg)}
   ${msg.askAhmed ? `<button type="button" class="ask-ahmed-btn" data-action="queue-ahmed">${icon('mic', 15)} ابعت سؤالك لأحمد</button>` : ''}`;
 }
 
@@ -124,12 +128,13 @@ export function renderChat(state, ui) {
   const messages = state.chat.messages || [];
   const mode = PERSONA.modes[state.settings.personaMode] || PERSONA.modes.B;
   const lastUser = [...messages].reverse().find((msg) => msg.role === 'user');
+  const lastAssistant = [...messages].reverse().find((msg) => msg.role === 'assistant');
   const header = chatHeader(state);
   const main = `<div class="chat-scroll" id="chat-scroll" aria-live="polite">
     ${messages.length === 0 ? welcomeCard(state) : ''}
     ${messages.map(messageHtml).join('')}
     ${ui.chat.typing ? typingIndicator() : ''}
-    ${messages.length > 0 ? `<div class="chat-bottom-note">${icon('info', 13)} الإجابات من مصادر موثوقة، ولو مش متأكد بيعتذر. ${formatText(PERSONA.shortDisclosure)}</div>` : ''}
+    ${messages.length > 0 && lastAssistant?.kind !== 'safety' ? `<div class="chat-bottom-note">${icon('info', 13)} الإجابات من مصادر موثوقة، ولو مش متأكد بيعتذر. ${formatText(PERSONA.shortDisclosure)}</div>` : ''}
   </div>
   <div class="chat-composer-wrap">
     ${state.settings.personaMode === 'C' && lastUser ? `<button type="button" class="ask-ahmed-strip" data-action="queue-ahmed">${icon('mic', 14)} سؤالك مش لاقي إجابة؟ ابعت لأحمد <span>طابور تجريبي</span></button>` : ''}

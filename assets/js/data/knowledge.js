@@ -12,6 +12,10 @@ const S = {
   openaiPrivacy: { title: 'OpenAI Privacy Policy', url: 'https://openai.com/policies/privacy-policy/', publisher: 'OpenAI', last_verified: '2026-11' },
   openaiFineTuning: { title: 'OpenAI Fine-tuning', url: 'https://platform.openai.com/docs/guides/fine-tuning', publisher: 'OpenAI', last_verified: '2026-11' },
   openaiTokenizer: { title: 'OpenAI Tokenizer', url: 'https://platform.openai.com/tokenizer', publisher: 'OpenAI', last_verified: '2026-11' },
+  openaiImages: { title: 'OpenAI — Image generation guide', url: 'https://platform.openai.com/docs/guides/images', publisher: 'OpenAI', last_verified: '2026-11' },
+  openaiSora: { title: 'OpenAI Sora', url: 'https://openai.com/sora/', publisher: 'OpenAI', last_verified: '2026-11' },
+  googleVeo: { title: 'Google DeepMind — Veo', url: 'https://deepmind.google/models/veo/', publisher: 'Google DeepMind', last_verified: '2026-11' },
+  adobeFirefly: { title: 'Adobe Firefly', url: 'https://www.adobe.com/products/firefly.html', publisher: 'Adobe', last_verified: '2026-11' },
   anthropic: { title: 'Anthropic — الموقع الرسمي', url: 'https://www.anthropic.com/', publisher: 'Anthropic', last_verified: '2026-11' },
   anthropicPrompt: { title: 'Prompt engineering overview', url: 'https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview', publisher: 'Anthropic', last_verified: '2026-11' },
   anthropicAgents: { title: 'Building effective agents', url: 'https://www.anthropic.com/research/building-effective-agents', publisher: 'Anthropic', last_verified: '2026-11' },
@@ -50,7 +54,7 @@ export const KNOWLEDGE = [
   {
     id: 'what-is-ai',
     title: 'إيه هو الذكاء الاصطناعي؟',
-    aliases: ['الذكاء الاصطناعي', 'AI', 'ذكاء صناعي', 'يعني إيه AI', 'يعني ايه ذكاء اصطناعي'],
+    aliases: ['الذكاء الاصطناعي', 'AI', 'ذكاء صناعي', 'يعني إيه AI', 'يعني ايه ذكاء اصطناعي', 'what is ai', 'what is artificial intelligence'],
     keywords: ['تعريف', 'أساسيات', 'برنامج', 'بيتعلم', 'بيانات', 'أمثلة'],
     category: 'basics',
     short_answer: 'الذكاء الاصطناعي هو برنامج بيتعلم من بيانات كتير ويستخدمها في مهام زي الفهم والتلخيص والتوليد. مش روبوت ومش سحر، وأحيانًا بيغلط.',
@@ -224,6 +228,58 @@ export const KNOWLEDGE = [
     last_verified: '2026-11'
   },
   {
+    id: 'ai-images',
+    title: 'توليد الصور بالذكاء الاصطناعي',
+    aliases: ['اعمل صور بالذكاء الاصطناعي', 'إزاي أعمل صور بالAI', 'ازاي اعمل صور', 'توليد صور', 'صور بالAI', 'AI images', 'midjourney', 'dall-e', 'dalle', 'imagen', 'firefly', 'ميدجورني'],
+    keywords: ['صور', 'صورة', 'توليد', 'وصف', 'برومبت', 'ستايل', 'إضاءة', 'مقاس', 'أدوات', 'حقوق', 'استخدام تجاري'],
+    category: 'generative',
+    short_answer: 'تقدر تعمل صور بالـAI بأدوات زي ChatGPT (DALL·E) أو Midjourney أو Adobe Firefly. ابدأ بوصف واضح: الموضوع، الأسلوب، الإضاءة، والمقاس. جرّب كذا نسخة، وراجع الحقوق قبل الاستخدام التجاري.',
+    details: [
+      'الأداة بتحوّل وصف نصي لصورة، مش بتفهم نيتك لوحدها.',
+      'الوصف الحلو يحدد الموضوع + الأسلوب (واقعي/رسم) + الإضاءة + زاوية الكاميرا + المقاس.',
+      'مثال: «صورة واقعية لكوب قهوة على ترابيزة خشب، إضاءة نافذة دافئة، خلفية ضبابية، مقاس مربع».',
+      'ممكن تحتاج تعديل أو تكبير جودة أو إزالة عناصر بعد التوليد.',
+      'متستخدمش صورة شخص حقيقي أو علامة تجارية بدون موافقة، وراجع شروط الاستخدام.'
+    ],
+    steps: [
+      'اختار أداة مناسبة للصور (ChatGPT/DALL·E أو Midjourney أو Firefly).',
+      'اكتب وصف فيه الموضوع والأسلوب والإضاءة والمقاس.',
+      'اطلب 3-4 نسخ بزوايا مختلفة، واختار الأقرب.',
+      'عدّل الوصف أو استخدم أدوات التحرير لإصلاح التفاصيل.',
+      'راجع حقوق الاستخدام قبل النشر أو البيع.'
+    ],
+    sources: [S.openaiImages, S.adobeFirefly],
+    related: ['generative-ai', 'prompt-basics', 'copyright'],
+    caution: 'الاستخدام التجاري وحقوق الصور بيختلفوا حسب الأداة والبلد؛ راجع الشروط الرسمية.',
+    last_verified: '2026-11'
+  },
+  {
+    id: 'ai-video',
+    title: 'توليد الفيديو بالذكاء الاصطناعي',
+    aliases: ['اعمل فيديو بالAI', 'إزاي أعمل فيديو بالذكاء الاصطناعي', 'ازاي اعمل فيديو', 'توليد فيديو', 'فيديو بالAI', 'AI video', 'sora', 'veo', 'runway', 'فيديو AI'],
+    keywords: ['فيديو', 'مقطع', 'توليد', 'مشهد', 'حركة', 'كاميرا', 'إضاءة', 'أدوات', 'حقوق', 'موافقة'],
+    category: 'generative',
+    short_answer: 'تقدر تعمل فيديو قصير بالـAI بأدوات زي Sora أو Veo أو Runway. ابدأ بمشهد 5–10 ثواني، وحدد الحركة والكاميرا والإضاءة. راجع الجودة والحقوق، ومتستخدمش أشخاص حقيقيين بدون موافقة.',
+    details: [
+      'أدوات الفيديو بتحوّل وصف أو صورة لمقطع قصير؛ مش بديل عن مونتاج كامل.',
+      'الوصف الحلو يحدد المشهد، حركة الكاميرا، الإضاءة، ومدة المقطع.',
+      'مثال: «مشهد سينمائي 5 ثواني لطفل بيجري في شارع مصري وقت الغروب، كاميرا بتتحرك ببطء، إضاءة دافئة».',
+      'الجودة ممكن تتأثر في الأيدي والنصوص والحركة السريعة، فجرّب أكتر من نسخة.',
+      'راجع الحقوق والعلامة المائية والتكلفة، ومتستخدمش وجه أو صوت شخص حقيقي بدون موافقة.'
+    ],
+    steps: [
+      'اختار أداة فيديو مناسبة (Sora أو Veo أو Runway).',
+      'اكتب مشهد قصير: المكان، الشخص/العنصر، الحركة، الكاميرا، والإضاءة.',
+      'اطلب نسختين أو ثلاثة، وقارن الاستمرارية والتفاصيل.',
+      'اختار أفضل نسخة، وعدّلها في تطبيق مونتاج لو محتاج.',
+      'راجع الحقوق والاستخدام التجاري قبل النشر.'
+    ],
+    sources: [S.openaiSora, S.googleVeo],
+    related: ['ai-images', 'deepfakes', 'copyright'],
+    caution: 'جودة الفيديو ومدته وتكلفته بتختلف حسب الأداة؛ راجع المصدر الرسمي.',
+    last_verified: '2026-11'
+  },
+  {
     id: 'jobs',
     title: 'الـAI والشغل',
     aliases: ['شغلي', 'وظائف', 'مستقبل الشغل', 'jobs', 'بطالة'],
@@ -301,6 +357,24 @@ export const KNOWLEDGE = [
     ],
     sources: [S.openaiPricing, S.anthropicPricing, S.geminiPricing],
     related: ['chatgpt', 'llm', 'fine-tuning'],
+    last_verified: '2026-11'
+  },
+  {
+    id: 'prompt-definition',
+    title: 'برومبت: تعريف',
+    aliases: ['يعني ايه برومبت', 'يعني إيه برومبت', 'ما هو البرومبت', 'تعريف البرومبت', 'what is prompt'],
+    keywords: ['تعريف', 'برومبت', 'prompt', 'تعليمات', 'أداة'],
+    category: 'prompting',
+    definition: true,
+    short_answer: 'البرومبت هو الطلب أو التعليمات اللي بتكتبها لأداة AI عشان تنفذ مهمة. لما يكون واضح ومحدد، الناتج بيبقى أقرب للي عايزه.',
+    details: [
+      'البرومبت مش سؤال في امتحان؛ هو تعليمات بتوجه الأداة.',
+      'بيشمل غالبًا: الهدف، السياق، شكل الناتج، والقيود.',
+      'البرومبت الواضح بيقلل التخمين، لكنه مش ضمان إن الناتج صح.',
+      'تقدر تطوره بالتعديل وطلب بدائل ونقد.'
+    ],
+    sources: [S.openaiPrompt, S.anthropicPrompt],
+    related: ['prompt-basics', 'prompt-context', 'prompt-format'],
     last_verified: '2026-11'
   },
   {
@@ -419,7 +493,7 @@ export const KNOWLEDGE = [
     id: 'prompt-constraints',
     title: 'القيود في البرومبت',
     aliases: ['قيود', 'نبرة', 'ممنوع', 'لازم', 'constraints', 'كلام'],
-    keywords: ['قيود', 'نبرة', 'طول', 'ممنوع', 'لازم', 'كلام', 'constraints'],
+    keywords: ['قيود', 'نبرة', 'طول', 'ممنوع', 'لازم', 'كلام', 'الردود العامة', 'constraints'],
     category: 'prompting',
     short_answer: 'القيود هي الحدود: الطول، النبرة، اللغة، ممنوع إيه، لازم يكون فيه إيه. بتمنع الردود العامة.',
     details: [

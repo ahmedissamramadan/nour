@@ -68,6 +68,7 @@ npm run audit:brand  # فحص الهوية والألوان والخطوط وه�
 
 ```bash
 NODE_PATH=/path/to/node_modules node scripts/e2e.cjs
+NODE_PATH=/path/to/node_modules node scripts/acceptance-fixes.cjs
 ```
 
 ---
@@ -77,8 +78,9 @@ NODE_PATH=/path/to/node_modules node scripts/e2e.cjs
 | الفحص | النتيجة |
 |---|---:|
 | E2E | 94/94 |
+| فحص قبول الإصلاحات | 60/60 |
 | أخطاء Console/Page | 0 |
-| RAG | 100% — 105/105 إجابة، 25/25 رفض |
+| RAG | Top-1 114/114 · رفض 25/25 · أمان 5/5 على 144 سؤالًا |
 | Brand audit | 11/11 |
 | مقاسات | 390 / 320 / 206 |
 | Offline reload | ناجح |

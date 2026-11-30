@@ -81,17 +81,17 @@ function eventsView(state) {
 function evalView() {
   return `<section class="admin-section">
     <div class="eval-grid">
-      <div><strong>${EVAL_SUMMARY.top1}%</strong><span>Top-1</span></div>
-      <div><strong>${EVAL_SUMMARY.top3}%</strong><span>Top-3</span></div>
-      <div><strong>${EVAL_SUMMARY.refusalCorrect}%</strong><span>رفض صحيح</span></div>
-      <div><strong>${EVAL_SUMMARY.questions}</strong><span>سؤال</span></div>
+      <div><strong>${EVAL_SUMMARY.top1Pass}/${EVAL_SUMMARY.answerable}</strong><span>Top-1</span></div>
+      <div><strong>${EVAL_SUMMARY.top3Pass}/${EVAL_SUMMARY.answerable}</strong><span>Top-3</span></div>
+      <div><strong>${EVAL_SUMMARY.refusalPass}/${EVAL_SUMMARY.refusal}</strong><span>رفض صحيح</span></div>
+      <div><strong>${EVAL_SUMMARY.safetyPass}/${EVAL_SUMMARY.safety}</strong><span>أمان نفسي</span></div>
     </div>
-    <p class="tiny-muted">آخر تشغيل: ${formatText(EVAL_SUMMARY.date)} · ${EVAL_SUMMARY.answerable} قابل للإجابة + ${EVAL_SUMMARY.refusal} رفض · False answers: ${EVAL_SUMMARY.falseAnswers} · False refusals: ${EVAL_SUMMARY.falseRefusals}</p>
+    <p class="tiny-muted">آخر تشغيل: ${formatText(EVAL_SUMMARY.date)} · ${EVAL_SUMMARY.answerable} قابل للإجابة + ${EVAL_SUMMARY.refusal} رفض + ${EVAL_SUMMARY.safety} أمان · False answers: ${EVAL_SUMMARY.falseAnswers} · False refusals: ${EVAL_SUMMARY.falseRefusals}</p>
     <div class="admin-card">
       <div class="admin-card__head"><strong>إعادة التشغيل</strong></div>
       <pre class="code-block" dir="ltr"><code>cd ai-literacy-demo
 npm run eval</code></pre>
-      <p class="tiny-muted">بعد التشغيل، حدّث <bdi>assets/js/data/eval-summary.js</bdi> بالأرقام الجديدة.</p>
+      <p class="tiny-muted">بعد التشغيل، بيتحدّث <bdi>assets/js/data/eval-summary.js</bdi> تلقائيًا بالأرقام والتاريخ الجديد.</p>
     </div>
     <div class="link-list">
       <a class="link-row" href="${EVAL_SUMMARY.report}" target="_blank" rel="noopener"><span>${icon('book', 18)} تقرير التقييم</span>${icon('external', 15)}</a>

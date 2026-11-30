@@ -93,13 +93,17 @@ function renderTaskStep(step, ui) {
 function renderQuizStep(step, ui) {
   const answers = ui.lesson.quizAnswers || {};
   const answeredCount = Object.keys(answers).length;
-  const score = Math.round((step.questions.filter((q, i) => answers[q.id] === q.correct).length / step.questions.length) * 100);
+  const correctCount = step.questions.filter((q) => answers[q.id] === q.correct).length;
+  const score = Math.round((correctCount / step.questions.length) * 100);
+  const tally = answeredCount
+    ? `${correctCount} من ${answeredCount} صح${answeredCount === step.questions.length ? ` · ${score}%` : ''}`
+    : 'لسه ما جاوبتش';
   return `<div class="lesson-step">
     <div class="lesson-step__head">
       <span class="step-badge step-badge--quiz">${icon('question', 15)} اختبار</span>
       <h2>${formatText(step.title)}</h2>
     </div>
-    <div class="quiz-meta"><span>${answeredCount}/${step.questions.length} إجابات</span><span>${answeredCount === step.questions.length ? `نتيجتك: ${score}%` : 'جاوب كل الأسئلة'}</span></div>
+    <div class="quiz-meta"><span>${answeredCount}/${step.questions.length} إجابات</span><span>${tally}</span></div>
     <div class="quiz-list">
       ${step.questions.map((q, qi) => {
         const answered = answers[q.id] !== undefined;
@@ -208,8 +212,11 @@ export function renderLesson(state, ui, lessonId) {
   const isLast = ui.lesson.stepIndex === lesson.steps.length - 1;
   const isReview = progress?.status === 'done';
   const taskAnswered = ui.lesson.taskAnswer !== null && ui.lesson.taskAnswer !== undefined;
+  const taskCorrect = step.type === 'task'
+    ? Boolean(step.options.find((option) => option.id === ui.lesson.taskAnswer)?.correct)
+    : false;
   const quizAnswered = step.type === 'quiz' ? step.questions.every((q) => ui.lesson.quizAnswers?.[q.id] !== undefined) : true;
-  const nextDisabled = (step.type === 'task' && !taskAnswered) || (step.type === 'quiz' && !quizAnswered);
+  const nextDisabled = (step.type === 'task' && !taskCorrect) || (step.type === 'quiz' && !quizAnswered);
   const quizPercent = step.type === 'quiz'
     ? Math.round((step.questions.filter((q) => ui.lesson.quizAnswers?.[q.id] === q.correct).length / step.questions.length) * 100)
     : (ui.lesson.quizPercent || progress?.quizScore || 0);
@@ -225,7 +232,7 @@ export function renderLesson(state, ui, lessonId) {
     ${isReview ? `<div class="review-banner">${icon('eye', 15)} وضع المراجعة — مش هتاخد XP تاني.</div>` : ''}
     ${stepHtml}
     <div class="lesson-footer">
-      ${nextDisabled ? `<p class="lesson-footer__hint">${step.type === 'quiz' ? 'جاوب كل الأسئلة عشان تكمل.' : 'اختار إجابة عشان تكمل.'}</p>` : ''}
+      ${nextDisabled ? `<p class="lesson-footer__hint">${step.type === 'quiz' ? 'جاوب كل الأسئلة عشان تكمل.' : taskAnswered ? 'الإجابة دي مش صح. جرّب اختيار تاني عشان تكمل.' : 'اختار الإجابة الصح عشان تكمل.'}</p>` : ''}
       <button type="button" class="btn btn--primary btn--lg" data-action="lesson-next" ${nextDisabled ? 'disabled' : ''}>
         ${isLast ? (isReview ? 'ارجع للرحلة' : `خلص الدرس +${lesson.xp} XP`) : 'التالي'} ${icon(isLast ? 'check' : 'arrowRight', 18)}
       </button>

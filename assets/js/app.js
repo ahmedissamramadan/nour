@@ -629,9 +629,16 @@ function handleAction(actionEl, event) {
         render();
         return;
       }
-      if (step.type === 'task' && (ui.lesson.taskAnswer === null || ui.lesson.taskAnswer === undefined)) {
-        showToast('اختار إجابة الأول.', 'warn');
-        return;
+      if (step.type === 'task') {
+        const picked = step.options?.find((option) => option.id === ui.lesson.taskAnswer);
+        if (!picked) {
+          showToast('اختار إجابة الأول.', 'warn');
+          return;
+        }
+        if (!picked.correct) {
+          showToast('الإجابة دي مش صح. جرّب اختيار تاني عشان تكمل.', 'warn');
+          return;
+        }
       }
       if (step.type === 'quiz') {
         const allAnswered = step.questions.every((q) => ui.lesson.quizAnswers?.[q.id] !== undefined);
@@ -748,6 +755,12 @@ function handleAction(actionEl, event) {
       const target = document.querySelector(actionEl.dataset.target);
       if (!target) return;
       copyText(target.textContent).then((ok) => showToast(ok ? 'تم نسخ البرومبت. الصقه في الأداة.' : 'تعذر النسخ. جرّب تحدد النص يدويًا.', ok ? 'success' : 'warn'));
+      return;
+    }
+    case 'copy-code': {
+      const code = actionEl.closest('.code-block-wrap')?.querySelector('code')?.textContent || '';
+      if (!code) return;
+      copyText(code).then((ok) => showToast(ok ? 'تم نسخ القالب كامل.' : 'تعذر النسخ. جرّب تحدد النص يدويًا.', ok ? 'success' : 'warn'));
       return;
     }
     case 'copy-summary': {

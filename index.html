@@ -74,21 +74,28 @@
   </style>
   <script>
     (function () {
+      var isFileProtocol = location.protocol === 'file:';
       function showBootError(message) {
         var app = document.getElementById('app');
         if (!app || !app.querySelector('.boot-splash')) return;
+        var hint = isFileProtocol
+          ? 'التجربة مش هتشتغل لما تفتح الملف مباشرة. شغّل سيرفر محلي من فولدر المشروع (مثلاً python3 -m http.server 8123) وافتح http://127.0.0.1:8123/.'
+          : 'في حاجة منعت تحميل التجربة. جرّب إعادة المحاولة، ولو المشكلة فضلت اتأكد من الاتصال بالإنترنت.';
         app.innerHTML = '<div class="boot-splash boot-error" role="alert">' +
           '<img src="./assets/icons/icon-192.png" width="72" height="72" alt="" />' +
           '<strong>مش قادرين نفتح التجربة</strong>' +
-          '<span>جرّب تحديث الصفحة. لو المشكلة فضلت، شغّل الديمو من سيرفر محلي (مش file://).</span>' +
-          '<button type="button" onclick="location.reload()">حدّث الصفحة</button>' +
+          '<span>' + hint + '</span>' +
+          '<button type="button" onclick="location.reload()">إعادة المحاولة</button>' +
           '<details><summary>تفاصيل للفريق</summary><pre></pre></details>' +
           '</div>';
         var pre = app.querySelector('pre');
         if (pre) pre.textContent = String(message || 'خطأ غير معروف');
       }
       window.addEventListener('error', function (event) {
-        showBootError(event.message || (event.target && event.target.src) || 'خطأ في تحميل الملفات');
+        var target = event.target;
+        // فشل صورة أو خط أو stylesheet مش معناه إن التطبيق فشل في البوت.
+        if (target && target !== window && ['IMG', 'LINK', 'SOURCE', 'VIDEO', 'AUDIO'].includes(target.tagName)) return;
+        showBootError(event.message || (target && (target.src || target.href)) || 'خطأ في تحميل الملفات');
       }, true);
       window.addEventListener('unhandledrejection', function (event) {
         showBootError((event.reason && (event.reason.stack || event.reason.message)) || event.reason);

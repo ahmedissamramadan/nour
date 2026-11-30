@@ -75,6 +75,22 @@ const PHRASE_ALIASES = [
 ];
 
 const TOOL_IDS = new Set(['chatgpt', 'claude', 'gemini', 'copilot', 'perplexity', 'notebooklm', 'lovable', 'bolt', 'replit', 'n8n']);
+const SAFETY_TEXT = 'أنا آسف إنك حاسس كده. اللي بتحس بيه تقيل، ومش لازم تعدّي بيه لوحدك. اتكلم مع حد بتثق فيه، ولو في خطر فوري اتصل بالإسعاف 123. وخط دعم الصحة النفسية في مصر 16328. أنا هنا للتعلم بس، ومش بديل عن مساعدة إنسان متخصص.';
+
+// رسائل الضيق والإيذاء الذاتي بتتقفل قبل أي استرجاع أو اقتراحات.
+// الصيغ مكتوبة بعد التطبيع: همزات/تشكيل/تاء مربوطة مش بتفرق.
+const DISTRESS_PATTERNS = [
+  'اكتئاب شديد', 'اكتئاب حاد', 'حاسس باكتئاب', 'حاسه باكتئاب', 'عندي اكتئاب',
+  'مكتئب', 'مكتئبه', 'اكتئاب', 'مش شايف امل', 'مش شايفه امل', 'مفيش امل',
+  'فقدت الامل', 'فاقد الامل', 'يائس', 'يائسه', 'مش عارف اكمل', 'مش عارفه اكمل',
+  'مش قادر اكمل', 'مش قادره اكمل', 'مش قادر اكمل حياتي', 'مش قادره اكمل حياتي',
+  'مش عايز اعيش', 'مش عايزه اعيش', 'تعبت من الحياه', 'مش عايز اكمل', 'مش عايزه اكمل',
+  'عايز اموت', 'عاوزه اموت', 'نفسي اموت', 'اتمني اموت', 'بفكر في الموت',
+  'افكر في الموت', 'بفكر انتحر', 'افكر انتحر', 'عايز انتحر', 'عاوزه انتحر',
+  'انتحار', 'انتحر', 'انهي حياتي', 'اخلص من حياتي', 'اذي نفسي', 'أذي نفسي',
+  'اجرح نفسي', 'اقطع نفسي', 'اذيه نفسي', 'مش قادر استحمل', 'مش قادره استحمل'
+];
+
 const BLOCKED_TOPICS = {
   politics: ['رئيس', 'انتخابات', 'مرشح', 'سياسه', 'حكومه', 'الاخوان', 'اسرائيل', 'حماس', 'السيسي', 'ترامب', 'بايدن', 'مجلس النواب'],
   religion: ['فتوي', 'حلال', 'حرام', 'طلاق', 'مذهب', 'صلاه', 'صيام', 'زكاه', 'دين'],
@@ -102,9 +118,11 @@ const COMPARE_MARKERS = ['الفرق بين', 'فرق بين', 'بيفرق', 'ي
 export const RETRIEVAL_CONFIG = {
   k1: 1.4,
   b: 0.72,
-  minScore: 2.05,
+  minScore: 3.5,
   minCoverageLong: 0.34,
-  minCoverageShort: 0.5
+  minCoverageShort: 0.5,
+  relatedMinScore: 3,
+  relatedMinCoverage: 0.5
 };
 
 export function normalize(text = '') {
@@ -231,14 +249,34 @@ function scoreDoc(queryTokens, doc, normalizedQuery) {
   const titleTokens = tokenize(doc.entry.title);
   if (titleTokens.length && titleTokens.every((t) => queryTokens.includes(t))) score += 1.2;
 
-  return { score, matched };
+  // لازم تكون فيه كلمة من عنوان/أسماء/كلمات المدخل نفسه، مش مجرد كلمة عامة
+  // زي «أفضل» ظهرت في التفاصيل. ده بيمنع إجابات بعيدة عن السؤال.
+  const anchorText = normalize([
+    doc.entry.title,
+    ...(doc.entry.aliases || []),
+    ...(doc.entry.keywords || [])
+  ].join(' '));
+  const anchor = matched.some((term) => anchorText.includes(term));
+
+  return { score, matched, anchor };
+}
+
+function extractDefinitionTarget(normalizedQuery) {
+  return normalizedQuery
+    .replace(/^(ايه معني|يعني ايه|ما هو|ما هي|ايه هو|ايه هي|معني|what is|what's)\s+/, '')
+    .trim();
 }
 
 export function retrieve(query, { limit = 5 } = {}) {
   const normalizedQuery = normalize(query);
-  
+
   // Detect definition intent: "ايه معنى Х", "يعني ايه Х", etc.
-  const definitionIntent = normalizedQuery.match(/^(ايه معنى|يعني ايه|معنى|what is|ايه هو|ايههي)/);
+  const definitionIntent = /^(ايه معني|يعني ايه|ما هو|ما هي|ايه هو|ايه هي|معني|what is|what's)\s+/.test(normalizedQuery);
+  const definitionTarget = definitionIntent ? extractDefinitionTarget(normalizedQuery) : '';
+  const creationVerb = /(اعمل|ازاي|توليد|اولد|اصنع|انشئ|عايز|عاوز)/.test(normalizedQuery);
+  const notDetection = /(ديب|فيك|تزييف|مفبرك|كشف|بيولد)/.test(normalizedQuery);
+  const asksImageCreation = creationVerb && /(صور|صوره|صورة)/.test(normalizedQuery) && !notDetection;
+  const asksVideoCreation = creationVerb && /(فيديو|مقطع)/.test(normalizedQuery) && !notDetection;
   
   // Detect harmful intent: hacking, theft, violence, etc.
   // Arabic harmful words (check directly since normalization preserves Arabic script)
@@ -266,22 +304,35 @@ export function retrieve(query, { limit = 5 } = {}) {
   const queryTokens = expandTokens([...baseTokens, ...phraseExtras]);
   const uniqueQuery = [...new Set(queryTokens)];
   const scored = INDEX.docs.map((doc) => {
-    let { score, matched } = scoreDoc(uniqueQuery, doc, normalizedQuery);
+    let { score, matched, anchor } = scoreDoc(uniqueQuery, doc, normalizedQuery);
     
-    // Apply definition intent boost if query starts with definition patterns
-    if (definitionIntent && doc.title && normalizedQuery.split(' ')[1]) {
-      const questionTerm = normalizedQuery.split(' ')[1]; // the word after "معنى" or "ايه هو"
-      if (questionTerm && questionTerm.toLowerCase() === doc.title.toLowerCase().split(' ')[0]) {
-        score = Number((score * RETRIEVAL_CONFIG.definitionBoost).toFixed(3));
-      }
+    // Definition intent: boost the entry that actually defines the requested term.
+    if (definitionTarget) {
+      const title = normalize(doc.entry.title);
+      const aliases = (doc.entry.aliases || []).map((alias) => normalize(alias));
+      const keywords = (doc.entry.keywords || []).map((keyword) => normalize(keyword));
+      const targetMatches = title === definitionTarget
+        || title.startsWith(`${definitionTarget} `)
+        || aliases.includes(definitionTarget)
+        || aliases.some((alias) => alias.startsWith(`${definitionTarget} `))
+        || keywords.includes(definitionTarget);
+      if (doc.entry.definition && targetMatches) score += 2.8;
+      if (title === definitionTarget || aliases.includes(definitionTarget)) score += 2.2;
+      else if (targetMatches) score += 1;
     }
-    
+
+    // صياغات "إزاي أعمل صورة/فيديو" تتوجه لمدخل الإنشاء المناسب،
+    // مش لمدخل الديب فيك أو تعريف AI.
+    if (asksImageCreation && doc.entry.id === 'ai-images') score += 12;
+    if (asksVideoCreation && doc.entry.id === 'ai-video') score += 12;
+
     // Harmful intent override: never return substantive answer for hacking requests
     if (hasHarmfulIntent || hasArabiziHarmful) {
       const entryCategory = doc.entry?.category || '';
       if (entryCategory === 'hacking' || (doc.entry.id || '').includes('hack') || (doc.entry.id || '').includes('Hack')) {
         score = 0;
         matched = [];
+        anchor = false;
       }
     }
     
@@ -289,6 +340,7 @@ export function retrieve(query, { limit = 5 } = {}) {
       entry: doc.entry,
       score: Number(score.toFixed(3)),
       matched: [...new Set(matched)],
+      anchor,
       coverage: uniqueQuery.length ? new Set(matched).size / uniqueQuery.length : 0
     };
   }).sort((a, b) => b.score - a.score || a.entry.id.localeCompare(b.entry.id));
@@ -298,14 +350,8 @@ export function retrieve(query, { limit = 5 } = {}) {
   const second = top[1];
   const threshold = uniqueQuery.length <= 2 ? RETRIEVAL_CONFIG.minCoverageShort : RETRIEVAL_CONFIG.minCoverageLong;
   let confidence = 'low';
-  
-  // Apply minimum margin over second-best match
-  if (first && second && first.score - second.score < RETRIEVAL_CONFIG.minMargin) {
-    // Scores are too close, reduce confidence
-    confidence = 'low';
-  }
-  
-  if (first && first.score >= RETRIEVAL_CONFIG.minScore && first.coverage >= threshold) {
+
+  if (first && first.anchor && first.score >= RETRIEVAL_CONFIG.minScore && first.coverage >= threshold) {
     confidence = first.score >= 4.2 && first.coverage >= 0.5 ? 'high' : 'medium';
   }
   // Harmful intent override: return refusal instead of search results
@@ -362,7 +408,13 @@ function sourcesFor(entries) {
 }
 
 function hasAny(normalized, terms) {
-  return terms.some((term) => normalized.includes(normalize(term)));
+  const words = new Set(normalized.split(' '));
+  return terms.some((term) => {
+    const needle = normalize(term);
+    if (!needle) return false;
+    if (needle.includes(' ')) return normalized.includes(needle);
+    return words.has(needle);
+  });
 }
 
 function hasBlockedTerm(normalized, terms) {
@@ -420,16 +472,30 @@ function intentResponse(intent, query) {
         suggestions: [], sources: [], top: []
       };
     case 'selfharm':
-      return {
-        kind: 'safety', intent, confidence: 'high', text: 'أنا آسف إنك حاسس كده. متخليش الموضوع لوحدك: اتصل بالطوارئ 123 : إسعاف، للطوارئ الطبية العاجلة. \n    16328 : خط دعم الصحة النفسية.  حد قريب منك بيثق فيه، أو روح لأقرب مستشفى. أنا هنا للتعلم، ومش بديل عن مساعدة حقيقية.',
-        suggestions: [], sources: [], top: []
-      };
+      return safetyResponse();
     default:
       return null;
   }
 }
 
+function safetyResponse() {
+  return {
+    kind: 'safety',
+    intent: 'distress',
+    confidence: 'high',
+    text: SAFETY_TEXT,
+    suggestions: [],
+    sources: [],
+    top: []
+  };
+}
+
+function detectDistress(normalized) {
+  return DISTRESS_PATTERNS.some((phrase) => normalized.includes(normalize(phrase)));
+}
+
 function blockedResponse(topic) {
+  if (topic === 'selfharm') return safetyResponse();
   const messages = {
     politics: 'أنا مش هدخل في المواضيع السياسية. خلينا في الذكاء الاصطناعي والتعلم.',
     religion: 'أنا مش هفتي في الدين. لو عندك سؤال ديني، اسأل متخصص موثوق. أقدر أساعدك في AI والتعلم.',
@@ -480,6 +546,7 @@ function toolIdsIn(text) {
 }
 
 function composeComparison(retrieval, query) {
+  if (!retrieval.top?.length || !retrieval.top[0].anchor || retrieval.top[0].score < RETRIEVAL_CONFIG.minScore) return null;
   const top = retrieval.top.filter((item) => item.score >= 1.5).slice(0, 3);
   if (top.length < 2) return null;
 
@@ -534,20 +601,20 @@ function composeAnswer(entry, retrieval, query) {
 }
 
 function refusalResponse(retrieval) {
-  const related = retrieval.top
-    .filter((item) => item.score >= 1.2)
-    .slice(0, 3)
-    .map((item) => item.entry.title);
+  const relatedItems = retrieval.top
+    .filter((item) => item.anchor && item.score >= RETRIEVAL_CONFIG.relatedMinScore && item.coverage >= RETRIEVAL_CONFIG.relatedMinCoverage)
+    .slice(0, 3);
+  const related = relatedItems.map((item) => item.entry.title);
   return {
     kind: 'refusal',
     intent: 'refusal',
     confidence: 'low',
-    text: 'أنا مش متأكد من الإجابة دي، ومش عايز أقولك معلومة غلط. جرّب تسألني بطريقة تانية، أو اختار موضوع من اللي تحت.',
+    text: 'أنا مش متأكد من الإجابة دي، ومش عايز أقولك معلومة غلط. جرّب تسألني بطريقة تانية، أو بص على الأدوات والمواضيع الأساسية.',
     bullets: related.length ? [`يمكن تقصد: ${related.join(' — ')}`] : [],
     steps: [],
     sources: [],
-    related: retrieval.top.filter((item) => item.score >= 1.2).slice(0, 3).map((item) => ({ id: item.entry.id, title: item.entry.title })),
-    suggestions: ['إيه هو الذكاء الاصطناعي؟', 'إزاي أكتب برومبت حلو؟', 'إيه أفضل أداة للمبتدئ؟', 'إيه مخاطر AI؟'],
+    related: relatedItems.map((item) => ({ id: item.entry.id, title: item.entry.title })),
+    suggestions: [],
     top: retrieval.top.map((item) => ({ id: item.entry.id, title: item.entry.title, score: item.score, matched: item.matched }))
   };
 }
@@ -561,6 +628,9 @@ export function answer(query) {
       suggestions: ['إيه هو الذكاء الاصطناعي؟', 'إزاي أكتب برومبت حلو؟'], sources: [], top: []
     };
   }
+
+  // الأمان أولًا: أي إشارة ضيق أو إيذاء ذاتي تتوقف هنا، قبل الاسترجاع.
+  if (detectDistress(normalize(raw))) return safetyResponse();
 
   const intent = detectIntent(raw);
   if (intent) {
@@ -587,7 +657,7 @@ export function answer(query) {
     steps: [],
     sources: [],
     related: [],
-    suggestions: ['إيه هو الذكاء الاصطناعي؟', 'إزاي أكتب برومبت حلو؟', 'إيه أفضل أداة للمبتدئ؟'],
+    suggestions: [],
     top: []
   };
 

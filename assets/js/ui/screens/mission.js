@@ -18,9 +18,9 @@ function missionHeader() {
 }
 
 function stepProgress(step) {
-  return `<div class="mission-steps">
-    ${STEP_LABELS.map((label, index) => `<div class="mission-step ${index === step ? 'is-current' : ''} ${index < step ? 'is-done' : ''}">
-      <span>${index < step ? icon('check', 13) : index + 1}</span>
+  return `<div class="mission-steps" aria-label="خطوات المهمة">
+    ${STEP_LABELS.map((label, index) => `<div class="mission-step ${index === step ? 'is-current' : ''} ${index < step ? 'is-done' : ''}" ${index === step ? 'aria-current="step"' : ''} aria-label="الخطوة ${index + 1} من ${STEP_LABELS.length}: ${formatText(label)}${index < step ? ' — مكتملة' : ''}">
+      <span>${index + 1}</span>
       <small>${formatText(label)}</small>
     </div>`).join('')}
   </div>`;

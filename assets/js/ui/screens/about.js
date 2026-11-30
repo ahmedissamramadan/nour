@@ -8,7 +8,7 @@ export function renderAbout() {
   const stats = indexStats();
   const header = appHeader({
     start: `<a class="icon-btn" href="#/profile" aria-label="رجوع">${icon('arrowRight', 20)}</a>`,
-    center: `<div class="header-center"><strong>عن التطبيق</strong><span class="header-kicker">ديمو v0.1</span></div>`,
+    center: `<div class="header-center"><strong>عن التطبيق</strong><span class="header-kicker">ديمو v0.3.0</span></div>`,
     end: '',
     className: 'app-header--focus'
   });
@@ -44,14 +44,14 @@ export function renderAbout() {
 
   <section class="about-section">
     <h2>${icon('star', 20)} نتيجة التقييم</h2>
-    <p>على مجموعة اختبار داخلية من ${EVAL_SUMMARY.questions} سؤال بالعامية المصرية (${EVAL_SUMMARY.answerable} قابل للإجابة + ${EVAL_SUMMARY.refusal} حالة رفض):</p>
+    <p>آخر تشغيل ${formatText(EVAL_SUMMARY.date)} على مجموعة اختبار داخلية ثابتة من ${EVAL_SUMMARY.questions} سؤال بالعامية المصرية (${EVAL_SUMMARY.answerable} سؤال له إجابة + ${EVAL_SUMMARY.refusal} رفض + ${EVAL_SUMMARY.safety} أمان نفسي):</p>
     <div class="eval-grid">
-      <div><strong>${EVAL_SUMMARY.top1}%</strong><span>Top-1</span></div>
-      <div><strong>${EVAL_SUMMARY.top3}%</strong><span>Top-3</span></div>
-      <div><strong>${EVAL_SUMMARY.refusalCorrect}%</strong><span>رفض صحيح</span></div>
-      <div><strong>${EVAL_SUMMARY.falseAnswers}</strong><span>إجابة خاطئة</span></div>
+      <div><strong>${EVAL_SUMMARY.top1Pass}/${EVAL_SUMMARY.answerable}</strong><span>Top-1</span></div>
+      <div><strong>${EVAL_SUMMARY.top3Pass}/${EVAL_SUMMARY.answerable}</strong><span>Top-3</span></div>
+      <div><strong>${EVAL_SUMMARY.refusalPass}/${EVAL_SUMMARY.refusal}</strong><span>رفض صحيح</span></div>
+      <div><strong>${EVAL_SUMMARY.safetyPass}/${EVAL_SUMMARY.safety}</strong><span>كارت أمان</span></div>
     </div>
-    <p class="tiny-muted">التقييم على مجموعة داخلية مش مستقلة إحصائيًا؛ مش بديل عن اختبار مستخدمين حقيقي. <a href="${EVAL_SUMMARY.report}" target="_blank" rel="noopener">تقرير التقييم الكامل</a></p>
+    <p class="tiny-muted">دي نتيجة اختبار داخلي على مجموعة أسئلة ثابتة، مش مقياس لدقة عامة ولا ضمان لكل سؤال. المجموعة مش مستقلة إحصائيًا، ومش بديل عن اختبار مستخدمين حقيقي.</p>
   </section>
 
   <section class="about-section">

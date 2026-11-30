@@ -1957,6 +1957,45 @@ h3 {
   color: var(--feature-ink);
 }
 
+.code-block-wrap {
+  margin: 12px 0;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+
+.code-block__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 9px;
+  border-bottom: 1px solid var(--line-strong);
+  color: var(--muted);
+  font-family: var(--font-kufi);
+  font-size: 9px;
+}
+
+.code-block__copy {
+  padding: 4px 8px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-kufi);
+  font-size: 9px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.code-block__copy:hover,
+.code-block__copy:focus-visible {
+  background: var(--surface-2);
+}
+
+.code-block-wrap .code-block {
+  margin: 0;
+  border: 0;
+}
+
 .prompt-card__head {
   border-bottom: 1px solid var(--feature-line);
   color: var(--feature-muted);
@@ -2151,6 +2190,31 @@ h3 {
 .msg__bubble--refusal {
   border: 1px dashed var(--line-strong);
   background: transparent;
+}
+
+.msg__safety-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.msg__safety-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 8px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-kufi);
+  font-size: 9px;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.msg__safety-action:hover {
+  background: var(--surface-2);
 }
 
 .msg__actions {

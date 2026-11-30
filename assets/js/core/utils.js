@@ -47,7 +47,10 @@ export function renderBlocks(blocks = []) {
       case 'quote':
         return `<blockquote class="quote">${formatText(block.text || '')}</blockquote>`;
       case 'code':
-        return `<pre class="code-block" dir="rtl"><code>${escapeHtml(block.text || '')}</code></pre>`;
+        return `<div class="code-block-wrap">
+          <div class="code-block__head"><span>${formatText(block.label || 'قالب')}</span><button type="button" class="code-block__copy" data-action="copy-code" aria-label="نسخ القالب">نسخ</button></div>
+          <pre class="code-block" dir="rtl"><code>${escapeHtml(block.text || '')}</code></pre>
+        </div>`;
       case 'steps':
         return `<ol class="rich-list rich-list--ordered">${(block.items || []).map((item) => `<li>${formatText(item)}</li>`).join('')}</ol>`;
       case 'rounds':

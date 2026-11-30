@@ -18,11 +18,12 @@ const TIPS = [
   'استخدم AI في المهام المتكررة: تلخيص، صياغة، ترتيب أفكار، إعداد مسودات.'
 ];
 
-function greeting() {
-  const hour = new Date().getHours();
-  if (hour < 12) return 'صباح الخير';
-  if (hour < 18) return 'نهارك سعيد';
-  return 'مساء الخير';
+export function greeting(date = new Date()) {
+  const hour = date.getHours();
+  if (hour >= 5 && hour < 12) return 'صباح الخير';
+  if (hour >= 12 && hour < 17) return 'نهارك سعيد';
+  if (hour >= 17 && hour < 23) return 'مساء الخير';
+  return 'أهلاً';
 }
 
 function nextItem(state) {
@@ -134,6 +135,7 @@ export function renderHome(state, ui) {
   const showVoice = state.settings.voice && state.settings.personaMode !== 'A';
   const tip = TIPS[new Date().getDate() % TIPS.length];
   const goalLabel = GOAL_LABELS[state.profile.goal] || 'هدفك';
+  const greet = greeting();
 
   const header = appHeader({
     start: brandLockup({ size: 34, label: PERSONA.appName }),
@@ -145,8 +147,8 @@ export function renderHome(state, ui) {
   const main = `
     <section class="greeting">
       <div>
-        <p class="eyebrow">${formatText(greeting())} · ${formatText(goalLabel)}</p>
-        <h1>${formatText(greeting())}، ${formatText(name)}</h1>
+        <p class="eyebrow">${formatText(greet)} · ${formatText(goalLabel)}</p>
+        <h1>${formatText(greet)}، ${formatText(name)}</h1>
         <p class="muted">خطوة صغيرة النهارده أحسن من خطة كبيرة بكرة.</p>
       </div>
     </section>
