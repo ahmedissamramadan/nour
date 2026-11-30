@@ -1,0 +1,1014 @@
+import { store } from './core/store.js';
+import { answer, normalize } from './core/rag.js';
+import { PERSONA } from './data/persona.js';
+import { LESSONS, MISSION, BADGES } from './data/lessons.js';
+import { TOOL_BY_ID } from './data/tools.js';
+import { GLOSSARY } from './data/glossary.js';
+import { EVAL_SUMMARY } from './data/eval-summary.js';
+import {
+  speak, stopSpeaking, supportsSynthesis, supportsRecognition, recognize, hasArabicVoice
+} from './core/speech.js';
+import {
+  copyText, dateKey, downloadJson, escapeAttr, formatText, scrollToTop, truncate
+} from './core/utils.js';
+import { icon } from './ui/components.js';
+import { renderOnboarding } from './ui/screens/onboarding.js';
+import { renderHome } from './ui/screens/home.js';
+import { renderLesson } from './ui/screens/lesson.js';
+import { renderMission } from './ui/screens/mission.js';
+import { renderChat } from './ui/screens/chat.js';
+import { renderTools } from './ui/screens/tools.js';
+import { renderProfile } from './ui/screens/profile.js';
+import { renderGlossary } from './ui/screens/glossary.js';
+import { renderAbout } from './ui/screens/about.js';
+import { renderAdmin } from './ui/screens/admin.js';
+import { renderBook } from './ui/screens/book.js';
+
+const app = document.getElementById('app');
+const sheetRoot = document.getElementById('sheet-root');
+const toastRoot = document.getElementById('toast-root');
+
+const defaultMissionDraft = () => ({
+  type: 'food', name: '', idea: '', audience: '', goal: 'sales', tone: 'warm', platform: 'facebook'
+});
+
+const ui = {
+  onboarding: { step: 0, edit: false, draft: { name: '', goal: '', level: '', usage: [], style: '' }, voice: true },
+  lesson: { id: null, stepIndex: 0, taskAnswer: null, quizAnswers: {}, quizPercent: 0, reward: false, rewardXp: 0, review: false },
+  mission: { step: 0, draft: defaultMissionDraft(), checklist: [false, false, false], note: '', reward: false, rewardXp: 0 },
+  chat: { typing: false, prefill: '', queuePending: false, listening: false },
+  tools: { category: 'all', query: '' },
+  glossary: { query: '' },
+  admin: { tab: 'overview' },
+  sheet: null
+};
+
+let lastRouteKey = '';
+let toastTimer = null;
+
+function parseRoute() {
+  const raw = location.hash.replace(/^#\/?/, '');
+  const [pathPart, queryPart] = raw.split('?');
+  const segments = pathPart.split('/').filter(Boolean);
+  return {
+    path: segments[0] || 'home',
+    sub: segments[1] || '',
+    params: new URLSearchParams(queryPart || '')
+  };
+}
+
+function applySettings() {
+  const s = store.state.settings;
+  document.documentElement.dataset.theme = s.dark ? 'dark' : 'light';
+  document.documentElement.dataset.largeText = s.largeText ? 'true' : 'false';
+  document.documentElement.dataset.reducedMotion = s.reducedMotion ? 'true' : 'false';
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', s.dark ? '#0a0a0a' : '#f5f4f0');
+}
+
+function showToast(message, tone = 'info') {
+  if (!toastRoot) return;
+  const toneIcon = tone === 'success' ? 'check' : tone === 'warn' ? 'info' : 'spark';
+  toastRoot.innerHTML = `<div class="toast toast--${tone}" role="status">${icon(toneIcon, 16)}<span>${formatText(message)}</span></div>`;
+  requestAnimationFrame(() => toastRoot.querySelector('.toast')?.classList.add('is-visible'));
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    const toast = toastRoot.querySelector('.toast');
+    if (toast) toast.classList.remove('is-visible');
+    setTimeout(() => { toastRoot.innerHTML = ''; }, 240);
+  }, 3000);
+}
+
+function renderSheet() {
+  if (!sheetRoot) return;
+  if (!ui.sheet) {
+    sheetRoot.innerHTML = '';
+    document.documentElement.classList.remove('has-sheet');
+    return;
+  }
+  document.documentElement.classList.add('has-sheet');
+  sheetRoot.innerHTML = `<div class="sheet-backdrop" data-action="close-sheet"></div>
+    <section class="sheet" role="dialog" aria-modal="true" aria-label="${escapeAttr(ui.sheet.title)}">
+      <div class="sheet__handle" aria-hidden="true"></div>
+      <div class="sheet__head">
+        <h2>${formatText(ui.sheet.title)}</h2>
+        <button type="button" class="icon-btn" data-action="close-sheet" aria-label="إغلاق">${icon('close', 20)}</button>
+      </div>
+      <div class="sheet__body">${ui.sheet.html}</div>
+    </section>`;
+}
+
+function openSheet(title, html) {
+  ui.sheet = { title, html };
+  renderSheet();
+}
+
+function closeSheet() {
+  ui.sheet = null;
+  renderSheet();
+}
+
+function openDisclosure() {
+  openSheet('عن المساعد والخصوصية', `
+    <p class="sheet-lead">${formatText(PERSONA.disclosure)}</p>
+    <div class="sheet-block">
+      <h3>${icon('shield', 17)} إزاي بجاوب؟</h3>
+      <p>بدور في قاعدة معرفة محلية مكتوبة ومراجعة، وبستخدم مصادر رسمية. لو التطابق ضعيف، بوقف وأقولك مش متأكد بدل ما أخترع.</p>
+    </div>
+    <div class="sheet-block">
+      <h3>${icon('lock', 17)} الخصوصية</h3>
+      <p>كل حاجة بتتخزن في متصفحك فقط. مفيش سيرفر، مفيش حساب، ومفيش تتبع. تقدر تمسح كل بياناتك من صفحة "أنا".</p>
+    </div>
+    <div class="sheet-block">
+      <h3>${icon('volume', 17)} الصوت</h3>
+      <p>الصوت اللي بتسمعه هو TTS من المتصفح. مش صوت أحمد الحقيقي، ومش بيتسجل أو بيتبعت. جودة الصوت حسب جهازك.</p>
+    </div>
+    <div class="sheet-block">
+      <h3>${icon('info', 17)} حدود مهمة</h3>
+      <p>الديمو تعليمي. مش بديل عن دكتور أو محامي أو مستشار مالي. لو سألت في موضوع حساس، هحوّلك لمتخصص.</p>
+    </div>
+  `);
+}
+
+function openBadge(badgeId) {
+  const badge = BADGES[badgeId];
+  if (!badge) return;
+  const earned = store.state.progress.badges.includes(badgeId);
+  openSheet(earned ? 'شارة مفتوحة' : 'شارة لسه مقفولة', `
+    <div class="badge-sheet badge-card--${badge.color}">
+      <div class="badge-sheet__icon">${icon(badge.icon, 34)}</div>
+      <h3>${formatText(badge.title)}</h3>
+      <p>${formatText(badge.desc)}</p>
+      <span class="pill ${earned ? 'pill--soft' : ''}">${earned ? 'مفتوحة' : 'لسه محتاجة خطوة'}</span>
+    </div>
+  `);
+}
+
+function initOnboarding(edit) {
+  const profile = store.state.profile;
+  ui.onboarding = {
+    step: edit ? 1 : 0,
+    edit: Boolean(edit),
+    draft: {
+      name: edit ? profile.name || '' : '',
+      goal: edit ? profile.goal || '' : '',
+      level: edit ? profile.level || '' : '',
+      usage: edit ? [...(profile.usage || [])] : [],
+      style: edit ? profile.style || '' : ''
+    },
+    voice: store.state.settings.voice
+  };
+}
+
+function initLesson(id) {
+  const lesson = LESSONS.find((item) => item.id === id);
+  if (!lesson) return;
+  const progress = store.state.progress.lessons[id];
+  const review = progress?.status === 'done';
+  const savedStep = Number.isFinite(progress?.step) ? progress.step : 0;
+  ui.lesson = {
+    id,
+    stepIndex: review ? 0 : Math.min(savedStep, lesson.steps.length - 1),
+    taskAnswer: null,
+    quizAnswers: {},
+    quizPercent: progress?.quizScore || 0,
+    reward: false,
+    rewardXp: 0,
+    review
+  };
+  store.startLesson(id);
+}
+
+function initMission() {
+  const mission = store.state.progress.mission;
+  const saved = mission.data || {};
+  const done = mission.status === 'done';
+  ui.mission = {
+    step: done ? 2 : Math.min(Number.isFinite(saved.step) ? saved.step : 0, 2),
+    draft: { ...defaultMissionDraft(), ...saved },
+    checklist: Array.isArray(saved.checklist) ? saved.checklist.slice(0, 3) : [false, false, false],
+    note: saved.note || '',
+    reward: done,
+    rewardXp: 0
+  };
+  if (!done) store.startMission();
+}
+
+function saveMission(step) {
+  store.saveMissionDraft({
+    ...ui.mission.draft,
+    checklist: ui.mission.checklist,
+    note: ui.mission.note,
+    step
+  });
+}
+
+function resetUi() {
+  ui.onboarding = { step: 0, edit: false, draft: { name: '', goal: '', level: '', usage: [], style: '' }, voice: true };
+  ui.lesson = { id: null, stepIndex: 0, taskAnswer: null, quizAnswers: {}, quizPercent: 0, reward: false, rewardXp: 0, review: false };
+  ui.mission = { step: 0, draft: defaultMissionDraft(), checklist: [false, false, false], note: '', reward: false, rewardXp: 0 };
+  ui.chat = { typing: false, prefill: '', queuePending: false, listening: false };
+  ui.tools = { category: 'all', query: '' };
+  ui.glossary = { query: '' };
+  ui.admin = { tab: 'overview' };
+  ui.sheet = null;
+  renderSheet();
+}
+
+function scrollChatBottom() {
+  const el = document.getElementById('chat-scroll');
+  if (el) el.scrollTop = el.scrollHeight;
+}
+
+function screenFor(route) {
+  const state = store.state;
+  switch (route.path) {
+    case 'onboarding':
+      return renderOnboarding(state, ui);
+    case 'home':
+      return renderHome(state, ui);
+    case 'lesson':
+      return renderLesson(state, ui, route.sub);
+    case 'mission':
+      return renderMission(state, ui);
+    case 'chat':
+      return renderChat(state, ui);
+    case 'tools':
+      return renderTools(state, ui);
+    case 'profile':
+      return renderProfile(state, ui);
+    case 'glossary':
+      return renderGlossary(state, ui);
+    case 'about':
+      return renderAbout(state, ui);
+    case 'book':
+      return renderBook(state);
+    case 'admin':
+      return renderAdmin(state, ui);
+    default:
+      return renderHome(state, ui);
+  }
+}
+
+function render({ preserveScroll = false, scrollChat = false } = {}) {
+  applySettings();
+  const previousMain = document.querySelector('.app-main');
+  const previousTop = previousMain?.scrollTop || 0;
+  const route = parseRoute();
+  app.innerHTML = screenFor(route);
+  if (preserveScroll) {
+    const main = document.querySelector('.app-main');
+    if (main) main.scrollTop = previousTop;
+  } else if (!scrollChat) {
+    scrollToTop('auto');
+  }
+  if (scrollChat) requestAnimationFrame(scrollChatBottom);
+  applySettings();
+}
+
+function onRouteEnter(route) {
+  if (ui.sheet) closeSheet();
+  stopSpeaking();
+  document.querySelectorAll('.is-playing, .is-speaking').forEach((el) => el.classList.remove('is-playing', 'is-speaking'));
+  if (route.path !== 'onboarding') ui.onboarding.edit = false;
+  if (route.path === 'home' && store.state.profile.onboarded) {
+    store.touchStreak();
+  }
+  if (route.path === 'onboarding') {
+    initOnboarding(ui.onboarding.edit);
+  }
+  if (route.path === 'lesson') {
+    initLesson(route.sub);
+  }
+  if (route.path === 'mission') {
+    initMission();
+  }
+  if (route.path === 'chat') {
+    ui.chat.prefill = route.params.get('q') || '';
+    ui.chat.typing = false;
+    setTimeout(() => {
+      scrollChatBottom();
+      document.querySelector('.chat-input')?.focus();
+    }, 40);
+  }
+}
+
+function handleRoute() {
+  const route = parseRoute();
+  const state = store.state;
+  if (!state.profile.onboarded && !['onboarding', 'admin', 'about', 'book'].includes(route.path)) {
+    location.hash = '#/onboarding';
+    return;
+  }
+  if (route.path === 'onboarding' && state.profile.onboarded && !ui.onboarding.edit) {
+    location.hash = '#/home';
+    return;
+  }
+  const key = `${route.path}/${route.sub}`;
+  if (key !== lastRouteKey) {
+    onRouteEnter(route);
+    lastRouteKey = key;
+  }
+  render({ scrollChat: route.path === 'chat' });
+}
+
+function setPlaying(noteId, playing) {
+  document.querySelectorAll(`[data-action="play-voice"][data-note-id="${CSS.escape(noteId)}"]`).forEach((btn) => {
+    btn.classList.toggle('is-playing', playing);
+    btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+  });
+}
+
+function playVoice(noteId) {
+  if (!supportsSynthesis()) {
+    showToast('المتصفح مش بيدعم تشغيل الصوت.', 'warn');
+    return;
+  }
+  const note = PERSONA.voiceNotes.find((item) => item.id === noteId);
+  if (!note) return;
+  stopSpeaking();
+  document.querySelectorAll('.is-playing').forEach((el) => el.classList.remove('is-playing'));
+  store.markVoicePlayed(noteId);
+  if (!hasArabicVoice()) {
+    showToast('مفيش صوت عربي مثبت على الجهاز؛ هنشغل الصوت الافتراضي.', 'info');
+  }
+  setPlaying(noteId, true);
+  const ok = speak(note.transcript, {
+    onEnd: () => setPlaying(noteId, false),
+    onError: () => {
+      setPlaying(noteId, false);
+      showToast('تعذر تشغيل الصوت على الجهاز ده.', 'warn');
+    }
+  });
+  if (!ok) setPlaying(noteId, false);
+}
+
+function speakClosest(button) {
+  const readable = button.closest('[data-readable]');
+  if (!readable) return;
+  if (!supportsSynthesis()) {
+    showToast('المتصفح مش بيدعم تشغيل الصوت.', 'warn');
+    return;
+  }
+  stopSpeaking();
+  document.querySelectorAll('.is-speaking').forEach((el) => el.classList.remove('is-speaking'));
+  button.classList.add('is-speaking');
+  const ok = speak(readable.innerText || readable.textContent || '', {
+    onEnd: () => button.classList.remove('is-speaking'),
+    onError: () => {
+      button.classList.remove('is-speaking');
+      showToast('تعذر تشغيل الصوت على الجهاز ده.', 'warn');
+    }
+  });
+  if (!ok) button.classList.remove('is-speaking');
+}
+
+function startMic(button) {
+  if (!supportsRecognition()) {
+    showToast('المتصفح مش بيدعم الإدخال الصوتي. جرّب Chrome أو اكتب سؤالك.', 'warn');
+    return;
+  }
+  const input = document.querySelector('.chat-input');
+  if (!input) return;
+  button.classList.add('is-listening');
+  const oldPlaceholder = input.placeholder;
+  input.placeholder = 'بتسمع… اتكلم دلوقتي';
+  recognize({
+    onResult: (transcript) => {
+      input.value = transcript;
+      input.focus();
+    },
+    onError: (error) => {
+      const messages = {
+        'not-allowed': 'محتاج تسمح للميكروفون من إعدادات المتصفح.',
+        'no-speech': 'مسمعتش حاجة. جرّب تاني.',
+        network: 'الإدخال الصوتي محتاج إنترنت في بعض المتصفحات.',
+        unsupported: 'المتصفح مش بيدعم الإدخال الصوتي.'
+      };
+      showToast(messages[error] || 'حصلت مشكلة في الإدخال الصوتي. جرّب تاني.', 'warn');
+    },
+    onEnd: () => {
+      button.classList.remove('is-listening');
+      input.placeholder = oldPlaceholder || 'اكتب سؤالك هنا…';
+    }
+  });
+}
+
+function messageToText(msg) {
+  const lines = [msg.text || ''];
+  if (msg.bullets?.length) lines.push(...msg.bullets.map((item) => `• ${item}`));
+  if (msg.steps?.length) lines.push(...msg.steps.map((item, index) => `${index + 1}. ${item}`));
+  if (msg.caution) lines.push(`تنبيه: ${msg.caution}`);
+  if (msg.sources?.length) lines.push('المصادر:', ...msg.sources.map((source) => `- ${source.title}: ${source.url}`));
+  return lines.join('\n');
+}
+
+function sendChat(text) {
+  const clean = String(text || '').trim();
+  if (!clean || ui.chat.typing) return;
+  ui.chat.prefill = '';
+  ui.chat.typing = true;
+  store.addChatMessage({ role: 'user', text: clean });
+  render({ scrollChat: true });
+  const started = performance.now();
+  const delay = 520 + Math.random() * 380;
+  setTimeout(() => {
+    const result = answer(clean);
+    const latencyMs = Math.round(performance.now() - started);
+    if (result.kind === 'refusal' || result.confidence === 'low') {
+      store.logGap(clean, result);
+    }
+    store.addChatMessage({
+      role: 'assistant',
+      ...result,
+      latencyMs
+    });
+    ui.chat.typing = false;
+    render({ scrollChat: true });
+  }, delay);
+}
+
+function queueAhmed() {
+  if (ui.chat.queuePending) {
+    showToast('سؤالك متسجل بالفعل. استنى الرد التجريبي.', 'info');
+    return;
+  }
+  const lastUser = [...store.state.chat.messages].reverse().find((msg) => msg.role === 'user');
+  if (!lastUser) {
+    showToast('اكتب سؤال الأول عشان يتبعت لأحمد.', 'warn');
+    return;
+  }
+  ui.chat.queuePending = true;
+  store.addChatMessage({
+    role: 'assistant',
+    kind: 'queue',
+    confidence: 'high',
+    text: `سؤالك اتسجل في طابور أحمد: «${truncate(lastUser.text, 90)}». في الديمو، هتلاقي رد تجريبي بعد لحظة.`,
+    sources: [],
+    top: []
+  });
+  ui.chat.typing = true;
+  render({ scrollChat: true });
+  setTimeout(() => {
+    ui.chat.typing = false;
+    ui.chat.queuePending = false;
+    store.addChatMessage({
+      role: 'assistant',
+      kind: 'voice-reply',
+      voiceNoteId: 'ask-ahmed',
+      confidence: 'high',
+      text: PERSONA.askAhmedSample,
+      sources: [],
+      top: []
+    });
+    render({ scrollChat: true });
+  }, 2500);
+}
+
+function resetEverything() {
+  if (!window.confirm('هتمسح كل بيانات الديمو: الاسم، التقدم، المحادثات، والشارات. مفيش رجوع. متأكد؟')) return;
+  stopSpeaking();
+  store.reset();
+  resetUi();
+  lastRouteKey = '';
+  location.hash = '#/onboarding';
+  handleRoute();
+  showToast('تمت إعادة الضبط. ابدأ من جديد.', 'success');
+}
+
+function filterToolsDom(value) {
+  const q = normalize(value);
+  const cards = [...document.querySelectorAll('[data-tool-card]')];
+  let visible = 0;
+  cards.forEach((card) => {
+    const match = !q || normalize(card.dataset.search || '').includes(q);
+    card.hidden = !match;
+    if (match) visible += 1;
+  });
+  const count = document.getElementById('tools-count');
+  if (count) count.textContent = `${visible} أداة`;
+  const empty = document.getElementById('tools-empty');
+  if (empty) empty.hidden = visible !== 0;
+}
+
+function filterGlossaryDom(value) {
+  const q = normalize(value);
+  const items = [...document.querySelectorAll('[data-glossary-item]')];
+  let visible = 0;
+  items.forEach((item) => {
+    const match = !q || normalize(item.dataset.search || '').includes(q);
+    item.hidden = !match;
+    if (match) visible += 1;
+  });
+  const count = document.getElementById('glossary-count');
+  if (count) count.textContent = `${visible} مصطلح`;
+  const empty = document.getElementById('glossary-empty');
+  if (empty) empty.hidden = visible !== 0;
+}
+
+function handleAction(actionEl, event) {
+  const action = actionEl.dataset.action;
+  const state = store.state;
+
+  switch (action) {
+    case 'onboard-next': {
+      const step = ui.onboarding.step;
+      if (step === 0) {
+        ui.onboarding.step = 1;
+        render();
+        return;
+      }
+      if (step === 1) {
+        const nameInput = document.querySelector('[data-input="onboard-name"]');
+        if (nameInput) ui.onboarding.draft.name = nameInput.value.trim().slice(0, 60);
+        if (!ui.onboarding.draft.goal) {
+          showToast('اختار هدفك الأول عشان نكمل.', 'warn');
+          return;
+        }
+        ui.onboarding.step = 2;
+        render();
+        return;
+      }
+      if (step === 2) {
+        if (!ui.onboarding.draft.level) {
+          showToast('اختار مستواك عشان نبدأ من المكان الصح.', 'warn');
+          return;
+        }
+        ui.onboarding.step = 3;
+        render();
+        return;
+      }
+      if (step === 3) {
+        if (!ui.onboarding.draft.style) {
+          showToast('اختار طريقة التعلم المفضلة.', 'warn');
+          return;
+        }
+        ui.onboarding.step = 4;
+        render();
+        return;
+      }
+      return;
+    }
+    case 'onboard-back': {
+      if (ui.onboarding.step > 0) {
+        ui.onboarding.step -= 1;
+        render();
+      }
+      return;
+    }
+    case 'onboard-choice': {
+      const key = actionEl.dataset.key;
+      const value = actionEl.dataset.value;
+      const type = actionEl.dataset.type;
+      const draft = ui.onboarding.draft;
+      if (key === 'usage' || type === 'multi') {
+        const list = new Set(draft.usage || []);
+        if (list.has(value)) list.delete(value);
+        else list.add(value);
+        draft.usage = [...list];
+      } else {
+        draft[key] = value;
+      }
+      render({ preserveScroll: true });
+      return;
+    }
+    case 'onboard-voice': {
+      ui.onboarding.voice = !ui.onboarding.voice;
+      render({ preserveScroll: true });
+      return;
+    }
+    case 'onboard-exit': {
+      location.hash = state.profile.onboarded ? '#/profile' : '#/home';
+      return;
+    }
+    case 'onboard-finish': {
+      const draft = ui.onboarding.draft;
+      if (!draft.goal || !draft.level || !draft.style) {
+        showToast('لسه فيه خطوة ناقصة. راجع إجاباتك.', 'warn');
+        return;
+      }
+      store.setSetting('voice', ui.onboarding.voice);
+      if (ui.onboarding.edit) {
+        store.setProfile(draft);
+        ui.onboarding.edit = false;
+        location.hash = '#/profile';
+        showToast('تم تحديث بياناتك.', 'success');
+      } else {
+        store.finishOnboarding(draft);
+        ui.onboarding.edit = false;
+        location.hash = '#/lesson/ai-basics';
+      }
+      return;
+    }
+    case 'quick-start': {
+      store.quickStart();
+      store.setSetting('voice', true);
+      location.hash = '#/home';
+      showToast('يلا بينا! خدنا إعدادات سريعة عشان تجرب.', 'success');
+      return;
+    }
+    case 'lesson-exit': {
+      location.hash = '#/home';
+      return;
+    }
+    case 'lesson-next': {
+      const lesson = LESSONS.find((item) => item.id === ui.lesson.id);
+      if (!lesson) return;
+      const step = lesson.steps[ui.lesson.stepIndex];
+      if (!step) return;
+      if (ui.lesson.stepIndex >= lesson.steps.length - 1) {
+        if (ui.lesson.review) {
+          location.hash = '#/home';
+          return;
+        }
+        const percent = ui.lesson.quizPercent || 0;
+        const result = store.completeLesson(lesson.id, percent);
+        ui.lesson.reward = true;
+        ui.lesson.rewardXp = result.xp;
+        ui.lesson.quizPercent = percent;
+        render();
+        return;
+      }
+      if (step.type === 'task' && (ui.lesson.taskAnswer === null || ui.lesson.taskAnswer === undefined)) {
+        showToast('اختار إجابة الأول.', 'warn');
+        return;
+      }
+      if (step.type === 'quiz') {
+        const allAnswered = step.questions.every((q) => ui.lesson.quizAnswers?.[q.id] !== undefined);
+        if (!allAnswered) {
+          showToast('جاوب كل الأسئلة عشان تكمل.', 'warn');
+          return;
+        }
+        const score = Math.round((step.questions.filter((q) => ui.lesson.quizAnswers[q.id] === q.correct).length / step.questions.length) * 100);
+        ui.lesson.quizPercent = score;
+      }
+      ui.lesson.stepIndex += 1;
+      ui.lesson.taskAnswer = null;
+      store.setLessonStep(lesson.id, ui.lesson.stepIndex);
+      render();
+      return;
+    }
+    case 'task-answer': {
+      const lesson = LESSONS.find((item) => item.id === ui.lesson.id);
+      const step = lesson?.steps[ui.lesson.stepIndex];
+      if (!step || step.type !== 'task') return;
+      const option = step.options[Number(actionEl.dataset.index)];
+      if (!option) return;
+      ui.lesson.taskAnswer = option.id;
+      render({ preserveScroll: true });
+      return;
+    }
+    case 'quiz-answer': {
+      const lesson = LESSONS.find((item) => item.id === ui.lesson.id);
+      const step = lesson?.steps[ui.lesson.stepIndex];
+      if (!step || step.type !== 'quiz') return;
+      const qid = actionEl.dataset.qid;
+      if (ui.lesson.quizAnswers[qid] !== undefined) return;
+      ui.lesson.quizAnswers[qid] = Number(actionEl.dataset.index);
+      render({ preserveScroll: true });
+      return;
+    }
+    case 'mission-exit': {
+      location.hash = '#/home';
+      return;
+    }
+    case 'mission-type': {
+      ui.mission.draft.type = actionEl.dataset.value;
+      render({ preserveScroll: true });
+      return;
+    }
+    case 'mission-choice': {
+      ui.mission.draft[actionEl.dataset.key] = actionEl.dataset.value;
+      render({ preserveScroll: true });
+      return;
+    }
+    case 'mission-next': {
+      if (ui.mission.step === 0) {
+        const name = document.querySelector('input[name="name"]')?.value.trim() || '';
+        const idea = document.querySelector('textarea[name="idea"]')?.value.trim() || '';
+        if (!name || !idea) {
+          showToast('اكتب اسم المشروع والفكرة عشان نكمل.', 'warn');
+          return;
+        }
+        ui.mission.draft.name = name.slice(0, 60);
+        ui.mission.draft.idea = idea.slice(0, 240);
+        ui.mission.step = 1;
+        saveMission(1);
+        render();
+        return;
+      }
+      if (ui.mission.step === 1) {
+        const audience = document.querySelector('input[name="audience"]')?.value.trim() || '';
+        if (!audience) {
+          showToast('اكتب الجمهور عشان البرومبت يبقى دقيق.', 'warn');
+          return;
+        }
+        ui.mission.draft.audience = audience.slice(0, 120);
+        ui.mission.step = 2;
+        saveMission(2);
+        render();
+        return;
+      }
+      return;
+    }
+    case 'mission-back': {
+      if (ui.mission.step > 0) {
+        ui.mission.step -= 1;
+        saveMission(ui.mission.step);
+        render();
+      }
+      return;
+    }
+    case 'mission-check': {
+      const index = Number(actionEl.dataset.index);
+      ui.mission.checklist[index] = !ui.mission.checklist[index];
+      render({ preserveScroll: true });
+      return;
+    }
+    case 'submit-mission': {
+      if (!ui.mission.checklist.every(Boolean)) {
+        showToast('علّم على الـ3 خطوات الأول عشان تسلّم.', 'warn');
+        return;
+      }
+      ui.mission.note = document.querySelector('textarea[name="note"]')?.value.trim().slice(0, 240) || '';
+      const prompt = document.getElementById('mission-prompt')?.textContent || '';
+      const result = store.completeMission({
+        ...ui.mission.draft,
+        checklist: ui.mission.checklist,
+        note: ui.mission.note,
+        prompt,
+        step: 2
+      });
+      ui.mission.reward = true;
+      ui.mission.rewardXp = result.xp;
+      render();
+      return;
+    }
+    case 'copy-prompt': {
+      const target = document.querySelector(actionEl.dataset.target);
+      if (!target) return;
+      copyText(target.textContent).then((ok) => showToast(ok ? 'تم نسخ البرومبت. الصقه في الأداة.' : 'تعذر النسخ. جرّب تحدد النص يدويًا.', ok ? 'success' : 'warn'));
+      return;
+    }
+    case 'copy-summary': {
+      const name = actionEl.dataset.name || '';
+      const idea = actionEl.dataset.idea || '';
+      const text = `مشروعي: ${name}\nالفكرة: ${idea}\nالبرومبت:\n${state.progress.mission.data?.prompt || ''}`;
+      copyText(text).then((ok) => showToast(ok ? 'تم نسخ ملخص المشروع.' : 'تعذر النسخ.', ok ? 'success' : 'warn'));
+      return;
+    }
+    case 'ask': {
+      const question = actionEl.dataset.question || '';
+      if (!question) return;
+      if (parseRoute().path === 'chat') {
+        sendChat(question);
+      } else {
+        location.hash = `#/chat?q=${encodeURIComponent(question)}`;
+      }
+      return;
+    }
+    case 'focus-chat': {
+      location.hash = '#/chat';
+      return;
+    }
+    case 'play-voice': {
+      playVoice(actionEl.dataset.noteId);
+      return;
+    }
+    case 'speak': {
+      speakClosest(actionEl);
+      return;
+    }
+    case 'mic': {
+      startMic(actionEl);
+      return;
+    }
+    case 'queue-ahmed': {
+      queueAhmed();
+      return;
+    }
+    case 'feedback': {
+      const msgId = actionEl.dataset.msgId;
+      const value = actionEl.dataset.value;
+      store.setMessageFeedback(msgId, value);
+      render({ preserveScroll: true });
+      showToast('شكرًا على الملاحظة. سجلناها للتطوير.', 'success');
+      return;
+    }
+    case 'copy-answer': {
+      const msg = state.chat.messages.find((item) => item.id === actionEl.dataset.msgId);
+      if (!msg) return;
+      copyText(messageToText(msg)).then((ok) => showToast(ok ? 'تم نسخ الإجابة.' : 'تعذر النسخ.', ok ? 'success' : 'warn'));
+      return;
+    }
+    case 'clear-chat': {
+      if (!window.confirm('هتمسح كل المحادثة؟ التقدم والشارات مش هيتأثروا.')) return;
+      store.clearChat();
+      ui.chat.prefill = '';
+      ui.chat.queuePending = false;
+      render();
+      showToast('تم مسح المحادثة.', 'success');
+      return;
+    }
+    case 'open-disclosure': {
+      openDisclosure();
+      return;
+    }
+    case 'close-sheet': {
+      event?.preventDefault();
+      closeSheet();
+      return;
+    }
+    case 'badge-info': {
+      openBadge(actionEl.dataset.badgeId);
+      return;
+    }
+    case 'tool-category': {
+      ui.tools.category = actionEl.dataset.category || 'all';
+      render({ preserveScroll: true });
+      setTimeout(() => filterToolsDom(ui.tools.query), 0);
+      return;
+    }
+    case 'tool-jump': {
+      const tool = TOOL_BY_ID[actionEl.dataset.toolId];
+      if (!tool) return;
+      ui.tools.query = tool.name;
+      ui.tools.category = 'all';
+      render();
+      setTimeout(() => {
+        const el = document.getElementById(`tool-${tool.id}`);
+        el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el?.classList.add('is-highlight');
+        setTimeout(() => el?.classList.remove('is-highlight'), 1800);
+      }, 80);
+      return;
+    }
+    case 'open-tool': {
+      store.markToolOpened(actionEl.dataset.toolId);
+      return;
+    }
+    case 'source': {
+      store.markSourceOpened({ title: actionEl.dataset.sourceTitle, url: actionEl.dataset.sourceUrl });
+      return;
+    }
+    case 'journey-open': {
+      store.track('journey_open', { type: actionEl.dataset.type, id: actionEl.dataset.id });
+      return;
+    }
+    case 'toggle-setting': {
+      const key = actionEl.dataset.key;
+      if (!(key in state.settings)) return;
+      const value = !state.settings[key];
+      store.setSetting(key, value);
+      if (key === 'voice' && !value) {
+        stopSpeaking();
+        document.querySelectorAll('.is-playing, .is-speaking').forEach((el) => el.classList.remove('is-playing', 'is-speaking'));
+      }
+      render({ preserveScroll: true });
+      return;
+    }
+    case 'set-persona': {
+      store.setPersonaMode(actionEl.dataset.mode);
+      render({ preserveScroll: true });
+      showToast('اتغير وضع الشخصية. جرّب الشات أو الدروس.', 'success');
+      return;
+    }
+    case 'edit-profile': {
+      ui.onboarding.edit = true;
+      location.hash = '#/onboarding';
+      return;
+    }
+    case 'reset-demo':
+    case 'admin-reset': {
+      resetEverything();
+      return;
+    }
+    case 'admin-tab': {
+      ui.admin.tab = actionEl.dataset.tab || 'overview';
+      render();
+      return;
+    }
+    case 'admin-unlock-mission': {
+      store.unlockMissionByDemo();
+      render();
+      showToast('المهمة اتفتحت للتجربة.', 'success');
+      return;
+    }
+    case 'admin-export': {
+      downloadJson(`artelligence-demo-${dateKey()}.json`, store.exportData());
+      showToast('تم تنزيل نسخة من البيانات.', 'success');
+      return;
+    }
+    case 'admin-clear-chat': {
+      if (!window.confirm('تمسح كل المحادثات من الديمو؟')) return;
+      store.clearChat();
+      render();
+      showToast('تم مسح المحادثات.', 'success');
+      return;
+    }
+    default:
+      return;
+  }
+}
+
+document.addEventListener('click', (event) => {
+  const actionEl = event.target.closest('[data-action]');
+  if (!actionEl) return;
+  const action = actionEl.dataset.action;
+  if (action === 'close-sheet' && actionEl.classList.contains('sheet-backdrop')) {
+    event.preventDefault();
+  }
+  if (actionEl.tagName === 'A' && ['source', 'open-tool', 'journey-open'].includes(action)) {
+    handleAction(actionEl, event);
+    return;
+  }
+  if (actionEl.tagName === 'BUTTON' || actionEl.tagName === 'A') {
+    if (action !== 'close-sheet') event.preventDefault();
+  }
+  handleAction(actionEl, event);
+});
+
+document.addEventListener('submit', (event) => {
+  const form = event.target.closest('form[data-form]');
+  if (!form) return;
+  event.preventDefault();
+  const type = form.dataset.form;
+  if (type === 'chat') {
+    const input = form.querySelector('input[name="message"]');
+    sendChat(input?.value || '');
+    return;
+  }
+  if (type === 'tools-search') {
+    const input = form.querySelector('input[name="query"]');
+    ui.tools.query = input?.value || '';
+    filterToolsDom(ui.tools.query);
+    return;
+  }
+  if (type === 'glossary-search') {
+    const input = form.querySelector('input[name="query"]');
+    ui.glossary.query = input?.value || '';
+    filterGlossaryDom(ui.glossary.query);
+    return;
+  }
+});
+
+document.addEventListener('input', (event) => {
+  const input = event.target.closest('[data-input]');
+  if (!input) return;
+  const type = input.dataset.input;
+  if (type === 'onboard-name') {
+    ui.onboarding.draft.name = input.value.slice(0, 60);
+    return;
+  }
+  if (type === 'mission-name') {
+    ui.mission.draft.name = input.value.slice(0, 60);
+    return;
+  }
+  if (type === 'mission-idea') {
+    ui.mission.draft.idea = input.value.slice(0, 240);
+    return;
+  }
+  if (type === 'mission-audience') {
+    ui.mission.draft.audience = input.value.slice(0, 120);
+    return;
+  }
+  if (type === 'mission-note') {
+    ui.mission.note = input.value.slice(0, 240);
+    return;
+  }
+  if (type === 'tools-search') {
+    ui.tools.query = input.value;
+    filterToolsDom(input.value);
+    return;
+  }
+  if (type === 'glossary-search') {
+    ui.glossary.query = input.value;
+    filterGlossaryDom(input.value);
+    return;
+  }
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && ui.sheet) {
+    closeSheet();
+  }
+});
+
+window.addEventListener('hashchange', () => {
+  stopSpeaking();
+  handleRoute();
+});
+
+function init() {
+  if (!location.hash) history.replaceState(null, '', '#/home');
+  applySettings();
+  handleRoute();
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => { /* offline cache optional */ });
+  }
+}
+
+init();
+
+// أدوات تشخيص للفريق أثناء الاختبار.
+window.artelligenceDemo = { store, ui, handleRoute, render, openSheet, closeSheet, EVAL_SUMMARY, GLOSSARY };

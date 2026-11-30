@@ -1,0 +1,18 @@
+/* Artelligence Master Logo SSOT v1.0 — Locked Tokens */
+:root {
+  --art-logo-obsidian: #0A0A0A;
+  --art-logo-white: #FFFFFF;
+  --art-logo-surface: #FAFAFA;
+  --art-logo-min-size: 32px;
+  --art-logo-aspect-ratio: 1.076 / 1;
+  --art-logo-safe-padding: 19%;
+}
+
+.artelligence-logo {
+  display: inline-block;
+  min-width: var(--art-logo-min-size);
+  min-height: var(--art-logo-min-size);
+  aspect-ratio: var(--art-logo-aspect-ratio);
+  user-select: none;
+  pointer-events: none;
+}

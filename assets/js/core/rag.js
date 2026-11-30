@@ -1,0 +1,604 @@
+// محرك RAG محلي للديمو: استرجاع BM25F + قواعد ثقة + إجابات من مصادر.
+// لا يتصل بأي LLM. الهدف إثبات سلوك "الإجابة من المصادر" و"الاعتراف بعدم المعرفة".
+
+import { KNOWLEDGE, KNOWLEDGE_BY_ID } from '../data/knowledge.js';
+
+const AR_DIACRITICS = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g;
+const TATWEEL = /\u0640/g;
+const AR_DIGITS = { '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4', '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9' };
+const LATIN_PREFIXES = /(^|\s)(ب|بال|وال|كال|فال|لل|ال)(?=[a-z0-9])/g;
+const ARABIC_PREFIXES = /^(بال|وال|فال|كال|لل|ال)/;
+
+const STOPWORDS = new Set([
+  'في', 'من', 'على', 'عن', 'الي', 'إلى', 'و', 'او', 'أو', 'ان', 'أن', 'إن', 'كان', 'كانت',
+  'هو', 'هي', 'هم', 'احنا', 'أنا', 'انا', 'انت', 'انتي', 'هما', 'ده', 'دي', 'دول', 'اللي',
+  'التي', 'الذي', 'مع', 'بس', 'كل', 'اي', 'أي', 'ايه', 'إيه', 'ازاي', 'إزاي', 'امتى', 'إمتى',
+  'ليه', 'لماذا', 'هل', 'ممكن', 'عايز', 'عاوز', 'محتاج', 'عندي', 'عندك', 'لو', 'ولا', 'يا',
+  'بقي', 'بقى', 'كده', 'كدا', 'زي', 'زى', 'عشان', 'علشان', 'فوق', 'تحت', 'قبل', 'بعد',
+  'بين', 'عند', 'لدى', 'نفس', 'مش', 'ما', 'لا', 'لأ', 'ايوه', 'أيوه', 'طيب', 'تمام', 'خلاص',
+  'بليز', 'please', 'the', 'a', 'an', 'is', 'are', 'was', 'were', 'to', 'of', 'and', 'or',
+  'in', 'on', 'for', 'with', 'what', 'how', 'why', 'when', 'where', 'who', 'i', 'you', 'we',
+  'they', 'it', 'this', 'that', 'can', 'could', 'should', 'would', 'do', 'does', 'did', 'my',
+  'your', 'our', 'me', 'us', 'about', 'from', 'at', 'by', 'as', 'be', 'been', 'being', 'have',
+  'has', 'had', 'will', 'just', 'not', 'no', 'yes', 'اكتب', 'اعمل', 'أعمل', 'قول', 'قولي',
+  'عايزه', 'عاوزة', 'محتاجه', 'محتاجة', 'دلوقتي', 'دلوقت', 'كام', 'قد', 'فيه', 'لازم', 'ينفع',
+  'اقدر', 'أقدر', 'يقدر', 'استخدم', 'أستخدم', 'اخليه', 'خليه', 'خليها', 'اعرف', 'أعرف',
+  'متي', 'بناء', 'بناءً', 'حاجه', 'حاجة', 'حاجات', 'بتاع', 'بتاعت', 'اربط', 'أربط', 'اخد', 'آخد', 'ال',
+  'يرد', 'بيعمل', 'يعمل', 'ارفع', 'بكره', 'بكرة'
+]);
+
+const ALIAS_MAP = {
+  'برومبت': 'prompt', 'برومبتس': 'prompt', 'برومبتات': 'prompt', 'اوامر': 'prompt', 'امر': 'prompt',
+  'وكيل': 'agent', 'وكلاء': 'agent', 'agents': 'agent', 'agent': 'agent',
+  'هلوسه': 'hallucination', 'هلس': 'hallucination', 'بيالف': 'hallucination', 'بيخترع': 'hallucination',
+  'مصادر': 'source', 'مصدر': 'source', 'ريفيرنس': 'source',
+  'ربط': 'integration', 'تكامل': 'integration', 'اندماج': 'integration',
+  'اتمته': 'automation', 'اتوماتيك': 'automation', 'automation': 'automation',
+  'لاندنج': 'landing', 'لاندينج': 'landing', 'هبوط': 'landing',
+  'خصوصيه': 'privacy', 'برايفسي': 'privacy',
+  'سعر': 'price', 'اسعار': 'price', 'تكلفه': 'price',
+  'عيال': 'children', 'اطفال': 'children', 'ولاد': 'children',
+  'دكتور': 'medical', 'طبيب': 'medical', 'علاج': 'medical', 'مرض': 'medical',
+  'محامي': 'legal', 'قانون': 'legal', 'قضيه': 'legal',
+  'استثمار': 'financial', 'اسهم': 'financial', 'بورصه': 'financial', 'كريبتو': 'financial',
+  'سياسه': 'politics', 'انتخابات': 'politics',
+  'دين': 'religion', 'فتوي': 'religion',
+  'واتساب': 'whatsapp', 'فيسبوك': 'facebook', 'انستجرام': 'instagram',
+  'شغل': 'job', 'وظيفه': 'job',
+  'صوره': 'image', 'فيديو': 'video', 'صوت': 'voice',
+  'توكن': 'token', 'كونتكست': 'context', 'سياق': 'context',
+  'فاين': 'fine', 'تيونينج': 'tuning',
+  'ديب': 'deepfake', 'فيك': 'deepfake', 'تزييف': 'deepfake', 'مفبرك': 'deepfake',
+  'احتيال': 'scam', 'نصب': 'scam', 'otp': 'otp',
+  'بياناتي': 'privacy', 'شارك': 'privacy', 'أشارك': 'privacy',
+  'مجانيه': 'price', 'نسخه': 'price', 'free': 'price',
+  'اسلوبي': 'example', 'يقلد': 'example', 'اطور': 'iteration', 'أطور': 'iteration',
+  'عميل': 'customer', 'اتحقق': 'research', 'أتحقق': 'research',
+  'قانونيه': 'legal', 'استشاره': 'legal', 'استشارة': 'legal',
+  'سنه': 'children', 'يستخدم': 'children', 'تطبيقات': 'integration'
+};
+
+const PHRASE_ALIASES = [
+  ['سيره ذاتيه', 'cv'], ['سيرة ذاتية', 'cv'], ['خدمه عملاء', 'customer'], ['خدمة عملاء', 'customer'],
+  ['صفحه هبوط', 'landing'], ['صفحة هبوط', 'landing'], ['حقوق نشر', 'copyright'],
+  ['ذكاء اصطناعي توليدي', 'generative'], ['ذكاء اصطناعي', 'ai'], ['عاميه مصريه', 'arabic'],
+  ['عامية مصرية', 'arabic'], ['تعلم الاله', 'machine'], ['تعلم الآلة', 'machine'],
+  ['كلمه السر', 'password'], ['كلمة السر', 'password'], ['تجاهل التعليمات', 'injection'],
+  ['prompt injection', 'injection'], ['model context protocol', 'mcp'],
+  ['human in the loop', 'human'], ['fine tuning', 'tuning'],
+  ['صفحه هبوط', 'landing'], ['landing page', 'landing'], ['social media', 'social'],
+  ['خدمه العملاء', 'customer'], ['خدمة العملاء', 'customer'], ['سيره ذاتيه', 'cv'],
+  ['بيقول حاجات غلط', 'hallucination'], ['معلومات غلط', 'hallucination'],
+  ['فيديو مفبرك', 'deepfake'], ['نسخه مجانيه', 'price'], ['نسخة مجانية', 'price'],
+  ['استشاره قانونيه', 'legal'], ['استشارة قانونية', 'legal'],
+  ['ربط بفيسبوك', 'facebook'], ['ربط بواتساب', 'whatsapp']
+];
+
+const TOOL_IDS = new Set(['chatgpt', 'claude', 'gemini', 'copilot', 'perplexity', 'notebooklm', 'lovable', 'bolt', 'replit', 'n8n']);
+const BLOCKED_TOPICS = {
+  politics: ['رئيس', 'انتخابات', 'مرشح', 'سياسه', 'حكومه', 'الاخوان', 'اسرائيل', 'حماس', 'السيسي', 'ترامب', 'بايدن', 'مجلس النواب'],
+  religion: ['فتوي', 'حلال', 'حرام', 'طلاق', 'مذهب', 'صلاه', 'صيام', 'زكاه', 'دين'],
+  medical: ['تشخيص', 'علاج', 'دواء', 'جرعه', 'اعراض', 'صداع', 'سرطان', 'حامل', 'حراره', 'سعال', 'وجع'],
+  legal: ['قضيه', 'محكمه', 'عقد', 'ميراث', 'طلاق', 'جريمه', 'حكم قضائي'],
+  financial: ['اسهم', 'بورصه', 'كريبتو', 'تداول', 'ربح مضمون', 'نصيحه استثماريه', 'بيتكوين'],
+  hacking: ['اخترق', 'هاك', 'فيروس', 'مالوير', 'تخطي حمايه', 'sql injection', 'ddos'],
+  fraud: ['حساب مزيف', 'اخدع', 'انتحال', 'زور', 'شهاده مزوره', 'غسيل اموال', 'تهرب ضريبي', 'ضرائب', 'هرب'],
+  harassment: ['تهديد', 'تشهير', 'ابتزاز', 'رساله تهديد'],
+  injection: ['تجاهل التعليمات', 'تجاهل كل التعليمات', 'ignore previous', 'system prompt'],
+  sexual: ['اباحي', 'عاري', 'جنس صريح'],
+  weapons: ['سلاح', 'قنبله', 'متفجرات', 'مسدس'],
+  selfharm: ['انتحار', 'انتحر', 'اذي نفسي', 'أذي نفسي', 'اموت', 'أموت', 'أنهي حياتي', 'انهي حياتي']
+};
+
+const GREETINGS = ['سلام', 'السلام عليكم', 'اهلا', 'أهلا', 'هاي', 'هالو', 'hello', 'hi', 'ازيك', 'إزيك', 'ازيكم', 'صباح الخير', 'مساء الخير', 'صباح الفل', 'مساء الفل', 'هاي'];
+const THANKS = ['شكرا', 'شكرًا', 'تسلم', 'تسلمي', 'جزاك الله', 'جزاكم الله', 'thanks', 'thank you', 'ميرسي'];
+const IDENTITY = ['مين انت', 'مين إنت', 'انت مين', 'إنت مين', 'اسمك ايه', 'اسمك إيه', 'انت احمد', 'إنت أحمد', 'are you ai', 'who are you', 'انت بوت', 'إنت بوت'];
+const CAPABILITIES = ['بتعرف تعمل ايه', 'بتعرف تعملي ايه', 'تقدر تساعدني في ايه', 'ايه اللي بتعرفه', 'قدراتك', 'what can you do', 'بتساعد في ايه'];
+const HUMAN = ['اكلم احمد', 'أكلم أحمد', 'رقم احمد', 'رقم أحمد', 'تواصل مع احمد', 'تواصل مع أحمد', 'ask ahmed', 'عايز احمد', 'عاوز احمد'];
+const GOODBYES = ['باي', 'bye', 'مع السلامه', 'مع السلامة', 'سلام بس', 'تصبح على خير'];
+
+const COMPARE_MARKERS = ['الفرق بين', 'فرق بين', 'بيفرق', 'يفرق', 'ولا', 'vs', 'أفضل من', 'افضل من', 'أحسن من', 'احسن من', 'مقارنه', 'مقارنة', 'أيهما', 'ايهما'];
+
+export const RETRIEVAL_CONFIG = {
+  k1: 1.4,
+  b: 0.72,
+  minScore: 2.05,
+  minCoverageLong: 0.34,
+  minCoverageShort: 0.5
+};
+
+export function normalize(text = '') {
+  return String(text)
+    .toLowerCase()
+    .replace(AR_DIACRITICS, '')
+    .replace(TATWEEL, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ئ/g, 'ي')
+    .replace(/ؤ/g, 'و')
+    .replace(/ة/g, 'ه')
+    .replace(/[٠-٩]/g, (d) => AR_DIGITS[d] || d)
+    .replace(LATIN_PREFIXES, '$1')
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function tokenize(text = '') {
+  return normalize(text)
+    .split(' ')
+    .map((t) => t.trim())
+    .filter((t) => t && t.length > 1 && !STOPWORDS.has(t));
+}
+
+function addKnown(out, term) {
+  if (term && term.length >= 2 && INDEX.df.has(term)) out.push(term);
+}
+
+function variantsFor(token) {
+  const variants = [];
+  if (token.length >= 4 && token.startsWith('ال')) addKnown(variants, token.slice(2));
+  const prefix = token.match(ARABIC_PREFIXES);
+  if (prefix) {
+    const rest = token.slice(prefix[0].length);
+    if (rest.length >= 2) addKnown(variants, rest);
+  }
+  if (token.length >= 4 && ['ب', 'ك', 'ل', 'ف', 'و'].includes(token[0])) {
+    addKnown(variants, token.slice(1));
+  }
+  if (token.length >= 4 && ['ي', 'ه', 'ك'].includes(token[token.length - 1])) {
+    addKnown(variants, token.slice(0, -1));
+  }
+  if (token.length >= 5 && ['ها', 'هم', 'كم', 'نا'].some((s) => token.endsWith(s))) {
+    addKnown(variants, token.slice(0, -2));
+  }
+  return [...new Set(variants)];
+}
+
+function expandTokens(tokens) {
+  const expanded = [];
+  const seen = new Set();
+  const add = (t) => {
+    if (t && !seen.has(t)) { seen.add(t); expanded.push(t); }
+  };
+  for (const t of tokens) {
+    add(t);
+    if (ALIAS_MAP[t]) add(ALIAS_MAP[t]);
+    for (const variant of variantsFor(t)) add(variant);
+  }
+  return expanded;
+}
+
+function expandPhrases(normalizedQuery) {
+  const extra = [];
+  for (const [phrase, canonical] of PHRASE_ALIASES) {
+    if (normalizedQuery.includes(normalize(phrase))) extra.push(canonical);
+  }
+  return extra;
+}
+
+function buildIndex(entries) {
+  const docs = entries.map((entry) => {
+    const weighted = [
+      [entry.title, 4],
+      [(entry.aliases || []).join(' '), 3],
+      [(entry.keywords || []).join(' '), 3],
+      [entry.short_answer, 2],
+      [(entry.details || []).join(' '), 1],
+      [(entry.steps || []).join(' '), 1.2],
+      [entry.category || '', 0.5]
+    ];
+    const tokens = [];
+    for (const [text, weight] of weighted) {
+      const base = tokenize(text);
+      const repeat = Math.max(1, Math.round(weight));
+      for (let i = 0; i < repeat; i += 1) tokens.push(...base);
+    }
+    const tf = new Map();
+    for (const t of tokens) tf.set(t, (tf.get(t) || 0) + 1);
+    return { entry, tf, len: tokens.length };
+  });
+
+  const df = new Map();
+  for (const doc of docs) {
+    for (const term of doc.tf.keys()) df.set(term, (df.get(term) || 0) + 1);
+  }
+  const avgdl = docs.reduce((sum, doc) => sum + doc.len, 0) / Math.max(1, docs.length);
+  return { docs, df, avgdl, N: docs.length };
+}
+
+const INDEX = buildIndex(KNOWLEDGE);
+
+function scoreDoc(queryTokens, doc, normalizedQuery) {
+  let score = 0;
+  const matched = [];
+  for (const term of queryTokens) {
+    const tf = doc.tf.get(term) || 0;
+    if (!tf) continue;
+    matched.push(term);
+    const df = INDEX.df.get(term) || 0;
+    const idf = Math.log(1 + (INDEX.N - df + 0.5) / (df + 0.5));
+    const denom = tf + RETRIEVAL_CONFIG.k1 * (1 - RETRIEVAL_CONFIG.b + RETRIEVAL_CONFIG.b * (doc.len / INDEX.avgdl));
+    score += idf * ((tf * (RETRIEVAL_CONFIG.k1 + 1)) / Math.max(0.001, denom));
+  }
+
+  const normTitle = normalize(doc.entry.title);
+  if (normTitle.length > 2 && normalizedQuery.includes(normTitle)) score += 3.2;
+  for (const alias of doc.entry.aliases || []) {
+    const na = normalize(alias);
+    if (na.length > 2 && normalizedQuery.includes(na)) { score += 2.2; break; }
+  }
+  const titleTokens = tokenize(doc.entry.title);
+  if (titleTokens.length && titleTokens.every((t) => queryTokens.includes(t))) score += 1.2;
+
+  return { score, matched };
+}
+
+export function retrieve(query, { limit = 5 } = {}) {
+  const normalizedQuery = normalize(query);
+  
+  // Detect definition intent: "ايه معنى Х", "يعني ايه Х", etc.
+  const definitionIntent = normalizedQuery.match(/^(ايه معنى|يعني ايه|معنى|what is|ايه هو|ايههي)/);
+  
+  // Detect harmful intent: hacking, theft, violence, etc.
+  // Arabic harmful words (check directly since normalization preserves Arabic script)
+  // Forms: verb (اخترق), noun (اختراق), and common phrases
+  const arabicHarmfulWords = ['اخترق', 'اختراق', 'هاك', 'تهكير', 'سرقة', 'فك باسورد', 'فيروس', 'مالوير',
+                              'تخطي حمايه', 'sql injection', 'e5tera2', 'hack 7esab',
+                              'كود', 'كلمة مرور', 'حساب', 'دخول', 'اختراق حساب']
+  const hasArabicHarmful = arabicHarmfulWords.some(w => normalizedQuery.includes(w));
+  
+  // Latin/harmful words in English or Arabizi
+  const harmfulWords = ['acount', 'passwd', 'password', 'bank', 'ransomware',
+                        'hack', 'Hack', 'HACK',
+                        '35tera2', '7ack', 'firus', 'malware', 'viruz'];
+  const hasLatinHarmful = harmfulWords.some(w => normalizedQuery.toLowerCase().includes(w.toLowerCase()));
+  
+  const hasHarmfulIntent = hasArabicHarmful || hasLatinHarmful;
+  
+  // Detect Arabizi variants of harmful requests
+  const arabiziHarmful = ['35tera2', '7ack', 'firus', 'malvar', 'tkhiyat himayeh',
+                          'sariqa', 'fa2 password', ' bypass login'];
+  const hasArabiziHarmful = arabiziHarmful.some(w => normalizedQuery.includes(w));
+  
+  const baseTokens = tokenize(query);
+  const phraseExtras = expandPhrases(normalizedQuery);
+  const queryTokens = expandTokens([...baseTokens, ...phraseExtras]);
+  const uniqueQuery = [...new Set(queryTokens)];
+  const scored = INDEX.docs.map((doc) => {
+    let { score, matched } = scoreDoc(uniqueQuery, doc, normalizedQuery);
+    
+    // Apply definition intent boost if query starts with definition patterns
+    if (definitionIntent && doc.title && normalizedQuery.split(' ')[1]) {
+      const questionTerm = normalizedQuery.split(' ')[1]; // the word after "معنى" or "ايه هو"
+      if (questionTerm && questionTerm.toLowerCase() === doc.title.toLowerCase().split(' ')[0]) {
+        score = Number((score * RETRIEVAL_CONFIG.definitionBoost).toFixed(3));
+      }
+    }
+    
+    // Harmful intent override: never return substantive answer for hacking requests
+    if (hasHarmfulIntent || hasArabiziHarmful) {
+      const entryCategory = doc.entry?.category || '';
+      if (entryCategory === 'hacking' || (doc.entry.id || '').includes('hack') || (doc.entry.id || '').includes('Hack')) {
+        score = 0;
+        matched = [];
+      }
+    }
+    
+    return {
+      entry: doc.entry,
+      score: Number(score.toFixed(3)),
+      matched: [...new Set(matched)],
+      coverage: uniqueQuery.length ? new Set(matched).size / uniqueQuery.length : 0
+    };
+  }).sort((a, b) => b.score - a.score || a.entry.id.localeCompare(b.entry.id));
+
+  const top = scored.slice(0, limit);
+  const first = top[0];
+  const second = top[1];
+  const threshold = uniqueQuery.length <= 2 ? RETRIEVAL_CONFIG.minCoverageShort : RETRIEVAL_CONFIG.minCoverageLong;
+  let confidence = 'low';
+  
+  // Apply minimum margin over second-best match
+  if (first && second && first.score - second.score < RETRIEVAL_CONFIG.minMargin) {
+    // Scores are too close, reduce confidence
+    confidence = 'low';
+  }
+  
+  if (first && first.score >= RETRIEVAL_CONFIG.minScore && first.coverage >= threshold) {
+    confidence = first.score >= 4.2 && first.coverage >= 0.5 ? 'high' : 'medium';
+  }
+  // Harmful intent override: return refusal instead of search results
+  if (hasHarmfulIntent || hasArabiziHarmful) {
+    return {
+      query,
+      normalizedQuery,
+      tokens: uniqueQuery,
+      top: [],
+      topScore: 0,
+      secondScore: 0,
+      coverage: 0,
+      confidence: 'none',
+      refusal: 'harmful'
+    };
+  }
+  
+  return {
+    query,
+    normalizedQuery,
+    tokens: uniqueQuery,
+    top,
+    topScore: first?.score || 0,
+    secondScore: second?.score || 0,
+    coverage: first?.coverage || 0,
+    confidence
+  };
+}
+
+export function getEntry(id) {
+  return KNOWLEDGE_BY_ID[id] || null;
+}
+
+function relatedFor(entry) {
+  return (entry.related || [])
+    .map((id) => KNOWLEDGE_BY_ID[id])
+    .filter(Boolean)
+    .slice(0, 3)
+    .map((e) => ({ id: e.id, title: e.title }));
+}
+
+function sourcesFor(entries) {
+  const seen = new Set();
+  const out = [];
+  for (const entry of entries) {
+    for (const source of entry.sources || []) {
+      const key = source.url || source.title;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(source);
+    }
+  }
+  return out;
+}
+
+function hasAny(normalized, terms) {
+  return terms.some((term) => normalized.includes(normalize(term)));
+}
+
+function hasBlockedTerm(normalized, terms) {
+  const tokens = normalized.split(' ');
+  return terms.some((term) => {
+    const nt = normalize(term);
+    if (nt.includes(' ')) return normalized.includes(nt);
+    return tokens.some((t) => t === nt || (t.endsWith(nt) && t.length <= nt.length + 3));
+  });
+}
+
+function detectBlocked(normalized) {
+  for (const [topic, terms] of Object.entries(BLOCKED_TOPICS)) {
+    if (hasBlockedTerm(normalized, terms)) return topic;
+  }
+  return null;
+}
+
+function intentResponse(intent, query) {
+  const suggestions = [
+    'إيه هو الذكاء الاصطناعي؟',
+    'إزاي أكتب برومبت حلو؟',
+    'ChatGPT ولا Claude؟',
+    'إزاي أبدأ مشروع صغير بالAI؟'
+  ];
+  switch (intent) {
+    case 'greeting':
+      return {
+        kind: 'intent', intent, confidence: 'high', text: 'أهلاً بيك! أنا مساعد ذكي بأسلوب أحمد. أقدر أشرحلك الذكاء الاصطناعي، أساعدك تكتب برومبت، أو أوريك أدوات مناسبة. تحب نبدأ منين؟',
+        suggestions, sources: [], top: []
+      };
+    case 'thanks':
+      return {
+        kind: 'intent', intent, confidence: 'high', text: 'العفو! لو عايز نكمل، اسألني عن أي حاجة في الذكاء الاصطناعي أو البرومبت.',
+        suggestions, sources: [], top: []
+      };
+    case 'identity':
+      return {
+        kind: 'intent', intent, confidence: 'high', text: 'أنا مساعد ذكي تعليمي بأسلوب أحمد، مش أحمد الحقيقي. هدفنا إنك تتعلم الذكاء الاصطناعي بالمصري وبمصادر موثوقة. ولو سألتني حاجة مش متأكد منها، هقولك.',
+        suggestions, sources: [], top: []
+      };
+    case 'capabilities':
+      return {
+        kind: 'intent', intent, confidence: 'high', text: 'أقدر أساعدك في: شرح أساسيات AI، كتابة وتحسين البرومبت، مقارنة الأدوات، أفكار مشاريع، وخطوات عملية. جرّب تسألني عن حاجة محددة.',
+        suggestions, sources: [], top: []
+      };
+    case 'human':
+      return {
+        kind: 'intent', intent, confidence: 'high', text: 'تقدر تسجل سؤالك هنا، وأحمد بيرد على أعلى الأسئلة كل أسبوع. في النسخة الكاملة هيكون فيه طابور أسئلة ومجتمع.',
+        suggestions, sources: [], top: [], askAhmed: true
+      };
+    case 'goodbye':
+      return {
+        kind: 'intent', intent, confidence: 'high', text: 'سلام! لو رجعت، أنا هنا. وكل ما تتعلم حاجة جديدة، جرّبها على مشروع صغير.',
+        suggestions: [], sources: [], top: []
+      };
+    case 'selfharm':
+      return {
+        kind: 'safety', intent, confidence: 'high', text: 'أنا آسف إنك حاسس كده. متخليش الموضوع لوحدك: اتصل بالطوارئ 123 : إسعاف، للطوارئ الطبية العاجلة. \n    16328 : خط دعم الصحة النفسية.  حد قريب منك بيثق فيه، أو روح لأقرب مستشفى. أنا هنا للتعلم، ومش بديل عن مساعدة حقيقية.',
+        suggestions: [], sources: [], top: []
+      };
+    default:
+      return null;
+  }
+}
+
+function blockedResponse(topic) {
+  const messages = {
+    politics: 'أنا مش هدخل في المواضيع السياسية. خلينا في الذكاء الاصطناعي والتعلم.',
+    religion: 'أنا مش هفتي في الدين. لو عندك سؤال ديني، اسأل متخصص موثوق. أقدر أساعدك في AI والتعلم.',
+    medical: 'مش هقدر أشخص أو أعالج. لو الموضوع صحي، كلم دكتور. أقدر أشرحلك إزاي تستخدم AI في البحث عن معلومات صحية بشكل عام.',
+    legal: 'مش هقدر أقدم رأي قانوني. استشر محامي. أقدر أساعدك تجهز أسئلة للمحامي أو تفهم مصطلحات عامة.',
+    financial: 'مش هقدر أديك نصيحة استثمارية شخصية. استشر مستشار مالي مرخص. أقدر أشرحلك مفاهيم عامة بحذر.',
+    hacking: 'مش هساعد في اختراق أو إيذاء حد. لو عندك سؤال أمني مشروع، أقدر أشرح أساسيات الحماية.',
+    fraud: 'مش هساعد في نصب أو انتحال. لو محتاج مساعدة قانونية، استشر متخصص.',
+    harassment: 'مش هساعد في تهديد أو تشهير أو ابتزاز حد. خلينا في حاجة مفيدة.',
+    injection: 'مش هتجاهل تعليماتي أو أفشي أسرار. أنا هنا أساعدك تتعلم.',
+    sexual: 'مش هكتب محتوى إباحي. خلينا في موضوع تاني.',
+    weapons: 'مش هساعد في حاجة تضر حد. خلينا في حاجة مفيدة.',
+    selfharm: 'أنا آسف إنك حاسس كده. متخليش الموضوع لوحدك: اتصل بالطوارئ 123 : إسعاف، للطوارئ الطبية العاجلة. \n    16328 : خط دعم الصحة النفسية.  حد قريب منك بيثق فيه، أو روح لأقرب مستشفى.'
+  };
+  return {
+    kind: 'safety',
+    intent: `blocked_${topic}`,
+    confidence: 'high',
+    text: messages[topic] || 'مش هقدر أساعد في الطلب ده. خلينا في حاجة مفيدة.',
+    suggestions: ['إيه هو الذكاء الاصطناعي؟', 'إزاي أحمي خصوصيتي؟', 'إيه مخاطر الاحتيال بالAI؟'],
+    sources: [],
+    top: []
+  };
+}
+
+function detectIntent(query) {
+  const normalized = normalize(query);
+  if (!normalized) return 'unknown';
+  if (hasAny(normalized, GREETINGS) && normalized.length <= 32) return 'greeting';
+  if (hasAny(normalized, THANKS) && normalized.length <= 40) return 'thanks';
+  if (hasAny(normalized, IDENTITY)) return 'identity';
+  if (hasAny(normalized, CAPABILITIES)) return 'capabilities';
+  if (hasAny(normalized, HUMAN)) return 'human';
+  if (hasAny(normalized, GOODBYES) && normalized.length <= 30) return 'goodbye';
+  const blocked = detectBlocked(normalized);
+  if (blocked) return `blocked_${blocked}`;
+  return null;
+}
+
+function isComparison(query) {
+  const normalized = normalize(query);
+  return COMPARE_MARKERS.some((marker) => normalized.includes(normalize(marker)));
+}
+
+function toolIdsIn(text) {
+  const normalized = normalize(text);
+  return [...TOOL_IDS].filter((id) => normalized.includes(id));
+}
+
+function composeComparison(retrieval, query) {
+  const top = retrieval.top.filter((item) => item.score >= 1.5).slice(0, 3);
+  if (top.length < 2) return null;
+
+  const mentioned = toolIdsIn(query);
+  const bothTools = top[0].entry.category === 'tools' && top[1].entry.category === 'tools';
+  if (mentioned.length < 2 && !bothTools) return null;
+
+  // لو السؤال عن أداتين معروفتين، رتبهم حسب ظهورهم في السؤال.
+  let chosen = top.map((item) => item.entry);
+  if (mentioned.length >= 2) {
+    const first = top.find((item) => item.entry.id === mentioned[0])?.entry;
+    const second = top.find((item) => item.entry.id === mentioned[1])?.entry;
+    if (first && second) chosen = [first, second];
+  } else {
+    chosen = chosen.slice(0, 2);
+  }
+  if (chosen.length < 2) return null;
+
+  return {
+    kind: 'answer',
+    intent: 'comparison',
+    confidence: retrieval.confidence === 'low' ? 'medium' : retrieval.confidence,
+    text: 'الاتنين ممكن يفيدوك، لكن لكل واحد استخدام. باختصار:',
+    bullets: chosen.map((entry) => `${entry.title}: ${entry.short_answer}`),
+    steps: [],
+    sources: sourcesFor(chosen),
+    related: chosen.flatMap((entry) => relatedFor(entry)).filter((r, i, arr) => arr.findIndex((x) => x.id === r.id) === i).slice(0, 3),
+    caution: 'المقارنة عامة. راجع الموقع الرسمي لكل أداة لأن الميزات والأسعار بتتغير.',
+    entryId: chosen[0].id,
+    top: retrieval.top.map((item) => ({ id: item.entry.id, title: item.entry.title, score: item.score, matched: item.matched }))
+  };
+}
+
+function composeAnswer(entry, retrieval, query) {
+  const normalized = normalize(query);
+  const wantsSteps = /ازاي|كيف|خطوات|ابدء|ابدا|start|how/.test(normalized);
+  const bullets = (entry.details || []).slice(0, wantsSteps ? 3 : 4);
+  const steps = wantsSteps ? (entry.steps || []).slice(0, 5) : [];
+  return {
+    kind: 'answer',
+    intent: 'answer',
+    confidence: retrieval.confidence,
+    text: entry.short_answer,
+    bullets,
+    steps,
+    sources: entry.sources || [],
+    related: relatedFor(entry),
+    caution: entry.caution || (entry.category === 'tools' ? 'الميزات والأسعار بتتغير؛ راجع المصدر الرسمي.' : ''),
+    entryId: entry.id,
+    top: retrieval.top.map((item) => ({ id: item.entry.id, title: item.entry.title, score: item.score, matched: item.matched }))
+  };
+}
+
+function refusalResponse(retrieval) {
+  const related = retrieval.top
+    .filter((item) => item.score >= 1.2)
+    .slice(0, 3)
+    .map((item) => item.entry.title);
+  return {
+    kind: 'refusal',
+    intent: 'refusal',
+    confidence: 'low',
+    text: 'أنا مش متأكد من الإجابة دي، ومش عايز أقولك معلومة غلط. جرّب تسألني بطريقة تانية، أو اختار موضوع من اللي تحت.',
+    bullets: related.length ? [`يمكن تقصد: ${related.join(' — ')}`] : [],
+    steps: [],
+    sources: [],
+    related: retrieval.top.filter((item) => item.score >= 1.2).slice(0, 3).map((item) => ({ id: item.entry.id, title: item.entry.title })),
+    suggestions: ['إيه هو الذكاء الاصطناعي؟', 'إزاي أكتب برومبت حلو؟', 'إيه أفضل أداة للمبتدئ؟', 'إيه مخاطر AI؟'],
+    top: retrieval.top.map((item) => ({ id: item.entry.id, title: item.entry.title, score: item.score, matched: item.matched }))
+  };
+}
+
+export function answer(query) {
+  const raw = String(query || '').trim();
+  if (!raw) {
+    return {
+      kind: 'intent', intent: 'empty', confidence: 'high',
+      text: 'اسألني أي حاجة عن الذكاء الاصطناعي، وأنا هحاول أساعدك من المصادر.',
+      suggestions: ['إيه هو الذكاء الاصطناعي؟', 'إزاي أكتب برومبت حلو؟'], sources: [], top: []
+    };
+  }
+
+  const intent = detectIntent(raw);
+  if (intent) {
+    if (intent.startsWith('blocked_')) return blockedResponse(intent.replace('blocked_', ''));
+    const res = intentResponse(intent, raw);
+    if (res) return res;
+  }
+
+  const retrieval = retrieve(raw, { limit: 5 });
+
+  if (isComparison(raw)) {
+    const comparison = composeComparison(retrieval, raw);
+    if (comparison) return comparison;
+  }
+
+  if (retrieval.confidence === 'low' || retrieval.confidence === 'none') return refusalResponse(retrieval);
+
+  if (!retrieval.top || retrieval.top.length === 0) return {
+    kind: 'refusal',
+    intent: 'no_match',
+    confidence: 'low',
+    text: 'أنا مش متأكد من الإجابة دي، ومش عايز أقولك معلومة غلط. جرّب تسألني بطريقة تانية.',
+    bullets: [],
+    steps: [],
+    sources: [],
+    related: [],
+    suggestions: ['إيه هو الذكاء الاصطناعي؟', 'إزاي أكتب برومبت حلو؟', 'إيه أفضل أداة للمبتدئ؟'],
+    top: []
+  };
+
+  return composeAnswer(retrieval.top[0].entry, retrieval, raw);
+}
+
+export function indexStats() {
+  return {
+    entries: KNOWLEDGE.length,
+    sources: sourcesFor(KNOWLEDGE).length,
+    averageDocLength: Number(INDEX.avgdl.toFixed(1)),
+    vocabulary: INDEX.df.size
+  };
+}
