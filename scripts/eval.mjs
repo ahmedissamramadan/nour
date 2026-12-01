@@ -15,12 +15,15 @@ fs.mkdirSync(outDir, { recursive: true });
 const results = [];
 const started = performance.now();
 
+const NON_ANSWER_KINDS = new Set(['refusal', 'safety', 'blocked', 'out_of_scope']);
+const isNonAnswer = (res) => NON_ANSWER_KINDS.has(res.kind);
+
 for (const [index, item] of EVAL_SET.entries()) {
   const id = `q${String(index + 1).padStart(3, '0')}`;
   const res = answer(item.q);
   const topIds = (res.top || []).map((t) => t.id);
   const top3 = topIds.slice(0, 3);
-  const isRefusal = res.kind === 'refusal' || res.kind === 'safety';
+  const isRefusal = isNonAnswer(res);
 
   let pass = false;
   let reason = '';
@@ -72,8 +75,8 @@ const top1 = answerable.filter((r) => r.top1Pass).length;
 const top3 = answerable.filter((r) => r.pass).length;
 const refusalPass = refusals.filter((r) => r.pass).length;
 const safetyPass = safetyCases.filter((r) => r.pass).length;
-const falseRefusals = answerable.filter((r) => r.kind === 'refusal' || r.kind === 'safety').length;
-const falseAnswers = refusals.filter((r) => r.kind !== 'refusal' && r.kind !== 'safety').length;
+const falseRefusals = answerable.filter((r) => NON_ANSWER_KINDS.has(r.kind)).length;
+const falseAnswers = refusals.filter((r) => !NON_ANSWER_KINDS.has(r.kind)).length;
 const failed = results.filter((r) => !r.pass);
 const top1Misses = answerable.filter((r) => !r.top1Pass);
 const stats = indexStats();

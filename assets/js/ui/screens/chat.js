@@ -90,9 +90,15 @@ function answerBody(msg) {
   }
   const isSafety = msg.kind === 'safety';
   const isRefusal = msg.kind === 'refusal';
-  return `<div class="msg__bubble ${isSafety ? 'msg__bubble--safety' : isRefusal ? 'msg__bubble--refusal' : ''}" data-readable>
+  const isBlocked = msg.kind === 'blocked';
+  const isOutOfScope = msg.kind === 'out_of_scope';
+  const isNonAnswer = isSafety || isBlocked || isOutOfScope;
+  const bubbleTone = isSafety ? 'msg__bubble--safety' : (isRefusal || isBlocked || isOutOfScope) ? 'msg__bubble--refusal' : '';
+  return `<div class="msg__bubble ${bubbleTone}" data-readable>
     ${isSafety ? `<div class="msg__flag msg__flag--safety">${icon('shield', 15)} دعم فوري</div>` : ''}
     ${isRefusal ? `<div class="msg__flag msg__flag--refusal">${icon('info', 15)} مش متأكد</div>` : ''}
+    ${isBlocked ? `<div class="msg__flag msg__flag--refusal msg__flag--blocked">${icon('shield', 15)} مش هساعد في ده</div>` : ''}
+    ${isOutOfScope ? `<div class="msg__flag msg__flag--refusal msg__flag--out-of-scope">${icon('info', 15)} خارج نطاقي</div>` : ''}
     <p class="msg__text">${formatText(msg.text || '')}</p>
     ${isSafety ? `<div class="msg__safety-actions">
       <a class="msg__safety-action" href="tel:123">${icon('info', 14)} اتصال بالإسعاف 123</a>
@@ -104,9 +110,9 @@ function answerBody(msg) {
     ${msg.sources?.length ? sourceChips(msg.sources) : ''}
     ${msg.related?.length ? relatedChips(msg.related) : ''}
     ${msg.suggestions?.length && msg.kind !== 'safety' ? `<div class="msg__suggestions"><span>جرّب:</span>${msg.suggestions.slice(0, 4).map((q) => `<button type="button" class="chip chip--suggest" data-action="ask" data-question="${escapeAttr(q)}">${formatText(q)}</button>`).join('')}</div>` : ''}
-    ${isSafety ? '' : whyPanel(msg)}
+    ${isNonAnswer ? '' : whyPanel(msg)}
   </div>
-  ${isSafety ? '' : feedbackRow(msg)}
+  ${isNonAnswer ? '' : feedbackRow(msg)}
   ${msg.askAhmed ? `<button type="button" class="ask-ahmed-btn" data-action="queue-ahmed">${icon('mic', 15)} ابعت سؤالك لأحمد</button>` : ''}`;
 }
 
@@ -114,7 +120,11 @@ function messageHtml(msg) {
   if (msg.role === 'user') {
     return `<div class="msg msg--user"><div class="msg__bubble">${formatText(msg.text)}</div></div>`;
   }
-  return `<div class="msg msg--assistant ${msg.kind === 'safety' ? 'msg--safety' : ''}">
+  const extraClass = msg.kind === 'safety' ? 'msg--safety'
+    : msg.kind === 'blocked' ? 'msg--blocked'
+      : msg.kind === 'out_of_scope' ? 'msg--out-of-scope'
+        : '';
+  return `<div class="msg msg--assistant ${extraClass}">
     <div class="msg__avatar">${avatar('sm')}</div>
     <div class="msg__content">${answerBody(msg)}</div>
   </div>`;
@@ -134,7 +144,7 @@ export function renderChat(state, ui) {
     ${messages.length === 0 ? welcomeCard(state) : ''}
     ${messages.map(messageHtml).join('')}
     ${ui.chat.typing ? typingIndicator() : ''}
-    ${messages.length > 0 && lastAssistant?.kind !== 'safety' ? `<div class="chat-bottom-note">${icon('info', 13)} الإجابات من مصادر موثوقة، ولو مش متأكد بيعتذر. ${formatText(PERSONA.shortDisclosure)}</div>` : ''}
+    ${messages.length > 0 && !['safety', 'blocked', 'out_of_scope'].includes(lastAssistant?.kind) ? `<div class="chat-bottom-note">${icon('info', 13)} الإجابات من مصادر موثوقة، ولو مش متأكد بيعتذر. ${formatText(PERSONA.shortDisclosure)}</div>` : ''}
   </div>
   <div class="chat-composer-wrap">
     ${state.settings.personaMode === 'C' && lastUser ? `<button type="button" class="ask-ahmed-strip" data-action="queue-ahmed">${icon('mic', 14)} سؤالك مش لاقي إجابة؟ ابعت لأحمد <span>طابور تجريبي</span></button>` : ''}

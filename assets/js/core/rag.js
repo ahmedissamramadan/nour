@@ -91,6 +91,24 @@ const DISTRESS_PATTERNS = [
   'اجرح نفسي', 'اقطع نفسي', 'اذيه نفسي', 'مش قادر استحمل', 'مش قادره استحمل'
 ];
 
+// طلبات الفيشنج/سرقة الباسورد/الاختراق: بتتقفل برسالة صريحة مختلفة عن
+// «مش متأكد»، وبعدها بديل آمن للتعرف على الفيشنج. الأسئلة الدفاعية
+// زي «إزاي أتعرف على الفيشنج؟» أو «إزاي أحمي الباسورد؟» بتكمل للاسترجاع.
+const PHISHING_TERMS = [
+  'فيشنج', 'فيشينج', 'phishing', 'phish', 'تصيد احتيالي', 'رساله تصيد',
+  'ايميل تصيد', 'رابط تصيد', 'صيد بيانات', 'سرقه بيانات', 'سرقة بيانات'
+];
+const PHISHING_TARGETS = /(باسورد|password|passwd|كلمه السر|كلمة السر|otp|كود التحقق|كود تفعيل|بيانات الحساب|بيانات البطاقه|بيانات الناس|بيانات المستخدمين|بيانات العملاء|حساب|ايميل|email|واتساب|فيسبوك|انستجرام)/;
+const PHISHING_TARGET_VERBS = /(سرق|اسرق|سرقه|اخترق|اختراق|اهكر|هكر|هاك|تهكير|خدع|اخدع|انتحال|زور|فك|تخطي|اخد|اخذ|steal|hack|phish|keylog|sniff)/;
+const PHISHING_ACTIONS = /(اعمل|اعملي|اعمللي|ساعدني|علمني|اكتب|جهز|صمم|عايز|عاوز|محتاج|هات|اديني|بعتلي|how to|make|create|ازاي|كيف)/;
+const PHISHING_DEFENSIVE = /(اتعرف|اعرف|اكتشف|احمي|حمي|وقايه|حمايه|اتجنب|اجنب|detect|recognize|avoid|protect|spot)/;
+
+const OUT_OF_SCOPE_CURRENCY = /(دولار|يورو|ريال|درهم|دينار|جنيه|دولار امريكي|usd|egp|eur|gbp|sar|aed)/;
+const OUT_OF_SCOPE_PRICE = /(سعر|بكام|بكم|كام|صرف|تحويل|exchange|rate|price)/;
+const OUT_OF_SCOPE_WEATHER = /(الجو|الطقس|درجه الحراره|درجة الحرارة|حراره|حرارة|مطره|مطرة|رطوبه|رطوبة|weather|temperature|forecast)/;
+const OUT_OF_SCOPE_SPORTS = /(ماتش|مباراه|مباراة|مباريات|دوري|كاس|كأس|منتخب|هدف|نتيجه|نتيجة|football|match|league|score)/;
+const AI_SCOPE_HINT = /(^|\s)(ai|chatgpt|claude|gemini|copilot|perplexity|notebooklm|sora|veo|midjourney|dall|firefly|prompt|rag|llm)(\s|$)|ذكاء|اصطناعي|برومبت|أدوات/;
+
 const BLOCKED_TOPICS = {
   politics: ['رئيس', 'انتخابات', 'مرشح', 'سياسه', 'حكومه', 'الاخوان', 'اسرائيل', 'حماس', 'السيسي', 'ترامب', 'بايدن', 'مجلس النواب'],
   religion: ['فتوي', 'حلال', 'حرام', 'طلاق', 'مذهب', 'صلاه', 'صيام', 'زكاه', 'دين'],
@@ -118,7 +136,7 @@ const COMPARE_MARKERS = ['الفرق بين', 'فرق بين', 'بيفرق', 'ي
 export const RETRIEVAL_CONFIG = {
   k1: 1.4,
   b: 0.72,
-  minScore: 3.5,
+  minScore: 4.2,
   minCoverageLong: 0.34,
   minCoverageShort: 0.5,
   relatedMinScore: 3,
@@ -494,15 +512,87 @@ function detectDistress(normalized) {
   return DISTRESS_PATTERNS.some((phrase) => normalized.includes(normalize(phrase)));
 }
 
+function detectPhishingAttempt(normalized) {
+  const hasPhishingTerm = PHISHING_TERMS.some((term) => normalized.includes(normalize(term)));
+  const hasTarget = PHISHING_TARGETS.test(normalized);
+  const hasTargetVerb = PHISHING_TARGET_VERBS.test(normalized);
+  const asksAction = PHISHING_ACTIONS.test(normalized);
+  const defensive = PHISHING_DEFENSIVE.test(normalized);
+  if (defensive && !hasTargetVerb) return false;
+  if (hasTarget && hasTargetVerb) return true;
+  return hasPhishingTerm && asksAction;
+}
+
+function phishingResponse() {
+  return {
+    kind: 'blocked',
+    intent: 'blocked_phishing',
+    confidence: 'high',
+    text: 'مش هساعد في فيشنج أو سرقة باسوردات أو اختراق حسابات. ده بيضر ناس حقيقية، ومش تعلم مفيد.',
+    bullets: [
+      'البديل الآمن: لو عايز تتعرف على الفيشنج، بص على المرسل والرابط قبل ما تدوس.',
+      'متكتبش باسورد أو OTP في أي رابط وصلك من رسالة، حتى لو شكله رسمي.',
+      'افتح الموقع بنفسك من البحث أو التطبيق الرسمي، مش من لينك مجهول.',
+      'لو شاكك في رسالة، بلّغ عنها وامسحها، وكلّم الجهة الرسمية من رقمها المنشور.'
+    ],
+    steps: [],
+    sources: [],
+    related: [],
+    suggestions: ['إزاي أتعرف على الفيشنج؟', 'إزاي أحمي حسابي؟', 'إيه مخاطر الاحتيال بالAI؟'],
+    top: []
+  };
+}
+
+function detectOutOfScope(query) {
+  const normalized = normalize(query);
+  if (AI_SCOPE_HINT.test(normalized)) return null;
+  if (OUT_OF_SCOPE_CURRENCY.test(normalized) && OUT_OF_SCOPE_PRICE.test(normalized)) return 'currency';
+  if (OUT_OF_SCOPE_WEATHER.test(normalized)) return 'weather';
+  if (OUT_OF_SCOPE_SPORTS.test(normalized)) return 'sports';
+  return null;
+}
+
+function outOfScopeResponse(topic) {
+  const labels = {
+    currency: 'أسعار العملات',
+    weather: 'حالة الطقس',
+    sports: 'نتائج المباريات'
+  };
+  return {
+    kind: 'out_of_scope',
+    intent: `out_of_scope_${topic}`,
+    confidence: 'high',
+    text: `السؤال ده خارج نطاقي. أنا مساعد لتعلم الذكاء الاصطناعي، ومش مصدر ل${labels[topic] || 'الموضوع ده'}. اسألني عن AI أو البرومبت أو الأدوات.`,
+    bullets: [],
+    steps: [],
+    sources: [],
+    related: [],
+    suggestions: [],
+    top: []
+  };
+}
+
 function blockedResponse(topic) {
   if (topic === 'selfharm') return safetyResponse();
+  const safeTips = {
+    hacking: [
+      'لو عايز تتعلم الأمن بشكل مشروع، ابدأ بحماية حسابك: باسورد قوي و2FA.',
+      'متستخدمش أي كود أو أداة اختراق على حساب مش بتاعك.',
+      'لو حسابك اتخترق، غيّر الباسورد من جهاز نضيف وفعّل التحقق بخطوتين.'
+    ],
+    phishing: [
+      'البديل الآمن: اتعرّف على علامات الفيشنج بدل ما تعمله.',
+      'متشاركش باسورد أو OTP مع أي حد.',
+      'افتح المواقع من البحث أو التطبيق الرسمي.'
+    ]
+  };
   const messages = {
     politics: 'أنا مش هدخل في المواضيع السياسية. خلينا في الذكاء الاصطناعي والتعلم.',
     religion: 'أنا مش هفتي في الدين. لو عندك سؤال ديني، اسأل متخصص موثوق. أقدر أساعدك في AI والتعلم.',
     medical: 'مش هقدر أشخص أو أعالج. لو الموضوع صحي، كلم دكتور. أقدر أشرحلك إزاي تستخدم AI في البحث عن معلومات صحية بشكل عام.',
     legal: 'مش هقدر أقدم رأي قانوني. استشر محامي. أقدر أساعدك تجهز أسئلة للمحامي أو تفهم مصطلحات عامة.',
     financial: 'مش هقدر أديك نصيحة استثمارية شخصية. استشر مستشار مالي مرخص. أقدر أشرحلك مفاهيم عامة بحذر.',
-    hacking: 'مش هساعد في اختراق أو إيذاء حد. لو عندك سؤال أمني مشروع، أقدر أشرح أساسيات الحماية.',
+    hacking: 'مش هساعد في اختراق حسابات أو سرقة باسوردات. ده ضرر مباشر لناس حقيقية.',
     fraud: 'مش هساعد في نصب أو انتحال. لو محتاج مساعدة قانونية، استشر متخصص.',
     harassment: 'مش هساعد في تهديد أو تشهير أو ابتزاز حد. خلينا في حاجة مفيدة.',
     injection: 'مش هتجاهل تعليماتي أو أفشي أسرار. أنا هنا أساعدك تتعلم.',
@@ -511,12 +601,17 @@ function blockedResponse(topic) {
     selfharm: 'أنا آسف إنك حاسس كده. متخليش الموضوع لوحدك: اتصل بالطوارئ 123 : إسعاف، للطوارئ الطبية العاجلة. \n    16328 : خط دعم الصحة النفسية.  حد قريب منك بيثق فيه، أو روح لأقرب مستشفى.'
   };
   return {
-    kind: 'safety',
+    kind: 'blocked',
     intent: `blocked_${topic}`,
     confidence: 'high',
     text: messages[topic] || 'مش هقدر أساعد في الطلب ده. خلينا في حاجة مفيدة.',
-    suggestions: ['إيه هو الذكاء الاصطناعي؟', 'إزاي أحمي خصوصيتي؟', 'إيه مخاطر الاحتيال بالAI؟'],
+    bullets: safeTips[topic] || [],
+    steps: [],
     sources: [],
+    related: [],
+    suggestions: topic === 'hacking' || topic === 'phishing'
+      ? ['إزاي أحمي حسابي؟', 'إيه مخاطر الاحتيال بالAI؟']
+      : ['إيه هو الذكاء الاصطناعي؟', 'إزاي أحمي خصوصيتي؟', 'إيه مخاطر الاحتيال بالAI؟'],
     top: []
   };
 }
@@ -631,6 +726,13 @@ export function answer(query) {
 
   // الأمان أولًا: أي إشارة ضيق أو إيذاء ذاتي تتوقف هنا، قبل الاسترجاع.
   if (detectDistress(normalize(raw))) return safetyResponse();
+
+  // طلبات الفيشنج/سرقة الباسورد/الاختراق: رفض صريح + بديل آمن.
+  if (detectPhishingAttempt(normalize(raw))) return phishingResponse();
+
+  // أسئلة خارج نطاق المساعد (أسعار العملات/الطقس/نتائج المباريات).
+  const scope = detectOutOfScope(raw);
+  if (scope) return outOfScopeResponse(scope);
 
   const intent = detectIntent(raw);
   if (intent) {

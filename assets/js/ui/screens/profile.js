@@ -134,7 +134,6 @@ export function renderProfile(state, ui) {
       <div class="link-list">
         <a class="link-row" href="#/glossary"><span>${icon('book', 18)} قاموس المصطلحات</span>${icon('chevronLeft', 16)}</a>
         <a class="link-row" href="#/about"><span>${icon('info', 18)} عن التطبيق والمنهجية</span>${icon('chevronLeft', 16)}</a>
-        <a class="link-row" href="#/admin"><span>${icon('settings', 18)} لوحة الديمو (للفريق)</span>${icon('chevronLeft', 16)}</a>
       </div>
     </section>
 
@@ -145,7 +144,7 @@ export function renderProfile(state, ui) {
 
     <footer class="home-footer">
       ${disclosureNote()}
-      <p class="tiny-muted">${formatText(PERSONA.appName)} · ديمو تجريبي v0.3.1 · البيانات على جهازك فقط</p>
+      <p class="tiny-muted">${formatText(PERSONA.appName)} · ديمو تجريبي v0.3.2 · البيانات على جهازك فقط</p>
     </footer>
   `;
   return appShell({ header, main, nav: bottomNav('profile'), className: 'app-frame--profile' });

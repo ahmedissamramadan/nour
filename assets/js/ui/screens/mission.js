@@ -159,7 +159,6 @@ function lockedScreen(state) {
       <div class="lock-progress">${progressBar(done, 3, 'الدروس المكتملة')}<span>${done}/3 دروس</span></div>
       ${next ? `<a class="btn btn--primary btn--lg" href="#/lesson/${next.id}">${icon('arrowRight', 18)} كمّل الدرس ${next.order}</a>` : ''}
       <a class="btn btn--ghost" href="#/home">ارجع للرحلة</a>
-      <p class="tiny-muted">للفريق: تقدر تفتح المهمة من لوحة الديمو.</p>
     </section>`,
     className: 'app-frame--focus'
   });

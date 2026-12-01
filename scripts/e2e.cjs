@@ -381,18 +381,7 @@ function check(name, condition, detail = '') {
   await page.locator('[data-action="toggle-setting"][data-key="largeText"]').click();
   await page.waitForTimeout(200);
 
-  // ---------- 8) لوحة الديمو + عن التطبيق ----------
-  await go('#/admin', '.admin-tabs');
-  await shot('25-admin-overview');
-  await page.locator('[data-action="admin-tab"][data-tab="chats"]').click();
-  await page.waitForTimeout(200);
-  await shot('26-admin-chats');
-  await page.locator('[data-action="admin-tab"][data-tab="gaps"]').click();
-  await page.waitForTimeout(200);
-  await shot('27-admin-gaps');
-  await page.locator('[data-action="admin-tab"][data-tab="eval"]').click();
-  await page.waitForTimeout(200);
-  await shot('28-admin-eval');
+  // ---------- 8) عن التطبيق ----------
   await go('#/about', '.about-page, .app-main');
   await shot('29-about');
 
@@ -440,9 +429,6 @@ function check(name, condition, detail = '') {
   await go('#/profile', '.profile-hero');
   await headerReport('390 الملف');
   await overflowReport('390 الملف');
-  await go('#/admin', '.admin-tabs');
-  await headerReport('390 الأدمن');
-  await overflowReport('390 الأدمن');
 
   // ---------- 10) 320px ----------
   await page.setViewportSize({ width: 320, height: 700 });
@@ -489,10 +475,6 @@ function check(name, condition, detail = '') {
   await shot('38-glossary-206');
   await headerReport('206 القاموس');
   await overflowReport('206 القاموس');
-  await go('#/admin', '.admin-tabs');
-  await shot('39-admin-206');
-  await headerReport('206 الأدمن');
-  await overflowReport('206 الأدمن');
   await go('#/profile', '.profile-hero');
   await shot('40-profile-206');
   await headerReport('206 الملف');

@@ -9,7 +9,7 @@ import {
   speak, stopSpeaking, supportsSynthesis, supportsRecognition, recognize, hasArabicVoice
 } from './core/speech.js';
 import {
-  copyText, dateKey, downloadJson, escapeAttr, formatText, scrollToTop, truncate
+  copyText, escapeAttr, formatText, scrollToTop, truncate
 } from './core/utils.js';
 import { icon } from './ui/components.js';
 import { renderOnboarding } from './ui/screens/onboarding.js';
@@ -21,7 +21,6 @@ import { renderTools } from './ui/screens/tools.js';
 import { renderProfile } from './ui/screens/profile.js';
 import { renderGlossary } from './ui/screens/glossary.js';
 import { renderAbout } from './ui/screens/about.js';
-import { renderAdmin } from './ui/screens/admin.js';
 import { renderBook } from './ui/screens/book.js';
 
 const app = document.getElementById('app');
@@ -39,7 +38,6 @@ const ui = {
   chat: { typing: false, prefill: '', queuePending: false, listening: false },
   tools: { category: 'all', query: '' },
   glossary: { query: '' },
-  admin: { tab: 'overview' },
   sheet: null
 };
 
@@ -210,7 +208,6 @@ function resetUi() {
   ui.chat = { typing: false, prefill: '', queuePending: false, listening: false };
   ui.tools = { category: 'all', query: '' };
   ui.glossary = { query: '' };
-  ui.admin = { tab: 'overview' };
   ui.sheet = null;
   renderSheet();
 }
@@ -243,8 +240,6 @@ function screenFor(route) {
       return renderAbout(state, ui);
     case 'book':
       return renderBook(state);
-    case 'admin':
-      return renderAdmin(state, ui);
     default:
       return renderHome(state, ui);
   }
@@ -296,7 +291,11 @@ function onRouteEnter(route) {
 function handleRoute() {
   const route = parseRoute();
   const state = store.state;
-  if (!state.profile.onboarded && !['onboarding', 'admin', 'about', 'book'].includes(route.path)) {
+  if (route.path === 'admin') {
+    location.hash = '#/home';
+    return;
+  }
+  if (!state.profile.onboarded && !['onboarding', 'about', 'book'].includes(route.path)) {
     location.hash = '#/onboarding';
     return;
   }
@@ -415,7 +414,7 @@ function sendChat(text) {
   setTimeout(() => {
     const result = answer(clean);
     const latencyMs = Math.round(performance.now() - started);
-    if (result.kind === 'refusal' || result.confidence === 'low') {
+    if (result.kind === 'refusal' || result.kind === 'out_of_scope' || result.confidence === 'low') {
       store.logGap(clean, result);
     }
     store.addChatMessage({
@@ -891,32 +890,8 @@ function handleAction(actionEl, event) {
       location.hash = '#/onboarding';
       return;
     }
-    case 'reset-demo':
-    case 'admin-reset': {
+    case 'reset-demo': {
       resetEverything();
-      return;
-    }
-    case 'admin-tab': {
-      ui.admin.tab = actionEl.dataset.tab || 'overview';
-      render();
-      return;
-    }
-    case 'admin-unlock-mission': {
-      store.unlockMissionByDemo();
-      render();
-      showToast('المهمة اتفتحت للتجربة.', 'success');
-      return;
-    }
-    case 'admin-export': {
-      downloadJson(`artelligence-demo-${dateKey()}.json`, store.exportData());
-      showToast('تم تنزيل نسخة من البيانات.', 'success');
-      return;
-    }
-    case 'admin-clear-chat': {
-      if (!window.confirm('تمسح كل المحادثات من الديمو؟')) return;
-      store.clearChat();
-      render();
-      showToast('تم مسح المحادثات.', 'success');
       return;
     }
     default:

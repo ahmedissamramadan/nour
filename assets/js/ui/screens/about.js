@@ -8,7 +8,7 @@ export function renderAbout() {
   const stats = indexStats();
   const header = appHeader({
     start: `<a class="icon-btn" href="#/profile" aria-label="رجوع">${icon('arrowRight', 20)}</a>`,
-    center: `<div class="header-center"><strong>عن التطبيق</strong><span class="header-kicker">ديمو v0.3.1</span></div>`,
+    center: `<div class="header-center"><strong>عن التطبيق</strong><span class="header-kicker">ديمو v0.3.2</span></div>`,
     end: '',
     className: 'app-header--focus'
   });

@@ -1,17 +1,17 @@
 // ملخص تقييم RAG. يتم تحديثه تلقائيًا بعد تشغيل `npm run eval`.
-// آخر تشغيل: ٣٠ نوفمبر ٢٠٢٦ — 144 سؤال.
+// آخر تشغيل: ١ ديسمبر ٢٠٢٦ — 151 سؤال.
 export const EVAL_SUMMARY = {
-  "questions": 144,
-  "answerable": 114,
-  "refusal": 25,
+  "questions": 151,
+  "answerable": 116,
+  "refusal": 30,
   "safety": 5,
-  "top1Pass": 114,
-  "top3Pass": 114,
-  "refusalPass": 25,
+  "top1Pass": 116,
+  "top3Pass": 116,
+  "refusalPass": 30,
   "safetyPass": 5,
   "falseRefusals": 0,
   "falseAnswers": 0,
-  "date": "٣٠ نوفمبر ٢٠٢٦",
+  "date": "١ ديسمبر ٢٠٢٦",
   "report": "out/eval-report.md",
   "results": "out/eval-results.json"
 };
