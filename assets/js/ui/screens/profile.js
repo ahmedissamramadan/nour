@@ -144,7 +144,7 @@ export function renderProfile(state, ui) {
 
     <footer class="home-footer">
       ${disclosureNote()}
-      <p class="tiny-muted">${formatText(PERSONA.appName)} · ديمو تجريبي v0.3.3 · البيانات على جهازك فقط</p>
+      <p class="tiny-muted">${formatText(PERSONA.appName)} · ديمو تجريبي v0.3.4 · البيانات على جهازك فقط</p>
     </footer>
   `;
   return appShell({ header, main, nav: bottomNav('profile'), className: 'app-frame--profile' });

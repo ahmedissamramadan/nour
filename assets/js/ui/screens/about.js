@@ -8,7 +8,7 @@ export function renderAbout() {
   const stats = indexStats();
   const header = appHeader({
     start: `<a class="icon-btn" href="#/profile" aria-label="رجوع">${icon('arrowRight', 20)}</a>`,
-    center: `<div class="header-center"><strong>عن التطبيق</strong><span class="header-kicker">ديمو v0.3.3</span></div>`,
+    center: `<div class="header-center"><strong>عن التطبيق</strong><span class="header-kicker">ديمو v0.3.4</span></div>`,
     end: '',
     className: 'app-header--focus'
   });
@@ -78,7 +78,7 @@ export function renderAbout() {
   <footer class="home-footer">
     ${disclosureNote()}
     <p class="tiny-muted">Noto Kufi Arabic · Noto Naskh Arabic · Inter · DejaVu Sans Mono · أيقونات SVG أصلية · ${formatText(PERSONA.appName)} ديمو تجريبي، نوفمبر 2026.</p>
-    <p class="tiny-muted">هذا الديمو مش منتج نهائي، ومش بديل عن متخصص.</p>
+    <p class="tiny-muted">هذا الديمو مش منتج نهائي، ومش بديل عن متخصص، ومش أداة دعم نفسي أو طوارئ.</p>
   </footer>`;
   return appShell({ header, main, className: 'app-frame--focus app-frame--about' });
 }
