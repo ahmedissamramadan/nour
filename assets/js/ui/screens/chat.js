@@ -96,7 +96,7 @@ function answerBody(msg) {
   const bubbleTone = isSafety ? 'msg__bubble--safety' : (isRefusal || isBlocked || isOutOfScope) ? 'msg__bubble--refusal' : '';
   return `<div class="msg__bubble ${bubbleTone}" data-readable>
     ${isSafety ? `<div class="msg__flag msg__flag--safety">${icon('shield', 15)} دعم فوري</div>` : ''}
-    ${isRefusal ? `<div class="msg__flag msg__flag--refusal">${icon('info', 15)} مش متأكد</div>` : ''}
+    ${isRefusal ? `<div class="msg__flag msg__flag--refusal">${icon('info', 15)} مش عندي الإجابة</div>` : ''}
     ${isBlocked ? `<div class="msg__flag msg__flag--refusal msg__flag--blocked">${icon('shield', 15)} مش هساعد في ده</div>` : ''}
     ${isOutOfScope ? `<div class="msg__flag msg__flag--refusal msg__flag--out-of-scope">${icon('info', 15)} خارج نطاقي</div>` : ''}
     <p class="msg__text">${formatText(msg.text || '')}</p>
@@ -144,7 +144,7 @@ export function renderChat(state, ui) {
     ${messages.length === 0 ? welcomeCard(state) : ''}
     ${messages.map(messageHtml).join('')}
     ${ui.chat.typing ? typingIndicator() : ''}
-    ${messages.length > 0 && !['safety', 'blocked', 'out_of_scope'].includes(lastAssistant?.kind) ? `<div class="chat-bottom-note">${icon('info', 13)} الإجابات من مصادر موثوقة، ولو مش متأكد بيعتذر. ${formatText(PERSONA.shortDisclosure)}</div>` : ''}
+    ${messages.length > 0 && !['safety', 'blocked', 'out_of_scope'].includes(lastAssistant?.kind) ? `<div class="chat-bottom-note">${icon('info', 13)} الإجابات من مصادر موثوقة، ولو مفيش إجابة بتقولك. ${formatText(PERSONA.shortDisclosure)}</div>` : ''}
   </div>
   <div class="chat-composer-wrap">
     ${state.settings.personaMode === 'C' && lastUser ? `<button type="button" class="ask-ahmed-strip" data-action="queue-ahmed">${icon('mic', 14)} سؤالك مش لاقي إجابة؟ ابعت لأحمد <span>طابور تجريبي</span></button>` : ''}

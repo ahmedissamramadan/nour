@@ -8,7 +8,7 @@ export function renderAbout() {
   const stats = indexStats();
   const header = appHeader({
     start: `<a class="icon-btn" href="#/profile" aria-label="رجوع">${icon('arrowRight', 20)}</a>`,
-    center: `<div class="header-center"><strong>عن التطبيق</strong><span class="header-kicker">ديمو v0.3.4</span></div>`,
+    center: `<div class="header-center"><strong>عن التطبيق</strong><span class="header-kicker">ديمو v0.4.0</span></div>`,
     end: '',
     className: 'app-header--focus'
   });
@@ -17,7 +17,7 @@ export function renderAbout() {
     <div>
       <p class="eyebrow">ديمو تجريبي · ${formatText(PERSONA.appName)}</p>
       <h1>${formatText(PERSONA.tagline)}</h1>
-      <p>تطبيق تعليمي بالعامية المصرية، بيشرح الذكاء الاصطناعي للمبتدئين، ويجاوب من مصادر موثوقة — أو يعتذر لو مش متأكد.</p>
+      <p>تطبيق تعليمي بالعامية المصرية، بيشرح الذكاء الاصطناعي للمبتدئين، ويجاوب من مصادر موثوقة — أو يعتذر لو مش عنده إجابة.</p>
     </div>
   </section>
 

@@ -2,6 +2,7 @@ import { LESSONS, MISSION, BADGES } from '../../data/lessons.js';
 import { PERSONA } from '../../data/persona.js';
 import { TOOLS } from '../../data/tools.js';
 import { GOAL_LABELS } from '../../data/profile-options.js';
+import { TASK_BY_ID } from '../../data/tasks.js';
 import {
   appShell, appHeader, brandLockup, avatar, bottomNav, icon, xpPill, streakPill,
   progressBar, voiceNoteBubble, sectionHeader, disclosureNote
@@ -125,6 +126,32 @@ function badgePreview(state) {
   }).join('')}</div>`;
 }
 
+function taskCard(state) {
+  const task = state.profile.task;
+  const meta = task?.id ? TASK_BY_ID[task.id] : null;
+  if (!meta) return '';
+  const done = task.status === 'done';
+  return `<section class="start-home-task ${done ? 'is-done' : ''}" aria-labelledby="home-task-title">
+    <div class="start-home-task__top">
+      <span class="start-home-task__kicker">${icon('target', 14)} مهمتك</span>
+      <span class="pill">${done ? 'خلصتها' : 'ناقصة خطوة'}</span>
+    </div>
+    <h2 id="home-task-title">${formatText(meta.label)}</h2>
+    <p>${done ? 'خلصتها. تقدر ترجع للدرس الأول أو تبدأ حاجة تانية.' : 'ناقصة خطوة. كمّلها في دقيقة.'}</p>
+    <div class="start-home-task__actions">
+      <a class="btn btn--primary btn--small" href="${done ? '#/lesson/ai-basics' : '#/start'}">${done ? 'كمّل الدرس الأول' : 'كمّل مهمتك'}</a>
+      <button type="button" class="btn btn--ghost btn--small" data-action="start-another">حاجة تانية</button>
+    </div>
+  </section>`;
+}
+
+function capabilityLine(state) {
+  const capabilities = state.progress.capabilities || [];
+  if (!capabilities.length) return '';
+  const count = capabilities.length === 1 ? '١' : String(capabilities.length);
+  return `<div class="home-hero__capability">${icon('spark', 14)} بقيت تعرف ${count} حاجة — آخرها: ${formatText(capabilities[capabilities.length - 1])}</div>`;
+}
+
 export function renderHome(state, ui) {
   const name = state.profile.name?.trim() || 'صاحبنا';
   const level = Math.floor(state.progress.xp / 100) + 1;
@@ -145,6 +172,8 @@ export function renderHome(state, ui) {
   });
 
   const main = `
+    ${taskCard(state)}
+
     <section class="greeting">
       <div>
         <p class="eyebrow">${formatText(greet)} · ${formatText(goalLabel)}</p>
@@ -165,6 +194,7 @@ export function renderHome(state, ui) {
         ${progressBar(levelXp, 100, 'تقدم المستوى')}
         <span>${levelXp}/100 XP للمستوى ${level + 1}</span>
       </div>
+      ${capabilityLine(state)}
       <div class="home-hero__bottom">
         <div class="home-hero__stats">
           <span>${icon('check', 14)} ${doneLessons}/3 دروس</span>

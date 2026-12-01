@@ -30,12 +30,14 @@ function defaultState() {
       level: '',
       usage: [],
       style: '',
-      onboarded: false
+      onboarded: false,
+      task: null
     },
     progress: {
       xp: 0,
       streak: 0,
       lastActiveDate: null,
+      capabilities: [],
       lessons: lessonDefaults(),
       mission: { status: 'locked', data: null, startedAt: null, completedAt: null },
       badges: [],
@@ -203,6 +205,63 @@ class Store {
 
   setProfile(profile) {
     this.state.profile = { ...this.state.profile, ...profile };
+    this.commit();
+  }
+
+  beginTask(task) {
+    if (!task?.id) return;
+    this.state.profile.task = {
+      id: task.id,
+      goal: task.goal || '',
+      status: 'draft',
+      choices: {},
+      text: '',
+      startedAt: Date.now(),
+      updatedAt: Date.now()
+    };
+    this.track('task_started', { taskId: task.id });
+    this.commit();
+  }
+
+  saveTaskDraft(data = {}) {
+    const current = this.state.profile.task || {};
+    this.state.profile.task = {
+      ...current,
+      ...data,
+      updatedAt: Date.now()
+    };
+    this.save();
+  }
+
+  completeTask(task = {}) {
+    const current = this.state.profile.task || {};
+    const firstTime = current.status !== 'done';
+    const capability = task.capability || current.capability || '';
+    this.state.profile.task = {
+      ...current,
+      ...task,
+      status: 'done',
+      capability,
+      completedAt: current.completedAt || Date.now(),
+      updatedAt: Date.now()
+    };
+    this.state.profile.onboarded = true;
+    if (capability && !this.state.progress.capabilities.includes(capability)) {
+      this.state.progress.capabilities.push(capability);
+    }
+    if (firstTime) this.state.progress.xp += 20;
+    this.track('task_complete', {
+      taskId: this.state.profile.task.id || null,
+      capability,
+      xp: firstTime ? 20 : 0
+    });
+    this.commit();
+    return { firstTime, xp: firstTime ? 20 : 0 };
+  }
+
+  clearTask() {
+    this.state.profile.task = null;
+    this.track('task_cleared');
     this.commit();
   }
 

@@ -5,6 +5,7 @@ import { LESSONS, MISSION, BADGES } from './data/lessons.js';
 import { TOOL_BY_ID } from './data/tools.js';
 import { GLOSSARY } from './data/glossary.js';
 import { EVAL_SUMMARY } from './data/eval-summary.js';
+import { TASK_BY_ID } from './data/tasks.js';
 import {
   speak, stopSpeaking, supportsSynthesis, supportsRecognition, recognize, hasArabicVoice
 } from './core/speech.js';
@@ -13,6 +14,7 @@ import {
 } from './core/utils.js';
 import { icon } from './ui/components.js';
 import { renderOnboarding } from './ui/screens/onboarding.js';
+import { renderStart } from './ui/screens/start.js';
 import { renderHome } from './ui/screens/home.js';
 import { renderLesson } from './ui/screens/lesson.js';
 import { renderMission } from './ui/screens/mission.js';
@@ -33,6 +35,7 @@ const defaultMissionDraft = () => ({
 
 const ui = {
   onboarding: { step: 0, edit: false, draft: { name: '', goal: '', level: '', usage: [], style: '' }, voice: true },
+  start: { screen: 1, text: '', output: '' },
   lesson: { id: null, stepIndex: 0, taskAnswer: null, quizAnswers: {}, quizPercent: 0, reward: false, rewardXp: 0, review: false },
   mission: { step: 0, draft: defaultMissionDraft(), checklist: [false, false, false], note: '', reward: false, rewardXp: 0 },
   chat: { typing: false, prefill: '', queuePending: false, listening: false },
@@ -111,7 +114,7 @@ function openDisclosure() {
     <p class="sheet-lead">${formatText(PERSONA.disclosure)}</p>
     <div class="sheet-block">
       <h3>${icon('shield', 17)} إزاي بجاوب؟</h3>
-      <p>بدور في قاعدة معرفة محلية مكتوبة ومراجعة، وبستخدم مصادر رسمية. لو التطابق ضعيف، بوقف وأقولك مش متأكد بدل ما أخترع.</p>
+      <p>بدور في قاعدة معرفة محلية مكتوبة ومراجعة، وبستخدم مصادر رسمية. لو التطابق ضعيف، بوقف وأقولك مش عندي إجابة بدل ما أخترع.</p>
     </div>
     <div class="sheet-block">
       <h3>${icon('lock', 17)} الخصوصية</h3>
@@ -156,6 +159,44 @@ function initOnboarding(edit) {
     },
     voice: store.state.settings.voice
   };
+}
+
+function initStart() {
+  const current = store.state.profile.task;
+  const task = current?.id ? TASK_BY_ID[current.id] : null;
+  ui.start.text = current?.text || '';
+  ui.start.output = current?.output || '';
+  if (!task) {
+    ui.start.screen = 1;
+    return;
+  }
+  if (current.status === 'done') {
+    ui.start.screen = 5;
+    return;
+  }
+  const answered = task.questions.every((question) => current.choices?.[question.id]);
+  ui.start.screen = answered ? 3 : 2;
+}
+
+function captureStartTexts() {
+  const taskText = document.querySelector('[data-input="start-task-text"]');
+  if (taskText) ui.start.text = taskText.value;
+  const output = document.querySelector('[data-input="start-output"]');
+  if (output) ui.start.output = output.value;
+}
+
+function completeCurrentTask() {
+  const current = store.state.profile.task;
+  const task = current?.id ? TASK_BY_ID[current.id] : null;
+  if (!task) return { firstTime: false, xp: 0 };
+  return store.completeTask({
+    id: task.id,
+    goal: task.goal,
+    choices: current.choices || {},
+    text: current.text || '',
+    output: ui.start.output || current.output || '',
+    capability: task.capability
+  });
 }
 
 function initLesson(id) {
@@ -203,6 +244,7 @@ function saveMission(step) {
 
 function resetUi() {
   ui.onboarding = { step: 0, edit: false, draft: { name: '', goal: '', level: '', usage: [], style: '' }, voice: true };
+  ui.start = { screen: 1, text: '', output: '' };
   ui.lesson = { id: null, stepIndex: 0, taskAnswer: null, quizAnswers: {}, quizPercent: 0, reward: false, rewardXp: 0, review: false };
   ui.mission = { step: 0, draft: defaultMissionDraft(), checklist: [false, false, false], note: '', reward: false, rewardXp: 0 };
   ui.chat = { typing: false, prefill: '', queuePending: false, listening: false };
@@ -220,6 +262,8 @@ function scrollChatBottom() {
 function screenFor(route) {
   const state = store.state;
   switch (route.path) {
+    case 'start':
+      return renderStart(state, ui);
     case 'onboarding':
       return renderOnboarding(state, ui);
     case 'home':
@@ -272,6 +316,9 @@ function onRouteEnter(route) {
   if (route.path === 'onboarding') {
     initOnboarding(ui.onboarding.edit);
   }
+  if (route.path === 'start') {
+    initStart();
+  }
   if (route.path === 'lesson') {
     initLesson(route.sub);
   }
@@ -295,8 +342,8 @@ function handleRoute() {
     location.hash = '#/home';
     return;
   }
-  if (!state.profile.onboarded && !['onboarding', 'about', 'book'].includes(route.path)) {
-    location.hash = '#/onboarding';
+  if (!state.profile.onboarded && !['start', 'onboarding', 'about', 'book'].includes(route.path)) {
+    location.hash = '#/start';
     return;
   }
   if (route.path === 'onboarding' && state.profile.onboarded && !ui.onboarding.edit) {
@@ -470,7 +517,7 @@ function resetEverything() {
   store.reset();
   resetUi();
   lastRouteKey = '';
-  location.hash = '#/onboarding';
+  location.hash = '#/start';
   handleRoute();
   showToast('تمت إعادة الضبط. ابدأ من جديد.', 'success');
 }
@@ -604,6 +651,124 @@ function handleAction(actionEl, event) {
       store.setSetting('voice', true);
       location.hash = '#/home';
       showToast('يلا بينا! خدنا إعدادات سريعة عشان تجرب.', 'success');
+      return;
+    }
+    case 'start-pick-task': {
+      const task = TASK_BY_ID[actionEl.dataset.taskId];
+      if (!task) return;
+      store.beginTask(task);
+      ui.start.text = '';
+      ui.start.output = '';
+      ui.start.screen = 2;
+      lastRouteKey = 'start/';
+      render();
+      return;
+    }
+    case 'start-free-next': {
+      const input = document.querySelector('[data-input="start-free-text"]');
+      const freeText = input?.value.trim() || '';
+      if (!freeText) {
+        showToast('اكتب سطر واحد على الأقل عن الحاجة اللي مضايقاك.', 'warn');
+        return;
+      }
+      const task = TASK_BY_ID.idea;
+      store.beginTask(task);
+      store.saveTaskDraft({ text: freeText });
+      ui.start.text = freeText;
+      ui.start.output = '';
+      ui.start.screen = 2;
+      lastRouteKey = 'start/';
+      render();
+      return;
+    }
+    case 'start-choice': {
+      captureStartTexts();
+      const current = store.state.profile.task;
+      if (!current) return;
+      const qid = actionEl.dataset.qid;
+      const value = actionEl.dataset.value;
+      if (!qid || !value) return;
+      store.saveTaskDraft({
+        choices: { ...(current.choices || {}), [qid]: value },
+        text: ui.start.text
+      });
+      render({ preserveScroll: true });
+      return;
+    }
+    case 'start-prepare': {
+      captureStartTexts();
+      const current = store.state.profile.task;
+      const task = current?.id ? TASK_BY_ID[current.id] : null;
+      if (!current || !task) return;
+      const missing = task.questions.some((question) => !current.choices?.[question.id]);
+      if (missing) {
+        showToast('ناقص سؤال واحد. اختار من الكروت اللي فوق.', 'warn');
+        return;
+      }
+      store.saveTaskDraft({ text: ui.start.text, choices: current.choices });
+      ui.start.screen = 3;
+      render();
+      return;
+    }
+    case 'start-back': {
+      captureStartTexts();
+      if (ui.start.screen > 1) {
+        ui.start.screen -= 1;
+        render();
+      }
+      return;
+    }
+    case 'start-copy-prompt': {
+      const text = document.querySelector('.start-prompt')?.textContent || '';
+      if (!text) return;
+      copyText(text).then((ok) => showToast(ok ? 'تم نسخ الطلب. الصقه في الأداة.' : 'تعذر النسخ. جرّب تحدد النص يدويًا.', ok ? 'success' : 'warn'));
+      return;
+    }
+    case 'start-refine': {
+      captureStartTexts();
+      ui.start.screen = 4;
+      render();
+      return;
+    }
+    case 'start-copy-improvement': {
+      const card = actionEl.closest('[data-improvement]');
+      const text = card?.querySelector('.start-improve__prompt')?.textContent || '';
+      if (!text) return;
+      copyText(text).then((ok) => showToast(ok ? 'تم نسخ طلب التحسين.' : 'تعذر النسخ. جرّب تحدد النص يدويًا.', ok ? 'success' : 'warn'));
+      return;
+    }
+    case 'start-finish': {
+      captureStartTexts();
+      const current = store.state.profile.task;
+      if (!current) return;
+      store.saveTaskDraft({ text: current.text || ui.start.text, output: ui.start.output });
+      completeCurrentTask();
+      ui.start.screen = 5;
+      render();
+      return;
+    }
+    case 'start-open-lesson': {
+      completeCurrentTask();
+      location.hash = '#/lesson/ai-basics';
+      return;
+    }
+    case 'start-ask-ahmed': {
+      completeCurrentTask();
+      const current = store.state.profile.task;
+      const task = current?.id ? TASK_BY_ID[current.id] : null;
+      const question = `عايز أسأل عن مهمتي: ${task?.label || ''}`.trim();
+      location.hash = `#/chat?q=${encodeURIComponent(question)}`;
+      return;
+    }
+    case 'start-another': {
+      store.clearTask();
+      ui.start = { screen: 1, text: '', output: '' };
+      if (parseRoute().path === 'start') {
+        lastRouteKey = 'start/';
+        render();
+      } else {
+        location.hash = '#/start';
+      }
       return;
     }
     case 'lesson-exit': {
@@ -948,6 +1113,18 @@ document.addEventListener('input', (event) => {
     ui.onboarding.draft.name = input.value.slice(0, 60);
     return;
   }
+  if (type === 'start-free-text' || type === 'start-task-text') {
+    ui.start.text = input.value;
+    if (type === 'start-task-text' && store.state.profile.task) {
+      store.saveTaskDraft({ text: input.value });
+    }
+    return;
+  }
+  if (type === 'start-output') {
+    ui.start.output = input.value;
+    if (store.state.profile.task) store.saveTaskDraft({ output: input.value });
+    return;
+  }
   if (type === 'mission-name') {
     ui.mission.draft.name = input.value.slice(0, 60);
     return;
@@ -988,7 +1165,7 @@ window.addEventListener('hashchange', () => {
 });
 
 function init() {
-  if (!location.hash) history.replaceState(null, '', '#/home');
+  if (!location.hash) history.replaceState(null, '', store.state.profile.onboarded ? '#/home' : '#/start');
   applySettings();
   handleRoute();
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {

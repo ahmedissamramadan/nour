@@ -1,5 +1,6 @@
 import { LESSONS, BADGES } from '../../data/lessons.js';
 import { PERSONA } from '../../data/persona.js';
+import { TASK_BY_ID } from '../../data/tasks.js';
 import {
   appShell, appHeader, icon, xpPill, progressBar, voiceNoteBubble,
 } from '../components.js';
@@ -38,11 +39,24 @@ function optionButton({ option, selected, submitted, correct, disabled, action, 
   </button>`;
 }
 
+function taskRecap(state) {
+  const task = state.profile.task;
+  const meta = task?.id ? TASK_BY_ID[task.id] : null;
+  if (!meta || task.status !== 'done') return '';
+  return `<div class="start-lesson-recap">
+    <div class="start-lesson-recap__kicker">${icon('spark', 14)} ده اللي عملته قبل شوية</div>
+    <strong class="start-lesson-recap__task">${formatText(meta.label)}</strong>
+    <p>${formatText(meta.lessonLink)}</p>
+    <a class="btn btn--outline btn--small" href="#/start">افتح مهمتك ${icon('chevronLeft', 14)}</a>
+  </div>`;
+}
+
 function renderTextStep(lesson, step, ui, state) {
   const isFirst = ui.lesson.stepIndex === 0;
   const showVoice = isFirst && lesson.voiceNoteId && state.settings.voice && state.settings.personaMode !== 'A';
   const note = PERSONA.voiceNotes.find((item) => item.id === lesson.voiceNoteId);
   return `<div class="lesson-step">
+    ${isFirst && lesson.order === 1 ? taskRecap(state) : ''}
     <div class="lesson-step__head">
       <span class="step-badge">${icon('book', 15)} شرح</span>
       <h2>${formatText(step.title)}</h2>

@@ -1,5 +1,5 @@
 /* Artelligence — service worker for the offline demo. */
-const CACHE = 'artelligence-demo-v0.3.4';
+const CACHE = 'artelligence-demo-v0.4.0';
 const ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const ASSETS = [
   './assets/css/fonts.css',
   './assets/css/base.css',
   './assets/css/home.css',
+  './assets/css/start.css',
   './assets/css/learning.css',
   './assets/css/chat.css',
   './assets/css/profile.css',
@@ -32,6 +33,7 @@ const ASSETS = [
   './assets/js/core/utils.js',
   './assets/js/data/knowledge.js',
   './assets/js/data/lessons.js',
+  './assets/js/data/tasks.js',
   './assets/js/data/tools.js',
   './assets/js/data/glossary.js',
   './assets/js/data/persona.js',
@@ -40,6 +42,7 @@ const ASSETS = [
   './assets/js/data/eval-set.js',
   './assets/js/ui/components.js',
   './assets/js/ui/screens/onboarding.js',
+  './assets/js/ui/screens/start.js',
   './assets/js/ui/screens/home.js',
   './assets/js/ui/screens/lesson.js',
   './assets/js/ui/screens/mission.js',

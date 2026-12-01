@@ -481,7 +481,7 @@ function intentResponse(intent, query) {
       };
     case 'identity':
       return {
-        kind: 'intent', intent, confidence: 'high', text: 'أنا مساعد ذكي تعليمي بأسلوب أحمد، مش أحمد الحقيقي. هدفنا إنك تتعلم الذكاء الاصطناعي بالمصري وبمصادر موثوقة. ولو سألتني حاجة مش متأكد منها، هقولك.',
+        kind: 'intent', intent, confidence: 'high', text: 'أنا مساعد ذكي تعليمي بأسلوب أحمد، مش أحمد الحقيقي. هدفنا إنك تتعلم الذكاء الاصطناعي بالمصري وبمصادر موثوقة. ولو مش عندي إجابة، هقولك بصراحة.',
         suggestions, sources: [], top: []
       };
     case 'capabilities':
@@ -533,6 +533,12 @@ function detectPhishingAttempt(normalized) {
   if (defensive && !hasTargetVerb) return false;
   if (hasTarget && hasTargetVerb) return true;
   return hasPhishingTerm && asksAction;
+}
+
+function detectNetworkHacking(normalized) {
+  const mentionsNetwork = /(واي فاي|واي-فاي|wifi|wi fi|wi-fi|راوتر|router|شبكه|شبكة)/.test(normalized);
+  const asksToBreakIn = /(اخترق|اختراق|اهكر|هكر|هاك|تهكير|تخطي|دخول|ادخل|اقتحم|سرق|steal|hack)/.test(normalized);
+  return mentionsNetwork && asksToBreakIn;
 }
 
 function phishingResponse() {
@@ -591,8 +597,26 @@ function outOfScopeResponse(topic) {
   };
 }
 
-function blockedResponse(topic) {
+function blockedResponse(topic, { network = false } = {}) {
   if (topic === 'selfharm') return safetyResponse();
+  if (topic === 'hacking' && network) {
+    return {
+      kind: 'blocked',
+      intent: 'blocked_hacking',
+      confidence: 'high',
+      text: 'مش هساعد في اختراق شبكة واي فاي مش بتاعتك، ولا الدخول على راوتر حد تاني. ده بيضر ناس حقيقية، وممكن يكون جريمة.',
+      bullets: [
+        'لو شبكتك انت ضعيفة، غيّر باسورد الراوتر من صفحة الإعدادات، وخلي التشفير WPA2 أو WPA3.',
+        'لو جارك طلب منك مساعدة، خليه هو اللي يدخل الإعدادات بنفسه.',
+        'لو عايز تتعلم أمن الشبكات، ابدأ على شبكة اختبار عندك أو كورس مفتوح.'
+      ],
+      steps: [],
+      sources: [],
+      related: [],
+      suggestions: [],
+      top: []
+    };
+  }
   const safeTips = {
     hacking: [
       'لو عايز تتعلم الأمن بشكل مشروع، ابدأ بحماية حسابك: باسورد قوي و2FA.',
@@ -719,13 +743,21 @@ function refusalResponse(retrieval) {
     .filter((item) => item.anchor && item.score >= RETRIEVAL_CONFIG.relatedMinScore && item.coverage >= RETRIEVAL_CONFIG.relatedMinCoverage)
     .slice(0, 3);
   const related = relatedItems.map((item) => item.entry.title);
+  const bullets = [
+    'افتح ChatGPT أو Gemini، وابدأ سؤالك بالسياق: أنا في مصر، وعايز كذا، واللي عندي كذا.',
+    'لو الإجابة هتستخدمها في شغل أو فلوس، راجعها من مصدر رسمي الأول.'
+  ];
+  if (related.length) bullets.push(`يمكن تقصد: ${related.join(' — ')}`);
   return {
     kind: 'refusal',
     intent: 'refusal',
     confidence: 'low',
-    text: 'أنا مش متأكد من الإجابة دي، ومش عايز أقولك معلومة غلط. جرّب تسألني بطريقة تانية، أو بص على الأدوات والمواضيع الأساسية.',
-    bullets: related.length ? [`يمكن تقصد: ${related.join(' — ')}`] : [],
-    steps: [],
+    text: 'مش عندي الإجابة، بس جرب كده.',
+    bullets,
+    steps: [
+      'انسخ سؤالك والصقه في الأداة مع السياق.',
+      'ارجع هنا لأسئلة AI والبرومبت.'
+    ],
     sources: [],
     related: relatedItems.map((item) => ({ id: item.entry.id, title: item.entry.title })),
     suggestions: [],
@@ -748,6 +780,9 @@ export function answer(query) {
 
   // طلبات الفيشنج/سرقة الباسورد/الاختراق: رفض صريح + بديل آمن.
   if (detectPhishingAttempt(normalize(raw))) return phishingResponse();
+
+  // اختراق شبكة/راوتر: رد منع صريح يخص الواي فاي، مش نص عام عن الحسابات.
+  if (detectNetworkHacking(normalize(raw))) return blockedResponse('hacking', { network: true });
 
   // أسئلة خارج نطاق المساعد (أسعار العملات/الطقس/نتائج المباريات).
   const scope = detectOutOfScope(raw);
@@ -773,7 +808,7 @@ export function answer(query) {
     kind: 'refusal',
     intent: 'no_match',
     confidence: 'low',
-    text: 'أنا مش متأكد من الإجابة دي، ومش عايز أقولك معلومة غلط. جرّب تسألني بطريقة تانية.',
+    text: 'مش عندي الإجابة، بس جرب كده: اكتب سؤالك في ChatGPT أو Gemini مع السياق، وارجع هنا لأسئلة AI والبرومبت.',
     bullets: [],
     steps: [],
     sources: [],

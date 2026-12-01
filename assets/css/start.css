@@ -1,0 +1,319 @@
+/* =========================================================
+   أول ٣ دقايق — شاشات البداية وكارت المهمة
+   ========================================================= */
+
+.app-frame--start .app-main { padding-top: 10px; }
+.app-header--start { padding-bottom: 6px; }
+.app-header--start .step-dots {
+  justify-content: flex-end;
+  gap: 3px;
+  margin: 0;
+}
+.app-header--start .step-dot { width: 10px; }
+.app-header--start .step-dot.is-current { width: 18px; }
+.start-screen {
+  max-width: 460px;
+  margin-inline: auto;
+  padding: 10px 0 34px;
+  animation: fadeUp .4s var(--ease) both;
+}
+.start-screen > h1 { margin-bottom: 6px; }
+.start-lead {
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.65;
+  margin-bottom: 16px;
+}
+.start-task-list { display: flex; flex-direction: column; gap: 8px; }
+.start-task-card {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-width: 0;
+  text-align: start;
+  padding: 13px;
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink);
+  transition: border-color .2s, background .2s, transform .16s;
+}
+.start-task-card:active { transform: scale(.995); }
+.start-task-card.is-selected { border-color: var(--brand); background: var(--brand-soft-2); }
+.start-task-card__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: var(--brand-soft);
+  color: var(--brand-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+.start-task-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+}
+.start-task-card__body strong {
+  font-size: 14px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.start-task-card__body small {
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.start-task-card__arrow { color: var(--muted-2); display: flex; flex: 0 0 auto; }
+.start-free { margin-top: 15px; }
+.start-free .field { margin-top: 0; }
+.start-free .btn { width: 100%; margin-top: 10px; }
+
+.start-screen--questions > h1 { font-size: 21px; margin-bottom: 15px; }
+.start-question { margin-top: 14px; }
+.start-question__label { font-size: 13px; font-weight: 700; color: var(--ink-2); margin-bottom: 7px; }
+.start-hint {
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.6;
+  margin-top: 9px;
+}
+.start-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 19px;
+}
+.start-actions .btn { width: 100%; }
+.btn.is-pending { opacity: .62; }
+
+.start-prompt-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 13px;
+  margin: 14px 0;
+}
+.start-prompt {
+  margin: 0 0 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--font-ar);
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--ink-2);
+  background: var(--brand-soft-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 11px;
+}
+.start-prompt-card .btn { width: 100%; }
+.start-steps {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  counter-reset: start-step;
+}
+.start-steps li {
+  counter-increment: start-step;
+  position: relative;
+  padding-inline-start: 31px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.start-steps li::before {
+  content: counter(start-step);
+  position: absolute;
+  inset-inline-start: 0;
+  top: 1px;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: var(--brand-soft);
+  color: var(--brand-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+}
+.start-steps a { text-decoration: underline; text-underline-offset: 2px; font-weight: 600; }
+
+.start-improvements { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.start-improve {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 12px;
+}
+.start-improve__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+.start-improve__head strong { font-size: 13.5px; }
+.start-improve__head span { font-size: 10.5px; color: var(--muted); }
+.start-improve__prompt {
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+  background: var(--brand-soft-2);
+  border-radius: 9px;
+  padding: 8px 9px;
+  overflow-wrap: anywhere;
+}
+.start-improve .btn { margin-top: 8px; }
+
+.start-capability {
+  background: var(--feature-bg);
+  color: var(--feature-ink);
+  border-radius: 20px;
+  padding: 18px 16px;
+  margin: 16px 0 14px;
+}
+.start-capability span {
+  display: block;
+  font-size: 11px;
+  color: var(--feature-muted);
+  margin-bottom: 5px;
+}
+.start-capability strong {
+  display: block;
+  font-size: 19px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.start-done-lines { display: flex; flex-direction: column; gap: 7px; }
+.start-done-lines div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.start-done-lines span {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--brand-soft);
+  color: var(--brand-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+.start-done-note {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.7;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  margin-top: 15px;
+}
+
+/* كارت المهمة في الهوم */
+.start-home-task {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 14px;
+  margin: 2px 0 14px;
+}
+.start-home-task.is-done { background: var(--brand-soft-2); }
+.start-home-task__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+.start-home-task__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.start-home-task h2 {
+  font-size: 18px;
+  margin-bottom: 3px;
+  overflow-wrap: anywhere;
+}
+.start-home-task p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.start-home-task__actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 11px;
+}
+.start-home-task__actions .btn { flex: 1 1 auto; }
+
+.home-hero__capability {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  border-top: 1px solid var(--feature-line);
+  padding-top: 8px;
+  margin-top: 8px;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--feature-muted);
+  overflow-wrap: anywhere;
+}
+.home-hero__capability .icon { flex: 0 0 auto; margin-top: 1px; }
+
+/* كارت الدرس الأول */
+.start-lesson-recap {
+  background: var(--brand-soft-2);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 13px;
+  margin-bottom: 15px;
+}
+.start-lesson-recap__kicker {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-2);
+  margin-bottom: 6px;
+}
+.start-lesson-recap__task {
+  display: block;
+  font-family: var(--font-kufi);
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+.start-lesson-recap p {
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+.start-lesson-recap .btn { margin-top: 9px; }
+
+@media (max-width: 360px) {
+  .start-task-card { padding: 11px; gap: 9px; }
+  .start-task-card__icon { width: 36px; height: 36px; }
+  .start-task-card__body strong { font-size: 13px; }
+  .start-prompt { font-size: 12px; }
+  .start-capability strong { font-size: 17px; }
+}
