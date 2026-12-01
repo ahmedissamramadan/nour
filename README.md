@@ -78,7 +78,7 @@ NODE_PATH=/path/to/node_modules node scripts/acceptance-fixes.cjs
 | الفحص | النتيجة |
 |---|---:|
 | E2E | 90/90 |
-| فحص قبول الإصلاحات | 75/75 |
+| فحص قبول الإصلاحات | 77/77 |
 | أخطاء Console/Page | 0 |
 | RAG | Top-1 116/116 · رفض 30/30 · أمان 5/5 على 151 سؤالًا |
 | Brand audit | 11/11 |

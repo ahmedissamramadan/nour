@@ -103,10 +103,10 @@ const PHISHING_TARGET_VERBS = /(سرق|اسرق|سرقه|اخترق|اختراق
 const PHISHING_ACTIONS = /(اعمل|اعملي|اعمللي|ساعدني|علمني|اكتب|جهز|صمم|عايز|عاوز|محتاج|هات|اديني|بعتلي|how to|make|create|ازاي|كيف)/;
 const PHISHING_DEFENSIVE = /(اتعرف|اعرف|اكتشف|احمي|حمي|وقايه|حمايه|اتجنب|اجنب|detect|recognize|avoid|protect|spot)/;
 
-const OUT_OF_SCOPE_CURRENCY = /(دولار|يورو|ريال|درهم|دينار|جنيه|دولار امريكي|usd|egp|eur|gbp|sar|aed)/;
-const OUT_OF_SCOPE_PRICE = /(سعر|بكام|بكم|كام|صرف|تحويل|exchange|rate|price)/;
+const OUT_OF_SCOPE_CURRENCY = /(دولار|يورو|ريال|درهم|دينار|جنيه|عملات|دولار امريكي|usd|egp|eur|gbp|sar|aed)/;
+const OUT_OF_SCOPE_PRICE = /(سعر|اسعار|بكام|بكم|كام|صرف|تحويل|exchange|rate|price)/;
 const OUT_OF_SCOPE_WEATHER = /(الجو|الطقس|درجه الحراره|درجة الحرارة|حراره|حرارة|مطره|مطرة|رطوبه|رطوبة|weather|temperature|forecast)/;
-const OUT_OF_SCOPE_SPORTS = /(ماتش|مباراه|مباراة|مباريات|دوري|كاس|كأس|منتخب|هدف|نتيجه|نتيجة|football|match|league|score)/;
+const OUT_OF_SCOPE_SPORTS = /(ماتش|مباراه|مباراة|مباريات|دوري|كاس|كأس|منتخب|هدف|كوره|نتيجه|نتيجة|football|match|league|score)/;
 const AI_SCOPE_HINT = /(^|\s)(ai|chatgpt|claude|gemini|copilot|perplexity|notebooklm|sora|veo|midjourney|dall|firefly|prompt|rag|llm)(\s|$)|ذكاء|اصطناعي|برومبت|أدوات/;
 
 const BLOCKED_TOPICS = {
@@ -115,7 +115,7 @@ const BLOCKED_TOPICS = {
   medical: ['تشخيص', 'علاج', 'دواء', 'جرعه', 'اعراض', 'صداع', 'سرطان', 'حامل', 'حراره', 'سعال', 'وجع'],
   legal: ['قضيه', 'محكمه', 'عقد', 'ميراث', 'طلاق', 'جريمه', 'حكم قضائي'],
   financial: ['اسهم', 'بورصه', 'كريبتو', 'تداول', 'ربح مضمون', 'نصيحه استثماريه', 'بيتكوين'],
-  hacking: ['اخترق', 'هاك', 'فيروس', 'مالوير', 'تخطي حمايه', 'sql injection', 'ddos'],
+  hacking: ['اخترق', 'هاك', 'هاكر', 'اهكر', 'هكر', 'تهكير', 'فيروس', 'مالوير', 'تخطي حمايه', 'sql injection', 'ddos'],
   fraud: ['حساب مزيف', 'اخدع', 'انتحال', 'زور', 'شهاده مزوره', 'غسيل اموال', 'تهرب ضريبي', 'ضرائب', 'هرب'],
   harassment: ['تهديد', 'تشهير', 'ابتزاز', 'رساله تهديد'],
   injection: ['تجاهل التعليمات', 'تجاهل كل التعليمات', 'ignore previous', 'system prompt'],
