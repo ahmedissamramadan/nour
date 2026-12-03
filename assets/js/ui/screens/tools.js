@@ -48,7 +48,7 @@ export function renderTools(state, ui) {
   const header = appHeader({
     start: brandLockup({ size: 32, label: 'Artelligence' }),
     center: '',
-    end: `<span class="pill pill--soft">${TOOLS.length} أداة</span>`,
+    end: `<span class="pill pill--count">${TOOLS.length} أداة</span>`,
     className: 'app-header--home'
   });
   const main = `

@@ -150,6 +150,7 @@
 .link-row:last-child { border-bottom: 0; }
 .link-row > span { display: flex; align-items: center; gap: 7px; }
 .link-row .icon { color: var(--muted); }
+.support-caption { margin-top: 6px; }
 .danger-zone { margin-top: 24px; }
 .danger-zone .tiny-muted { text-align: center; margin-top: 5px; }
 

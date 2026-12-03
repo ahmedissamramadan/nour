@@ -1,7 +1,7 @@
 import { TASKS, TASK_BY_ID, IMPROVEMENTS } from '../../data/tasks.js';
 import { PERSONA } from '../../data/persona.js';
 import { appShell, appHeader, brandLockup, icon } from '../components.js';
-import { escapeAttr, formatText } from '../../core/utils.js';
+import { escapeAttr, formatText, whatsappUrl } from '../../core/utils.js';
 
 function startDots(screen) {
   return `<div class="step-dots start-header-dots" aria-label="خطوة ${screen} من 5">
@@ -147,6 +147,10 @@ function screenFour(ui) {
 
 function screenFive(state) {
   const task = TASK_BY_ID[state.profile.task.id];
+  const supportHref = whatsappUrl(
+    PERSONA.support.whatsapp,
+    `${PERSONA.support.message}\nالمهمة: ${task.label}`
+  );
   return `<section class="onboard start-screen start-screen--done">
     <p class="eyebrow">٣ دقايق خلصوا</p>
     <h1>بقيت تعرف تعمل إيه</h1>
@@ -169,6 +173,7 @@ function screenFive(state) {
       <button type="button" class="btn btn--outline" data-action="start-ask-ahmed">اسأل أحمد عن مهمتي</button>
       <button type="button" class="btn btn--ghost" data-action="start-another">حاجة تانية عندي</button>
     </div>
+    <p class="start-support">${icon('chat', 14)} محتاج مساعدة بشرية؟ <a href="${escapeAttr(supportHref)}" target="_blank" rel="noopener noreferrer" data-support="start-done">كلّم Artelligence على واتساب</a><span>مش دعم فوري</span></p>
   </section>`;
 }
 

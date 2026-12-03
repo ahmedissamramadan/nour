@@ -1,6 +1,7 @@
 /* =========================================================
    ARTELLIGENCE — Visual identity layer
-   Strict monochrome. Obsidian / Pure White / Gallery Paper.
+   Monochrome-first. Obsidian / Pure White / Gallery Paper,
+   with controlled tonal themes (Paper / Midnight / Olive).
    No gradients, no glows, no decorative colour. Blueprint
    cyan is reserved for technical diagrams only.
    Loaded after the legacy screen styles as the final source
@@ -12,7 +13,6 @@
 *::before,
 *::after {
   background-image: none !important;
-  box-shadow: none !important;
 }
 
 html {
@@ -519,7 +519,8 @@ h3 {
 }
 
 .pill--xp,
-.pill--streak {
+.pill--streak,
+.pill--count {
   border-color: var(--line-strong);
   background: transparent;
   color: var(--ink);
@@ -2312,6 +2313,24 @@ h3 {
   font-family: var(--font-kufi);
 }
 
+.chat-support {
+  color: var(--muted);
+  font-family: var(--font-kufi);
+  font-size: 8.5px;
+}
+
+.chat-support b {
+  color: var(--ink);
+}
+
+.msg-support {
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--font-kufi);
+  font-size: 9px;
+}
+
 .chat-composer {
   border: 1px solid var(--line-strong);
   background: var(--bg);
@@ -3235,27 +3254,436 @@ h3 {
   }
 }
 
-/* Dark-mode refinements: the feature panel flips to pure white
+/* Midnight refinements: the feature panel flips to pure white
    so the dual-polarity identity remains visible in both modes. */
-[data-theme="dark"] .home-hero {
+:root[data-theme="midnight"] .home-hero {
   background: var(--feature-bg) !important;
   color: var(--feature-ink) !important;
 }
 
-[data-theme="dark"] .home-hero .progress {
+:root[data-theme="midnight"] .home-hero .progress {
   background: var(--feature-line);
 }
 
-[data-theme="dark"] .home-hero .progress__bar {
+:root[data-theme="midnight"] .home-hero .progress__bar {
   background: var(--feature-ink) !important;
 }
 
-[data-theme="dark"] .chat-voice__wave i,
-[data-theme="dark"] .voice-note__wave i {
+:root[data-theme="midnight"] .chat-voice__wave i,
+:root[data-theme="midnight"] .voice-note__wave i {
   background: var(--ink);
 }
 
-[data-theme="dark"] .prompt-card {
+:root[data-theme="midnight"] .prompt-card {
   background: var(--feature-bg);
   color: var(--feature-ink);
+}
+
+/* ---------- 19. Soft depth, tonal themes & app feel ---------- */
+
+.brand-mark {
+  color: var(--brand-mark-ink);
+}
+
+/* Phones stay edge-to-edge. Desktop becomes a soft device preview. */
+@media (min-width: 680px) {
+  body {
+    padding: 22px;
+  }
+  .app-frame {
+    height: calc(100dvh - 44px);
+    border: 1px solid var(--line-strong);
+    border-radius: 30px;
+    box-shadow: var(--shadow-frame) !important;
+  }
+  #toast-root {
+    bottom: calc(78px + 22px + env(safe-area-inset-bottom));
+  }
+  .sheet {
+    bottom: 22px;
+    max-height: calc(86dvh - 22px);
+    border-bottom: 1px solid var(--line);
+  }
+}
+
+/* Chrome */
+.app-header {
+  box-shadow: var(--shadow-sm) !important;
+}
+
+.bottom-nav {
+  box-shadow: var(--shadow-nav) !important;
+}
+
+.bottom-nav__item {
+  border-radius: 12px !important;
+}
+
+.bottom-nav__item.is-active {
+  background: var(--brand-soft) !important;
+}
+
+.bottom-nav__item.is-active::before {
+  display: none;
+}
+
+/* Controls */
+.btn,
+.btn--lg {
+  border-radius: var(--radius-control) !important;
+}
+
+.btn--lg {
+  border-radius: var(--radius-card) !important;
+}
+
+.btn--small {
+  border-radius: 10px !important;
+}
+
+.btn--primary {
+  box-shadow: var(--shadow-button) !important;
+}
+
+.btn--outline,
+.btn--danger {
+  box-shadow: var(--shadow-control) !important;
+}
+
+.btn:active {
+  transform: scale(.985) translateY(1px);
+}
+
+.icon-btn {
+  border-radius: 12px !important;
+  transition: transform .16s var(--ease), background .2s var(--ease), color .2s var(--ease);
+}
+
+.icon-btn--small {
+  border-radius: 9px !important;
+}
+
+.icon-btn--send {
+  border-radius: 50% !important;
+  box-shadow: var(--shadow-button) !important;
+}
+
+.icon-btn:active {
+  transform: scale(.94);
+}
+
+.chip {
+  border-radius: var(--radius-pill) !important;
+}
+
+.search-bar {
+  border-radius: var(--radius-control) !important;
+  box-shadow: var(--shadow-control) !important;
+}
+
+.input,
+.textarea {
+  border-radius: var(--radius-control) !important;
+  box-shadow: var(--shadow-control) !important;
+}
+
+.input:focus,
+.textarea:focus {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 12%, transparent), var(--shadow-control) !important;
+}
+
+.toast {
+  border-radius: 12px !important;
+  box-shadow: var(--shadow-card) !important;
+}
+
+.sheet {
+  border-radius: 25px 25px 0 0 !important;
+  box-shadow: 0 -18px 44px color-mix(in srgb, #000 18%, transparent) !important;
+}
+
+.chat-composer {
+  border-radius: 18px !important;
+  box-shadow: var(--shadow-control) !important;
+}
+
+.chat-composer:focus-within {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 10%, transparent), var(--shadow-control) !important;
+}
+
+/* Larger feature surfaces */
+:where(.home-hero, .prompt-card, .chat-welcome) {
+  border-radius: var(--radius-feature) !important;
+  box-shadow: var(--shadow-feature) !important;
+}
+
+:where(.book-callout, .level-box, .reward-stats, .hero-quote) {
+  border-radius: var(--radius-card) !important;
+  box-shadow: var(--shadow-card) !important;
+}
+
+.profile-hero {
+  margin-top: 2px;
+  margin-bottom: 11px;
+  padding: 14px;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius-feature) !important;
+  background: var(--surface);
+  box-shadow: var(--shadow-card) !important;
+}
+
+/* Rows and compact cards */
+:where(
+  .journey-node,
+  .quick-ask__bar,
+  .voice-note,
+  .tip-card,
+  .lesson-row,
+  .badge-card,
+  .settings-row,
+  .mode-card,
+  .stat-card,
+  .glossary-item,
+  .answer,
+  .choice,
+  .toggle-card,
+  .plan-card,
+  .mission-type,
+  .platform,
+  .book-principle,
+  .theme-card,
+  .eval-grid > div
+) {
+  border-radius: var(--radius-row) !important;
+  box-shadow: var(--shadow-row) !important;
+}
+
+/* Bordered cards */
+:where(
+  .tool-card,
+  .link-list,
+  .callout,
+  .compare__col,
+  .quiz-card,
+  .chat-voice,
+  .queue-card,
+  .review-banner,
+  .feedback-box,
+  .summary-ask,
+  .reward-badge-card,
+  .admin-card,
+  .admin-stat,
+  .admin-row
+) {
+  border-radius: var(--radius-card) !important;
+  box-shadow: var(--shadow-card) !important;
+}
+
+.tool-card.is-highlight {
+  box-shadow: 0 0 0 4px var(--brand-soft-2), var(--shadow-card) !important;
+}
+
+/* Chat bubbles keep their asymmetric tail, now softly rounded. */
+.msg__bubble {
+  border-radius: var(--radius-bubble) !important;
+  border-start-start-radius: 5px !important;
+  box-shadow: var(--shadow-row) !important;
+}
+
+.msg--user .msg__bubble {
+  border-start-start-radius: var(--radius-bubble) !important;
+  border-end-end-radius: 5px !important;
+  box-shadow: var(--shadow-button) !important;
+}
+
+/* Pills, chips and compact counters */
+.progress,
+.pill,
+.header-pills .pill,
+.profile-hero__level,
+.step-badge {
+  border-radius: var(--radius-pill) !important;
+}
+
+.source-chip {
+  border-radius: 8px !important;
+}
+
+.ask-ahmed-btn,
+.admin-tab {
+  border-radius: 8px !important;
+}
+
+.lesson-row__status,
+.tool-card__cat,
+.glossary-item__en,
+.voice-note__tag,
+.msg__flag,
+.admin-tag {
+  border-radius: 5px !important;
+}
+
+.switch {
+  border-radius: var(--radius-pill) !important;
+}
+
+.switch span {
+  border-radius: 50% !important;
+}
+
+/* Icon tiles and round markers */
+:where(
+  .tool-card__logo,
+  .settings-row__icon,
+  .mode-card__letter,
+  .toggle-card__icon,
+  .quick-ask__icon,
+  .book-principle__icon,
+  .mini-tool__letter,
+  .badge-mini__icon,
+  .badge-card__icon
+) {
+  border-radius: var(--radius-icon) !important;
+}
+
+.summary-hero__icon,
+.badge-sheet__icon {
+  border-radius: 18px !important;
+}
+
+:where(
+  .empty-state__icon,
+  .locked-screen__icon,
+  .reward-badge,
+  .answer__marker,
+  .quiz-card__q > span,
+  .takeaway > span,
+  .journey-node__marker,
+  .journey-mini__item > span,
+  .mission-step > span,
+  .rag-steps > div > span,
+  .lesson-row__index,
+  .chat-voice__play,
+  .voice-note__play
+) {
+  border-radius: 50% !important;
+}
+
+.check-row__box {
+  border-radius: 5px !important;
+}
+
+/* Theme picker */
+.theme-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.theme-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: start;
+  transition: transform .16s var(--ease), background .2s var(--ease), border-color .2s var(--ease), box-shadow .2s var(--ease);
+}
+
+.theme-card.is-selected {
+  border-color: var(--ink);
+  background: var(--brand-soft);
+}
+
+.theme-card__preview {
+  position: relative;
+  width: 54px;
+  height: 34px;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border: 1px solid var(--theme-preview-line);
+  border-radius: 10px;
+  background: var(--theme-preview-bg);
+  box-shadow: var(--shadow-control);
+}
+
+.theme-card__preview::before {
+  content: '';
+  position: absolute;
+  inset: 7px 7px auto;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--theme-preview-ink);
+  opacity: .9;
+}
+
+.theme-card__preview::after {
+  content: '';
+  position: absolute;
+  inset: auto 7px 6px;
+  height: 10px;
+  border: 1px solid var(--theme-preview-line);
+  border-radius: 6px;
+  background: var(--theme-preview-surface);
+}
+
+.theme-card__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.theme-card__body strong {
+  font-family: var(--font-kufi);
+  font-size: 11px;
+}
+
+.theme-card__body small {
+  color: var(--muted);
+  font-family: var(--font-ar);
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+.theme-card__check {
+  display: inline-flex;
+  justify-content: center;
+  width: 18px;
+  flex: 0 0 auto;
+  color: var(--ink);
+}
+
+.theme-card:active,
+.mode-card:active,
+.settings-row:active,
+.lesson-row:active,
+.tool-card:active,
+.badge-card:active {
+  transform: translateY(1px);
+}
+
+@media (max-width: 250px) {
+  .profile-hero {
+    padding: 10px;
+  }
+  .theme-card {
+    gap: 8px;
+    padding: 8px;
+  }
+  .theme-card__preview {
+    width: 48px;
+    height: 31px;
+  }
+}
+
+/* Desktop keeps overlays inside the device preview. */
+@media (min-width: 680px) {
+  .sheet {
+    border-radius: 25px !important;
+  }
 }

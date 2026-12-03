@@ -123,6 +123,14 @@ export function safeUrl(url) {
   }
 }
 
+// رابط واتساب مباشر برسالة جاهزة؛ الأرقام فقط عشان wa.me يشتغل على كل الأجهزة.
+export function whatsappUrl(number, text = '') {
+  const digits = String(number || '').replace(/\D/g, '');
+  if (!digits) return '';
+  const message = String(text || '').trim().slice(0, 500);
+  return `https://wa.me/${digits}${message ? `?text=${encodeURIComponent(message)}` : ''}`;
+}
+
 export async function copyText(text) {
   try {
     await navigator.clipboard.writeText(text);

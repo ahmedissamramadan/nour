@@ -2,6 +2,7 @@
 // لا يتصل بأي LLM. الهدف إثبات سلوك "الإجابة من المصادر" و"الاعتراف بعدم المعرفة".
 
 import { KNOWLEDGE, KNOWLEDGE_BY_ID } from '../data/knowledge.js';
+import { PERSONA } from '../data/persona.js';
 
 const AR_DIACRITICS = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g;
 const TATWEEL = /\u0640/g;
@@ -138,7 +139,7 @@ const GREETINGS = ['سلام', 'السلام عليكم', 'اهلا', 'أهلا'
 const THANKS = ['شكرا', 'شكرًا', 'تسلم', 'تسلمي', 'جزاك الله', 'جزاكم الله', 'thanks', 'thank you', 'ميرسي'];
 const IDENTITY = ['مين انت', 'مين إنت', 'انت مين', 'إنت مين', 'اسمك ايه', 'اسمك إيه', 'انت احمد', 'إنت أحمد', 'are you ai', 'who are you', 'انت بوت', 'إنت بوت'];
 const CAPABILITIES = ['بتعرف تعمل ايه', 'بتعرف تعملي ايه', 'تقدر تساعدني في ايه', 'ايه اللي بتعرفه', 'قدراتك', 'what can you do', 'بتساعد في ايه'];
-const HUMAN = ['اكلم احمد', 'أكلم أحمد', 'رقم احمد', 'رقم أحمد', 'تواصل مع احمد', 'تواصل مع أحمد', 'ask ahmed', 'عايز احمد', 'عاوز احمد'];
+const HUMAN = ['اكلم احمد', 'أكلم أحمد', 'رقم احمد', 'رقم أحمد', 'تواصل مع احمد', 'تواصل مع أحمد', 'ask ahmed', 'عايز احمد', 'عاوز احمد', 'محتاج مساعده بشريه', 'عايز مساعده بشريه', 'محتاج مساعده حقيقيه', 'عايز مساعده حقيقيه'];
 const GOODBYES = ['باي', 'bye', 'مع السلامه', 'مع السلامة', 'سلام بس', 'تصبح على خير'];
 
 const COMPARE_MARKERS = ['الفرق بين', 'فرق بين', 'بيفرق', 'يفرق', 'ولا', 'vs', 'أفضل من', 'افضل من', 'أحسن من', 'احسن من', 'مقارنه', 'مقارنة', 'أيهما', 'ايهما'];
@@ -491,8 +492,8 @@ function intentResponse(intent, query) {
       };
     case 'human':
       return {
-        kind: 'intent', intent, confidence: 'high', text: 'تقدر تسجل سؤالك هنا، وأحمد بيرد على أعلى الأسئلة كل أسبوع. في النسخة الكاملة هيكون فيه طابور أسئلة ومجتمع.',
-        suggestions, sources: [], top: [], askAhmed: true
+        kind: 'intent', intent, confidence: 'high', text: `لو محتاج مساعدة بشرية، واتساب الأعمال: ${PERSONA.support.whatsappDisplay}. تقدر تكلمنا من الرابط اللي تحت. ده تواصل بشري مش دعم فوري.`,
+        suggestions, sources: [], top: [], support: true
       };
     case 'goodbye':
       return {

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl" data-theme="light">
+<html lang="ar" dir="rtl" data-theme="paper">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -7,6 +7,26 @@
   <meta name="description" content="Artelligence: تجربة تعليمية بالعامية المصرية تشرح الذكاء الاصطناعي، البرومبت، والأدوات، مع مساعد ذكي يجيب من مصادر أو يعتذر لو مش عنده إجابة." />
   <meta name="theme-color" content="#f5f4f0" />
   <meta name="color-scheme" content="light dark" />
+  <script>
+    // طبّق الثيم المحفوظ قبل أول رسم لتقليل وميض الألوان.
+    (function () {
+      try {
+        var raw = localStorage.getItem('artelligence_demo_v1');
+        var saved = raw ? JSON.parse(raw) : null;
+        var settings = saved && saved.settings ? saved.settings : {};
+        var theme = settings.theme;
+        if (theme !== 'paper' && theme !== 'midnight' && theme !== 'olive') {
+          theme = settings.dark ? 'midnight' : 'paper';
+        }
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme === 'midnight' ? 'dark' : 'light';
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'midnight' ? '#0a0a0a' : theme === 'olive' ? '#f3f1e6' : '#f5f4f0');
+      } catch (error) {
+        // لو التخزين المحلي مش متاح، الثيم الافتراضي من HTML كفاية.
+      }
+    })();
+  </script>
   <meta property="og:title" content="Artelligence — تعلّم الذكاء الاصطناعي بالمصري" />
   <meta property="og:description" content="3 دروس قصيرة، مشروع عملي، ومساعد ذكي بمصادر. تجربة تعليمية بالعامية المصرية." />
   <meta property="og:type" content="website" />
@@ -57,21 +77,19 @@
       align-items: center;
       justify-content: center;
       gap: 10px;
-      background: #f5f4f0;
-      color: #0a0a0a;
+      background: var(--bg, #f5f4f0);
+      color: var(--ink, #0a0a0a);
       font-family: 'Noto Kufi Arabic', system-ui, sans-serif;
     }
-    .boot-splash img { border-radius: 0; box-shadow: none; }
-    .boot-splash strong { font-size: 18px; font-weight: 700; letter-spacing: .14em; }
-    .boot-splash span { font-family: 'Noto Naskh Arabic', serif; font-size: 13px; color: #5f5f65; max-width: 310px; text-align: center; line-height: 1.7; }
-    .boot-error button { margin-top: 8px; border: 1px solid #0a0a0a; border-radius: 0; background: #0a0a0a; color: #fff; padding: 9px 14px; font: inherit; font-family: 'Noto Kufi Arabic', system-ui, sans-serif; font-size: 12px; cursor: pointer; }
-    .boot-error details { max-width: 330px; font-size: 11px; color: #5f5f65; margin-top: 8px; text-align: start; }
-    .boot-error pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #efeeea; padding: 8px; border: 1px solid #d6d5d0; border-radius: 0; }
-    @media (prefers-color-scheme: dark) {
-      .boot-splash { background: #0a0a0a; color: #fff; }
-      .boot-splash span { color: #a1a1a6; }
-      .boot-error pre { background: #141416; border-color: #27272a; color: #e9e8e4; }
+    .boot-splash img {
+      border-radius: 22px;
+      box-shadow: var(--shadow-card, 0 12px 26px -20px rgba(10, 10, 10, .45));
     }
+    .boot-splash strong { font-size: 18px; font-weight: 700; letter-spacing: .14em; }
+    .boot-splash span { font-family: 'Noto Naskh Arabic', serif; font-size: 13px; color: var(--muted, #5f5f65); max-width: 310px; text-align: center; line-height: 1.7; }
+    .boot-error button { margin-top: 8px; border: 1px solid var(--brand, #0a0a0a); border-radius: var(--radius-control, 14px); background: var(--brand, #0a0a0a); color: var(--on-brand, #fff); padding: 9px 14px; font: inherit; font-family: 'Noto Kufi Arabic', system-ui, sans-serif; font-size: 12px; cursor: pointer; }
+    .boot-error details { max-width: 330px; font-size: 11px; color: var(--muted, #5f5f65); margin-top: 8px; text-align: start; }
+    .boot-error pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface-2, #efeeea); padding: 8px; border: 1px solid var(--line, #d6d5d0); border-radius: var(--radius-card, 16px); color: var(--ink-2, #1c1c1f); }
   </style>
   <script>
     (function () {

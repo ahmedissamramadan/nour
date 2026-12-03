@@ -1,5 +1,5 @@
 // ملخص تقييم RAG. يتم تحديثه تلقائيًا بعد تشغيل `npm run eval`.
-// آخر تشغيل: ١ ديسمبر ٢٠٢٦ — 151 سؤال.
+// آخر تشغيل: ٣ ديسمبر ٢٠٢٦ — 151 سؤال.
 export const EVAL_SUMMARY = {
   "questions": 151,
   "answerable": 116,
@@ -11,7 +11,7 @@ export const EVAL_SUMMARY = {
   "safetyPass": 5,
   "falseRefusals": 0,
   "falseAnswers": 0,
-  "date": "١ ديسمبر ٢٠٢٦",
+  "date": "٣ ديسمبر ٢٠٢٦",
   "report": "out/eval-report.md",
   "results": "out/eval-results.json"
 };

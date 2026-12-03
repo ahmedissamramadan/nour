@@ -92,6 +92,13 @@
 }
 .start-actions .btn { width: 100%; }
 .btn.is-pending { opacity: .62; }
+.start-support {
+  display: flex; align-items: center; justify-content: center; gap: 4px; flex-wrap: wrap;
+  margin-top: 12px; color: var(--muted); font-family: var(--font-kufi);
+  font-size: 10.5px; line-height: 1.6; text-align: center;
+}
+.start-support a { color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.start-support span { color: var(--muted-2); font-size: 9px; }
 
 .start-prompt-card {
   background: var(--surface);

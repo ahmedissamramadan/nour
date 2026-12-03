@@ -188,10 +188,10 @@ html.has-sheet, html.has-sheet body { overflow: hidden; }
 }
 
 /* Dark-mode refinements */
-[data-theme="dark"] .home-hero {
+:root[data-theme="midnight"] .home-hero {
   background: var(--feature-bg);
 }
-[data-theme="dark"] .confetti i { opacity: .85; }
-[data-theme="dark"] .prompt-card { background: var(--feature-bg); }
-[data-theme="dark"] .chat-voice__wave i,
-[data-theme="dark"] .voice-note__wave i { background: var(--brand-2); }
+:root[data-theme="midnight"] .confetti i { opacity: .85; }
+:root[data-theme="midnight"] .prompt-card { background: var(--feature-bg); }
+:root[data-theme="midnight"] .chat-voice__wave i,
+:root[data-theme="midnight"] .voice-note__wave i { background: var(--brand-2); }

@@ -1,17 +1,33 @@
 import { LESSONS, MISSION, BADGES } from '../../data/lessons.js';
 import { PERSONA } from '../../data/persona.js';
+import { THEMES } from '../../data/themes.js';
 import { GOAL_LABELS, LEVEL_LABELS, STYLE_LABELS } from '../../data/profile-options.js';
 import {
   appShell, appHeader, brandLockup, bottomNav, avatar, icon, xpPill, streakPill, progressBar,
   sectionHeader, badgeChip, disclosureNote
 } from '../components.js';
-import { formatText } from '../../core/utils.js';
+import { escapeAttr, formatText, whatsappUrl } from '../../core/utils.js';
 
 function settingRow({ key, iconName, title, desc, value }) {
   return `<button type="button" class="settings-row ${value ? 'is-on' : ''}" data-action="toggle-setting" data-key="${key}" aria-pressed="${value}">
     <span class="settings-row__icon">${icon(iconName, 19)}</span>
     <span class="settings-row__body"><strong>${formatText(title)}</strong><small>${formatText(desc)}</small></span>
     <span class="switch ${value ? 'is-on' : ''}" aria-hidden="true"><span></span></span>
+  </button>`;
+}
+
+function themeCard(theme, selected) {
+  const preview = theme.preview;
+  const previewStyle = [
+    `--theme-preview-bg:${preview.bg}`,
+    `--theme-preview-surface:${preview.surface}`,
+    `--theme-preview-ink:${preview.ink}`,
+    `--theme-preview-line:${preview.line}`
+  ].join(';');
+  return `<button type="button" class="theme-card ${selected ? 'is-selected' : ''}" data-action="set-theme" data-theme="${theme.id}" aria-pressed="${selected}" aria-label="ثيم ${escapeAttr(theme.label)}">
+    <span class="theme-card__preview" style="${previewStyle}" aria-hidden="true"></span>
+    <span class="theme-card__body"><strong>${formatText(theme.label)}</strong><small>${formatText(theme.desc)}</small></span>
+    <span class="theme-card__check">${selected ? icon('check', 14) : ''}</span>
   </button>`;
 }
 
@@ -50,6 +66,7 @@ export function renderProfile(state, ui) {
   const done = LESSONS.filter((lesson) => state.progress.lessons[lesson.id]?.status === 'done').length;
   const earned = new Set(state.progress.badges);
   const mode = PERSONA.modes[state.settings.personaMode] || PERSONA.modes.B;
+  const supportHref = whatsappUrl(PERSONA.support.whatsapp, PERSONA.support.message);
 
   const header = appHeader({
     start: brandLockup({ size: 32, label: PERSONA.appName }),
@@ -112,8 +129,15 @@ export function renderProfile(state, ui) {
       <div class="settings-list">
         ${settingRow({ key: 'voice', iconName: 'volume', title: 'الرسائل الصوتية', desc: 'شغّل صوت TTS تجريبي للرسائل والدروس.', value: state.settings.voice })}
         ${settingRow({ key: 'largeText', iconName: 'eye', title: 'خط أكبر', desc: 'كبّر النص عشان القراءة تبقى أسهل.', value: state.settings.largeText })}
-        ${settingRow({ key: 'dark', iconName: 'moon', title: 'الوضع الليلي', desc: 'خلفية غامقة مريحة للعين.', value: state.settings.dark })}
         ${settingRow({ key: 'reducedMotion', iconName: 'spark', title: 'تقليل الحركة', desc: 'قلل الأنيميشن والانتقالات.', value: state.settings.reducedMotion })}
+      </div>
+    </section>
+
+    <section class="section">
+      ${sectionHeader('ثيم التطبيق', `<span class="section-head__hint">${Object.keys(THEMES).length} ثيمات</span>`)}
+      <p class="section-desc">اختار إحساس الواجهة. الشعار والتباين ثابتين في كل الثيمات، والاختيار بيتحفظ على جهازك.</p>
+      <div class="theme-list" role="group" aria-label="ثيم التطبيق">
+        ${Object.values(THEMES).map((theme) => themeCard(theme, state.settings.theme === theme.id)).join('')}
       </div>
     </section>
 
@@ -134,7 +158,9 @@ export function renderProfile(state, ui) {
       <div class="link-list">
         <a class="link-row" href="#/glossary"><span>${icon('book', 18)} قاموس المصطلحات</span>${icon('chevronLeft', 16)}</a>
         <a class="link-row" href="#/about"><span>${icon('info', 18)} عن التطبيق والمنهجية</span>${icon('chevronLeft', 16)}</a>
+        <a class="link-row" href="${escapeAttr(supportHref)}" target="_blank" rel="noopener noreferrer" data-support="profile"><span>${icon('chat', 18)} محتاج مساعدة بشرية؟ واتساب</span>${icon('external', 16)}</a>
       </div>
+      <p class="tiny-muted support-caption">${formatText(PERSONA.support.note)}</p>
     </section>
 
     <section class="section danger-zone">
@@ -144,7 +170,7 @@ export function renderProfile(state, ui) {
 
     <footer class="home-footer">
       ${disclosureNote()}
-      <p class="tiny-muted">${formatText(PERSONA.appName)} · ديمو تجريبي v0.4.0 · البيانات على جهازك فقط</p>
+      <p class="tiny-muted">${formatText(PERSONA.appName)} · ديمو تجريبي v0.5.0 · البيانات على جهازك فقط</p>
     </footer>
   `;
   return appShell({ header, main, nav: bottomNav('profile'), className: 'app-frame--profile' });

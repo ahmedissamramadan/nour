@@ -1,6 +1,7 @@
 import { store } from './core/store.js';
 import { answer, normalize } from './core/rag.js';
 import { PERSONA } from './data/persona.js';
+import { DEFAULT_THEME, THEMES } from './data/themes.js';
 import { LESSONS, MISSION, BADGES } from './data/lessons.js';
 import { TOOL_BY_ID } from './data/tools.js';
 import { GLOSSARY } from './data/glossary.js';
@@ -60,11 +61,13 @@ function parseRoute() {
 
 function applySettings() {
   const s = store.state.settings;
-  document.documentElement.dataset.theme = s.dark ? 'dark' : 'light';
+  const theme = THEMES[s.theme] ? s.theme : DEFAULT_THEME;
+  document.documentElement.dataset.theme = theme;
+  document.documentElement.style.colorScheme = theme === 'midnight' ? 'dark' : 'light';
   document.documentElement.dataset.largeText = s.largeText ? 'true' : 'false';
   document.documentElement.dataset.reducedMotion = s.reducedMotion ? 'true' : 'false';
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', s.dark ? '#0a0a0a' : '#f5f4f0');
+  if (meta) meta.setAttribute('content', THEMES[theme].meta);
 }
 
 function showToast(message, tone = 'info') {
@@ -1030,6 +1033,14 @@ function handleAction(actionEl, event) {
     }
     case 'journey-open': {
       store.track('journey_open', { type: actionEl.dataset.type, id: actionEl.dataset.id });
+      return;
+    }
+    case 'set-theme': {
+      const theme = actionEl.dataset.theme;
+      if (!THEMES[theme] || state.settings.theme === theme) return;
+      store.setTheme(theme);
+      render({ preserveScroll: true });
+      showToast(`اتغير الثيم: ${THEMES[theme].label}.`, 'success');
       return;
     }
     case 'toggle-setting': {

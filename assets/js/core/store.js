@@ -3,6 +3,7 @@
 
 import { LESSONS, BADGES, MISSION } from '../data/lessons.js';
 import { PERSONA } from '../data/persona.js';
+import { DEFAULT_THEME, THEMES } from '../data/themes.js';
 import { dateKey, daysBetween, uid } from './utils.js';
 
 const STORAGE_KEY = 'artelligence_demo_v1';
@@ -49,7 +50,7 @@ function defaultState() {
     settings: {
       voice: true,
       largeText: false,
-      dark: false,
+      theme: DEFAULT_THEME,
       reducedMotion: false,
       personaMode: 'B'
     },
@@ -111,9 +112,21 @@ function readStorage() {
 
 class Store {
   constructor() {
-    this.state = mergeDeep(defaultState(), readStorage() || {});
+    const saved = readStorage();
+    this.state = mergeDeep(defaultState(), saved || {});
+    const settings = this.state.settings;
+    let migratedSettings = false;
+    if (!THEMES[saved?.settings?.theme]) {
+      settings.theme = saved?.settings?.dark === true ? 'midnight' : DEFAULT_THEME;
+      if (saved?.settings?.theme || 'dark' in (saved?.settings || {})) migratedSettings = true;
+    }
+    if ('dark' in settings) {
+      delete settings.dark;
+      migratedSettings = true;
+    }
     if (!this.state.createdAt) this.state.createdAt = Date.now();
     this.listeners = new Set();
+    if (migratedSettings) this.save();
   }
 
   subscribe(fn) {
@@ -295,6 +308,14 @@ class Store {
     this.state.settings[key] = value;
     this.track('setting_changed', { key, value });
     this.commit();
+  }
+
+  setTheme(theme) {
+    if (!THEMES[theme]) return false;
+    this.state.settings.theme = theme;
+    this.track('theme_changed', { theme });
+    this.commit();
+    return true;
   }
 
   setPersonaMode(mode) {

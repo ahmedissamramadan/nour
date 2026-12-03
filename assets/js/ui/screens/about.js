@@ -2,13 +2,14 @@ import { PERSONA } from '../../data/persona.js';
 import { EVAL_SUMMARY } from '../../data/eval-summary.js';
 import { indexStats } from '../../core/rag.js';
 import { appShell, appHeader, appLogo, icon, disclosureNote } from '../components.js';
-import { formatText } from '../../core/utils.js';
+import { escapeAttr, formatText, whatsappUrl } from '../../core/utils.js';
 
 export function renderAbout() {
   const stats = indexStats();
+  const supportHref = whatsappUrl(PERSONA.support.whatsapp, PERSONA.support.message);
   const header = appHeader({
     start: `<a class="icon-btn" href="#/profile" aria-label="رجوع">${icon('arrowRight', 20)}</a>`,
-    center: `<div class="header-center"><strong>عن التطبيق</strong><span class="header-kicker">ديمو v0.4.0</span></div>`,
+    center: `<div class="header-center"><strong>عن التطبيق</strong><span class="header-kicker">ديمو v0.5.0</span></div>`,
     end: '',
     className: 'app-header--focus'
   });
@@ -68,6 +69,13 @@ export function renderAbout() {
   <section class="about-section">
     <h2>${icon('lock', 20)} الخصوصية</h2>
     <p>كل البيانات (الاسم، التقدم، المحادثات، الأحداث) بتتخزن في <bdi>localStorage</bdi> على جهازك فقط. مفيش سيرفر، مفيش حسابات، ومفيش تتبع خارجي في الديمو.</p>
+    <p class="tiny-muted">لو اخترت تكلمنا على واتساب، المحادثة بتفتح بره التطبيق وبتخضع لسياسة واتساب. متبعتش بيانات حساسة.</p>
+  </section>
+
+  <section class="about-section">
+    <h2>${icon('chat', 20)} تواصل بشري</h2>
+    <p>لو محتاج مساعدة بشرية أو عندك ملاحظة، تقدر تكلم واتساب الأعمال: <a href="${escapeAttr(supportHref)}" target="_blank" rel="noopener noreferrer" data-support="about"><bdi>${PERSONA.support.whatsappDisplay}</bdi></a>.</p>
+    <p class="tiny-muted">${formatText(PERSONA.support.note)}</p>
   </section>
 
   <section class="about-section">

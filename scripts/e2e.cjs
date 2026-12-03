@@ -278,6 +278,22 @@ function check(name, condition, detail = '') {
   // ---------- 4) الشات ----------
   await page.locator('.bottom-nav__item[href="#/chat"]').click();
   await page.waitForSelector('.chat-composer');
+  const chatSupport = await page.evaluate(() => {
+    const link = document.querySelector('[data-support="chat"]');
+    return {
+      href: link?.href || '',
+      target: link?.getAttribute('target') || '',
+      text: link?.innerText || ''
+    };
+  });
+  check(
+    'الشات: رابط واتساب بشري ظاهر',
+    chatSupport.href.startsWith('https://wa.me/201501656010?text=')
+      && chatSupport.target === '_blank'
+      && chatSupport.text.includes('واتساب')
+      && chatSupport.text.includes('مش دعم فوري'),
+    JSON.stringify(chatSupport).slice(0, 180)
+  );
   await shot('14-chat-welcome');
   await page.locator('.chat-input').fill('إزاي أكتب برومبت حلو؟');
   await page.locator('.chat-composer button[type="submit"]').click();
@@ -369,21 +385,58 @@ function check(name, condition, detail = '') {
   await page.waitForTimeout(250);
   await shot('22-profile');
   check('الملف: كارت الكتاب بيوصل لصفحة الكتاب', await page.locator('.book-callout a[href="#/book"]').count() >= 1);
-  await page.locator('[data-action="toggle-setting"][data-key="dark"]').click();
+  check('الملف: رابط واتساب بشري ظاهر', await page.locator('[data-support="profile"]').count() === 1);
+  const themeCards = page.locator('[data-action="set-theme"]');
+  check('الإعدادات: 3 ثيمات ظاهرة', await themeCards.count() === 3, `cards=${await themeCards.count()}`);
+  await page.locator('[data-action="set-theme"][data-theme="midnight"]').click();
   await page.waitForTimeout(250);
-  check('الإعدادات: الوضع الليلي', (await page.getAttribute('html', 'data-theme')) === 'dark');
-  await shot('23-profile-dark');
+  check('الإعدادات: الثيم الليلي', (await page.getAttribute('html', 'data-theme')) === 'midnight');
+  check('الإعدادات: theme-color بيتبع الثيم', (await page.getAttribute('meta[name="theme-color"]', 'content')) === '#0a0a0a');
+  await shot('23-profile-midnight');
   await page.locator('[data-action="toggle-setting"][data-key="largeText"]').click();
   await page.waitForTimeout(250);
   check('الإعدادات: خط أكبر', (await page.getAttribute('html', 'data-large-text')) === 'true');
-  await shot('24-profile-dark-large');
-  await page.locator('[data-action="toggle-setting"][data-key="dark"]').click();
+  await shot('24-profile-midnight-large');
+  await page.locator('[data-action="set-theme"][data-theme="olive"]').click();
+  await page.waitForTimeout(250);
+  check('الإعدادات: الثيم الزيتوني', (await page.getAttribute('html', 'data-theme')) === 'olive');
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => Boolean(document.querySelector('.profile-hero')), null, { timeout: 8000 });
+  check('الإعدادات: الثيم بيتحفظ بعد إعادة التحميل', (await page.getAttribute('html', 'data-theme')) === 'olive');
+  await page.locator('[data-action="set-theme"][data-theme="paper"]').click();
   await page.locator('[data-action="toggle-setting"][data-key="largeText"]').click();
   await page.waitForTimeout(200);
+  check('الإعدادات: رجوع للثيم الورقي', (await page.getAttribute('html', 'data-theme')) === 'paper');
+
+  // ترحيل المستخدمين القدامى من settings.dark إلى theme.
+  await page.evaluate(() => {
+    const key = 'artelligence_demo_v1';
+    const data = JSON.parse(localStorage.getItem(key));
+    data.settings.dark = true;
+    delete data.settings.theme;
+    localStorage.setItem(key, JSON.stringify(data));
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => Boolean(document.querySelector('.profile-hero')), null, { timeout: 8000 });
+  const migratedSettings = await page.evaluate(() => {
+    const data = JSON.parse(localStorage.getItem('artelligence_demo_v1'));
+    return { theme: data.settings.theme, dark: 'dark' in data.settings };
+  });
+  check(
+    'الإعدادات: ترحيل الوضع الليلي القديم',
+    (await page.getAttribute('html', 'data-theme')) === 'midnight'
+      && migratedSettings.theme === 'midnight'
+      && migratedSettings.dark === false,
+    JSON.stringify(migratedSettings)
+  );
+  await page.locator('[data-action="set-theme"][data-theme="paper"]').click();
+  await page.waitForTimeout(200);
+  check('الإعدادات: رجع ورقي بعد الترحيل', (await page.getAttribute('html', 'data-theme')) === 'paper');
 
   // ---------- 8) عن التطبيق ----------
   await go('#/about', '.about-page, .app-main');
   await shot('29-about');
+  check('عن التطبيق: رقم واتساب الأعمال ظاهر', await page.locator('[data-support="about"]').count() === 1);
 
   // ---------- 8b) صفحة الكتاب (Placeholder واضح قبل وصول المخطوطة) ----------
   await go('#/book', '.book-hero');

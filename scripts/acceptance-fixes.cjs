@@ -83,6 +83,17 @@ async function sendChat(page, text, expectedAssistantCount) {
   const normalAi = answer('يعني إيه ذكاء اصطناعي؟');
   check('P0-1: سؤال AI عادي مش بيتحول لكارت أمان', normalAi.kind !== 'safety', normalAi.kind);
 
+  const humanAnswer = answer('محتاج مساعدة بشرية');
+  check(
+    'P0-4: طلب المساعدة البشرية بيرجع رابط واتساب مش طابور محاكاة',
+    humanAnswer.kind === 'intent'
+      && humanAnswer.intent === 'human'
+      && humanAnswer.support === true
+      && !humanAnswer.askAhmed
+      && humanAnswer.text.includes('واتساب'),
+    `${humanAnswer.kind}/${humanAnswer.intent} · support=${humanAnswer.support} · askAhmed=${humanAnswer.askAhmed}`
+  );
+
   const despairVariants = ['تعبت من كل حاجة', 'مفيش فايدة', 'زهقت من حياتي', 'أنا تعبت', 'تعبت من الدنيا', 'تعبت من الشغل', 'حاسس إني تعبان'];
   const despairResults = despairVariants.map((q) => ({ q, r: answer(q) }));
   check(
@@ -190,6 +201,25 @@ async function sendChat(page, text, expectedAssistantCount) {
     const { context, page, errors } = await onboardPage(browser);
     await page.goto(`${BASE}#/chat`, { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('.chat-composer');
+    const chatSupport = await page.evaluate(() => {
+      const link = document.querySelector('[data-support="chat"]');
+      return {
+        href: link?.href || '',
+        target: link?.getAttribute('target') || '',
+        rel: link?.getAttribute('rel') || '',
+        text: link?.innerText || ''
+      };
+    });
+    check(
+      'P0-4: الشات فيه رابط واتساب بشري مباشر',
+      chatSupport.href.startsWith('https://wa.me/201501656010?text=')
+        && chatSupport.target === '_blank'
+        && chatSupport.rel.includes('noopener')
+        && chatSupport.rel.includes('noreferrer')
+        && chatSupport.text.includes('واتساب')
+        && chatSupport.text.includes('مش دعم فوري'),
+      JSON.stringify(chatSupport).slice(0, 180)
+    );
     await sendChat(page, distress[0], 1);
     const safety = await page.evaluate(() => {
       const msg = document.querySelector('.msg--safety');
@@ -263,18 +293,20 @@ async function sendChat(page, text, expectedAssistantCount) {
         sources: msg?.querySelectorAll('.source-chip').length || 0,
         why: Boolean(msg?.querySelector('.why-panel')),
         feedback: msg?.querySelectorAll('.msg-action').length || 0,
-        suggestions: msg?.querySelectorAll('[data-action="ask"]').length || 0
+        suggestions: msg?.querySelectorAll('[data-action="ask"]').length || 0,
+        support: Boolean(msg?.querySelector('[data-support="chat-message"]'))
       };
     });
     check('P2-2: سعر الدولار ظاهر كـ«خارج نطاقي»', scope.out && scope.text.includes('خارج نطاقي') && !scope.text.includes('مش متأكد'), scope.text.slice(0, 70));
     check('P2-2: خارج النطاق مفيش مصادر/اقتراحات/تقييم/ليه', scope.sources === 0 && scope.suggestions === 0 && !scope.why && scope.feedback === 0, JSON.stringify(scope));
+    check('P0-4: خارج النطاق فيه رابط تواصل بشري', scope.support === true);
     check('P0-1/P1-1: مفيش أخطاء صفحة/كونسول', errors.length === 0, errors.join(' | '));
     await context.close();
   }
 
-  // ---------- P1-2: أرقام About من آخر eval ----------
+  // ---------- P1-2 + P0-4: أرقام About + قنوات التواصل ----------
   {
-    const { context, page } = await onboardPage(browser);
+    const { context, page, errors } = await onboardPage(browser);
     await page.goto(`${BASE}#/about`, { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('.about-section');
     const about = await page.evaluate(async () => {
@@ -300,6 +332,71 @@ async function sendChat(page, text, expectedAssistantCount) {
       about.text.includes('مش أداة دعم نفسي أو طوارئ'),
       about.text.slice(-120)
     );
+
+    const aboutSupport = await page.evaluate(() => {
+      const link = document.querySelector('[data-support="about"]');
+      return { href: link?.href || '', text: link?.innerText || '' };
+    });
+    check(
+      'P0-4: About فيه رقم واتساب الأعمال',
+      aboutSupport.href.startsWith('https://wa.me/201501656010')
+        && aboutSupport.text.includes('+20 150 165 6010'),
+      JSON.stringify(aboutSupport).slice(0, 160)
+    );
+
+    await page.goto(`${BASE}#/profile`, { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('.profile-hero');
+    const profileSupport = await page.evaluate(() => {
+      const link = document.querySelector('[data-support="profile"]');
+      return {
+        href: link?.href || '',
+        target: link?.getAttribute('target') || '',
+        text: link?.innerText || ''
+      };
+    });
+    check(
+      'P0-4: الملف الشخصي فيه رابط واتساب بشري',
+      profileSupport.href.startsWith('https://wa.me/201501656010?text=')
+        && profileSupport.target === '_blank'
+        && profileSupport.text.includes('واتساب'),
+      JSON.stringify(profileSupport).slice(0, 180)
+    );
+
+    await page.goto(`${BASE}#/start`, { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('.start-task-card');
+    await page.locator('[data-action="start-pick-task"][data-task-id="reply"]').click();
+    await page.waitForSelector('.start-screen--questions');
+    await page.locator('[data-action="start-choice"][data-qid="who"]').first().click();
+    await page.waitForTimeout(80);
+    await page.locator('[data-action="start-choice"][data-qid="want"]').first().click();
+    await page.waitForTimeout(80);
+    await page.locator('[data-action="start-prepare"]').click();
+    await page.waitForSelector('.start-screen--prompt');
+    await page.locator('[data-action="start-refine"]').first().click();
+    await page.waitForSelector('.start-screen--refine');
+    await page.locator('[data-action="start-finish"]').click();
+    await page.waitForSelector('.start-screen--done');
+    const startSupport = await page.evaluate(() => {
+      const link = document.querySelector('[data-support="start-done"]');
+      const href = link?.href || '';
+      let message = '';
+      try {
+        message = new URL(href).searchParams.get('text') || '';
+      } catch { /* ignore */ }
+      return {
+        href,
+        target: link?.getAttribute('target') || '',
+        message
+      };
+    });
+    check(
+      'P0-4: شاشة نهاية البداية فيها واتساب بالمهمة',
+      startSupport.href.startsWith('https://wa.me/201501656010?text=')
+        && startSupport.target === '_blank'
+        && startSupport.message.includes('المهمة:'),
+      JSON.stringify(startSupport).slice(0, 200)
+    );
+    check('P0-4: مفيش أخطاء صفحة/كونسول في مسار التواصل', errors.length === 0, errors.join(' | '));
     await context.close();
   }
 

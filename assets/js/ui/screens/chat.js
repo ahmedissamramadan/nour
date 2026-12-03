@@ -3,9 +3,17 @@ import { answer, indexStats } from '../../core/rag.js';
 import {
   appShell, appHeader, avatar, icon, sourceChips, relatedChips, disclosureNote
 } from '../components.js';
-import { escapeAttr, formatText } from '../../core/utils.js';
+import { escapeAttr, formatText, whatsappUrl } from '../../core/utils.js';
 
 const CONF_LABEL = { high: 'ثقة عالية', medium: 'ثقة متوسطة', low: 'ثقة منخفضة' };
+
+function humanSupportHref() {
+  return whatsappUrl(PERSONA.support.whatsapp, PERSONA.support.message);
+}
+
+function humanSupportCta(source = 'chat-message') {
+  return `<a class="msg-support" href="${escapeAttr(humanSupportHref())}" target="_blank" rel="noopener noreferrer" data-support="${escapeAttr(source)}">${icon('chat', 14)} محتاج مساعدة بشرية؟ واتساب ${icon('external', 12)}</a>`;
+}
 
 function chatHeader(state) {
   return appHeader({
@@ -113,7 +121,8 @@ function answerBody(msg) {
     ${isNonAnswer ? '' : whyPanel(msg)}
   </div>
   ${isNonAnswer ? '' : feedbackRow(msg)}
-  ${msg.askAhmed ? `<button type="button" class="ask-ahmed-btn" data-action="queue-ahmed">${icon('mic', 15)} ابعت سؤالك لأحمد</button>` : ''}`;
+  ${msg.askAhmed ? `<button type="button" class="ask-ahmed-btn" data-action="queue-ahmed">${icon('mic', 15)} ابعت سؤالك لأحمد</button>` : ''}
+  ${msg.support || isRefusal || isOutOfScope ? humanSupportCta() : ''}`;
 }
 
 function messageHtml(msg) {
@@ -148,6 +157,7 @@ export function renderChat(state, ui) {
   </div>
   <div class="chat-composer-wrap">
     ${state.settings.personaMode === 'C' && lastUser ? `<button type="button" class="ask-ahmed-strip" data-action="queue-ahmed">${icon('mic', 14)} سؤالك مش لاقي إجابة؟ ابعت لأحمد <span>طابور تجريبي</span></button>` : ''}
+    <a class="chat-support" href="${escapeAttr(humanSupportHref())}" target="_blank" rel="noopener noreferrer" data-support="chat">${icon('chat', 13)} محتاج مساعدة بشرية؟ <b>واتساب</b><span>مش دعم فوري</span></a>
     <form class="chat-composer" data-form="chat">
       <button type="button" class="icon-btn icon-btn--mic" data-action="mic" aria-label="إدخال صوتي">${icon('mic', 20)}</button>
       <input class="chat-input" type="text" name="message" value="${escapeAttr(ui.chat.prefill || '')}" placeholder="${ui.chat.typing ? 'أحمد بيكتب…' : 'اكتب سؤالك هنا…'}" autocomplete="off" ${ui.chat.typing ? 'disabled' : ''} />
