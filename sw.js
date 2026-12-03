@@ -1,5 +1,5 @@
 /* Artelligence — service worker for the offline demo. */
-const CACHE = 'artelligence-demo-v0.5.0';
+const CACHE = 'artelligence-demo-v0.6.0';
 const ASSETS = [
   './',
   './index.html',
@@ -42,6 +42,7 @@ const ASSETS = [
   './assets/js/data/eval-summary.js',
   './assets/js/data/eval-set.js',
   './assets/js/ui/components.js',
+  './assets/js/ui/artelligence-icons.js',
   './assets/js/ui/screens/onboarding.js',
   './assets/js/ui/screens/start.js',
   './assets/js/ui/screens/home.js',

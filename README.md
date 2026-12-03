@@ -4,7 +4,7 @@
 
 **Live demo:** https://ahmedissamramadan.github.io/artelligence-demo/
 
-> **حالة المشروع:** Phase 1 demo — نسخة تجريبية للاختبار مع الجمهور، مش منتج نهائي. «Artelligence» هي العلامة الحالية، و«أحمد» هنا مساعد ذكي تعليمي بأسلوبه، مش أحمد الحقيقي.
+> **حالة المشروع:** Phase 2 demo — نسخة تجريبية للاختبار مع الجمهور، مش منتج نهائي. «Artelligence» هي العلامة الحالية، و«أحمد» هنا مساعد ذكي تعليمي بأسلوبه، مش أحمد الحقيقي.
 
 ---
 
@@ -28,6 +28,7 @@
 - قناة تواصل بشري عبر واتساب الأعمال للأسئلة والملاحظات، مع توضيح إنها مش دعم فوري.
 - أدوات AI وقاموس مصطلحات مع بحث.
 - ملف شخصي، 3 ثيمات (ورقي/ليلي/زيتوني)، وخط أكبر.
+- حزمة أيقونات واجهة Artelligence مخصصة (49 أيقونة) بهندسة مشطوفة ونقاط صلبة، ومفيش أي مكتبة أيقونات خارجية.
 - واجهة موبايل أولًا بلمسة عمق خفيفة وحواف ناعمة، مع معاينة مريحة على الديسكتوب.
 - صفحة كتاب pre-launch بدون غلاف أو سعر أو مقتطف أو تاريخ إطلاق مخترع.
 - PWA: manifest وأيقونات وservice worker وoffline.
@@ -65,6 +66,7 @@ npm run serve
 ```bash
 npm run eval         # تقييم RAG الداخلي
 npm run audit:brand  # فحص الهوية والألوان والخطوط وهاشات الشعار
+npm run audit:icons  # فحص حزمة الأيقونات واتساقها
 ```
 
 اختبار E2E اختياري ومحتاج Playwright:
@@ -80,8 +82,9 @@ NODE_PATH=/path/to/node_modules node scripts/acceptance-fixes.cjs
 
 | الفحص | النتيجة |
 |---|---:|
-| E2E | 100/100 |
+| E2E | 101/101 |
 | فحص قبول الإصلاحات | 89/89 |
+| فحص الأيقونات | 11/11 |
 | أخطاء Console/Page | 0 |
 | RAG | Top-1 116/116 · رفض 30/30 · أمان 5/5 على 151 سؤالًا |
 | Brand audit | 11/11 |
@@ -106,12 +109,12 @@ NODE_PATH=/path/to/node_modules node scripts/acceptance-fixes.cjs
 index.html
 ├── assets/brand/       # شعارات SSOT وتوكنز الهوية
 ├── assets/css/         # design system + شاشات
-├── assets/js/          # router + RAG + store + شاشات
+├── assets/js/          # router + RAG + store + شاشات + حزمة الأيقونات
 ├── assets/fonts/       # خطوط محلية
 ├── assets/icons/       # أيقونات PWA
 ├── sw.js               # offline cache
 ├── manifest.webmanifest
-└── scripts/            # eval + brand audit + E2E
+└── scripts/            # eval + brand/icon audits + E2E
 ```
 
 ---

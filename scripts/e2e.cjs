@@ -132,6 +132,27 @@ function check(name, condition, detail = '') {
 
   // ---------- 1) أونبوردينج جديد ----------
   await go('#/onboarding', '.onboard--welcome');
+  const iconPackInfo = await page.evaluate(() => {
+    const icons = [...document.querySelectorAll('svg.icon')];
+    return {
+      count: icons.length,
+      pack: icons.every((el) => el.dataset.pack === 'artelligence' && Boolean(el.dataset.icon)),
+      viewBox: icons.every((el) => el.getAttribute('viewBox') === '0 0 24 24'),
+      caps: icons.every((el) => el.getAttribute('stroke-linecap') === 'square'),
+      stroke: icons.every((el) => el.getAttribute('stroke-width') === '1.7'),
+      empty: icons.filter((el) => !el.innerHTML.trim()).length
+    };
+  });
+  check(
+    'الأيقونات: حزمة Artelligence مطبقة',
+    iconPackInfo.count >= 3
+      && iconPackInfo.pack
+      && iconPackInfo.viewBox
+      && iconPackInfo.caps
+      && iconPackInfo.stroke
+      && iconPackInfo.empty === 0,
+    JSON.stringify(iconPackInfo)
+  );
   await shot('01-onboarding-welcome');
   await page.locator('[data-action="onboard-next"]').click();
   await page.waitForSelector('[data-input="onboard-name"]');
