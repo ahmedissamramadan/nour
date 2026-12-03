@@ -408,22 +408,29 @@ function check(name, condition, detail = '') {
   check('الملف: كارت الكتاب بيوصل لصفحة الكتاب', await page.locator('.book-callout a[href="#/book"]').count() >= 1);
   check('الملف: رابط واتساب بشري ظاهر', await page.locator('[data-support="profile"]').count() === 1);
   const themeCards = page.locator('[data-action="set-theme"]');
-  check('الإعدادات: 3 ثيمات ظاهرة', await themeCards.count() === 3, `cards=${await themeCards.count()}`);
+  const themeLabels = (await themeCards.allInnerTexts()).join(' ');
+  check(
+    'الإعدادات: 3 ثيمات ظاهرة (ورقي/ليلي/رمادي)',
+    (await themeCards.count()) === 3 && themeLabels.includes('رمادي') && !themeLabels.includes('زيتوني'),
+    `cards=${await themeCards.count()} · ${themeLabels.replace(/\s+/g, ' ').trim()}`
+  );
   await page.locator('[data-action="set-theme"][data-theme="midnight"]').click();
   await page.waitForTimeout(250);
   check('الإعدادات: الثيم الليلي', (await page.getAttribute('html', 'data-theme')) === 'midnight');
-  check('الإعدادات: theme-color بيتبع الثيم', (await page.getAttribute('meta[name="theme-color"]', 'content')) === '#0a0a0a');
+  check('الإعدادات: theme-color بيتبع الثيم الليلي', (await page.getAttribute('meta[name="theme-color"]', 'content')) === '#0a0a0a');
   await shot('23-profile-midnight');
   await page.locator('[data-action="toggle-setting"][data-key="largeText"]').click();
   await page.waitForTimeout(250);
   check('الإعدادات: خط أكبر', (await page.getAttribute('html', 'data-large-text')) === 'true');
   await shot('24-profile-midnight-large');
-  await page.locator('[data-action="set-theme"][data-theme="olive"]').click();
+  await page.locator('[data-action="set-theme"][data-theme="gray"]').click();
   await page.waitForTimeout(250);
-  check('الإعدادات: الثيم الزيتوني', (await page.getAttribute('html', 'data-theme')) === 'olive');
+  check('الإعدادات: الثيم الرمادي', (await page.getAttribute('html', 'data-theme')) === 'gray');
+  check('الإعدادات: theme-color بيتبع الثيم الرمادي', (await page.getAttribute('meta[name="theme-color"]', 'content')) === '#e9eae8');
+  await shot('25-profile-gray');
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => Boolean(document.querySelector('.profile-hero')), null, { timeout: 8000 });
-  check('الإعدادات: الثيم بيتحفظ بعد إعادة التحميل', (await page.getAttribute('html', 'data-theme')) === 'olive');
+  check('الإعدادات: الثيم بيتحفظ بعد إعادة التحميل', (await page.getAttribute('html', 'data-theme')) === 'gray');
   await page.locator('[data-action="set-theme"][data-theme="paper"]').click();
   await page.locator('[data-action="toggle-setting"][data-key="largeText"]').click();
   await page.waitForTimeout(200);
@@ -449,6 +456,28 @@ function check(name, condition, detail = '') {
       && migratedSettings.theme === 'midnight'
       && migratedSettings.dark === false,
     JSON.stringify(migratedSettings)
+  );
+
+  // ترحيل المستخدمين القدامى من الثيم الزيتوني إلى الرمادي.
+  await page.evaluate(() => {
+    const key = 'artelligence_demo_v1';
+    const data = JSON.parse(localStorage.getItem(key));
+    data.settings.theme = 'olive';
+    delete data.settings.dark;
+    localStorage.setItem(key, JSON.stringify(data));
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => Boolean(document.querySelector('.profile-hero')), null, { timeout: 8000 });
+  const migratedOlive = await page.evaluate(() => {
+    const data = JSON.parse(localStorage.getItem('artelligence_demo_v1'));
+    return { theme: data.settings.theme, dark: 'dark' in data.settings };
+  });
+  check(
+    'الإعدادات: ترحيل الثيم الزيتوني القديم',
+    (await page.getAttribute('html', 'data-theme')) === 'gray'
+      && migratedOlive.theme === 'gray'
+      && migratedOlive.dark === false,
+    JSON.stringify(migratedOlive)
   );
   await page.locator('[data-action="set-theme"][data-theme="paper"]').click();
   await page.waitForTimeout(200);

@@ -15,13 +15,14 @@
         var saved = raw ? JSON.parse(raw) : null;
         var settings = saved && saved.settings ? saved.settings : {};
         var theme = settings.theme;
-        if (theme !== 'paper' && theme !== 'midnight' && theme !== 'olive') {
+        if (theme === 'olive') theme = 'gray';
+        if (theme !== 'paper' && theme !== 'midnight' && theme !== 'gray') {
           theme = settings.dark ? 'midnight' : 'paper';
         }
         document.documentElement.dataset.theme = theme;
         document.documentElement.style.colorScheme = theme === 'midnight' ? 'dark' : 'light';
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', theme === 'midnight' ? '#0a0a0a' : theme === 'olive' ? '#f3f1e6' : '#f5f4f0');
+        if (meta) meta.setAttribute('content', theme === 'midnight' ? '#0a0a0a' : theme === 'gray' ? '#e9eae8' : '#f5f4f0');
       } catch (error) {
         // لو التخزين المحلي مش متاح، الثيم الافتراضي من HTML كفاية.
       }

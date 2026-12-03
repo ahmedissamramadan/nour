@@ -28,17 +28,17 @@ export const THEMES = {
       line: '#27272a'
     }
   },
-  olive: {
-    id: 'olive',
-    label: 'زيتوني',
-    en: 'Olive',
-    desc: 'لمسة طبيعية وهادية.',
-    meta: '#f3f1e6',
+  gray: {
+    id: 'gray',
+    label: 'رمادي',
+    en: 'Gray',
+    desc: 'حيادي وبارد، من غير ألوان.',
+    meta: '#e9eae8',
     preview: {
-      bg: '#f3f1e6',
-      surface: '#fbfaf2',
-      ink: '#11130c',
-      line: '#d2d0c0'
+      bg: '#e9eae8',
+      surface: '#f7f8f6',
+      ink: '#0a0a0a',
+      line: '#c8cac6'
     }
   }
 };

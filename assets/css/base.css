@@ -125,55 +125,39 @@
   --shadow-button: inset 0 -1px 0 rgba(0, 0, 0, .16), 0 8px 20px -12px rgba(0, 0, 0, .8);
 }
 
-:root[data-theme="olive"] {
-  --page: #e6e4d8;
-  --bg: #f3f1e6;
-  --surface: #fbfaf2;
-  --surface-2: #eae8dc;
-  --surface-3: #dedccd;
-  --ink: #11130c;
-  --ink-2: #23261a;
-  --muted: #555847;
-  --muted-2: #656958;
-  --line: #d3d1c1;
-  --line-strong: #b6b4a3;
-  --brand: #1d2414;
-  --brand-2: #2a3220;
-  --brand-3: #3b4430;
-  --brand-soft: #e2e0d0;
-  --brand-soft-2: #eeecdf;
-  --accent: #1d2414;
-  --accent-2: #2a3220;
-  --accent-soft: #e5e3d4;
-  --gold: #1d2414;
-  --gold-soft: #e8e6d8;
-  --danger: #1d2414;
-  --danger-soft: #e8e6d8;
-  --success: #1d2414;
-  --success-soft: #e8e6d8;
-  --info: #1d2414;
-  --info-soft: #e8e6d8;
+:root[data-theme="gray"] {
+  --page: #d8d9d7;
+  --bg: #e9eae8;
+  --surface: #f7f8f6;
+  --surface-2: #dfe1de;
+  --surface-3: #d2d4d0;
+  --ink: #0a0a0a;
+  --ink-2: #1c1c1f;
+  --muted: #525452;
+  --muted-2: #5a5c5a;
+  --line: #c8cac6;
+  --line-strong: #aeb0ac;
+  --brand: #0a0a0a;
+  --brand-2: #141416;
+  --brand-3: #27272a;
+  --brand-soft: #dfe0dd;
+  --brand-soft-2: #e7e8e5;
+  --accent: #0a0a0a;
+  --accent-2: #141416;
+  --accent-soft: #e1e3df;
+  --gold: #0a0a0a;
+  --gold-soft: #e3e5e1;
+  --danger: #0a0a0a;
+  --danger-soft: #e3e5e1;
+  --success: #0a0a0a;
+  --success-soft: #e3e5e1;
+  --info: #0a0a0a;
+  --info-soft: #e3e5e1;
   --white: #ffffff;
-  --on-brand: #fbfaf2;
-  --feature-bg: #161a0f;
-  --feature-ink: #fbfaf2;
-  --feature-muted: #b9bca9;
-  --feature-line: #3f4734;
-  --feature-soft: rgba(255, 255, 255, .08);
-  --logo-bg: #161a0f;
-  --logo-ink: #fbfaf2;
+  --on-brand: #ffffff;
+  --logo-bg: #0a0a0a;
+  --logo-ink: #ffffff;
   --brand-mark-ink: #0a0a0a;
-  --shadow-sm: 0 1px 2px rgba(31, 37, 22, .05), 0 6px 14px -12px rgba(31, 37, 22, .45);
-  --shadow-md: 0 1px 2px rgba(31, 37, 22, .06), 0 14px 28px -22px rgba(31, 37, 22, .45);
-  --shadow-lg: 0 2px 6px rgba(31, 37, 22, .06), 0 30px 70px -34px rgba(31, 37, 22, .45);
-  --shadow-row: 0 1px 1px rgba(31, 37, 22, .04), 0 6px 14px -14px rgba(31, 37, 22, .45), inset 0 1px 0 rgba(255, 255, 255, .7);
-  --shadow-card: 0 1px 2px rgba(31, 37, 22, .05), 0 12px 26px -20px rgba(31, 37, 22, .45), inset 0 1px 0 rgba(255, 255, 255, .72);
-  --shadow-feature: 0 2px 4px rgba(31, 37, 22, .08), 0 24px 48px -28px rgba(31, 37, 22, .55), inset 0 1px 0 rgba(255, 255, 255, .12);
-  --shadow-control: 0 1px 1px rgba(31, 37, 22, .04), inset 0 1px 0 rgba(255, 255, 255, .72);
-  --shadow-pressed: inset 0 1px 2px rgba(31, 37, 22, .12), 0 1px 0 rgba(255, 255, 255, .5);
-  --shadow-nav: 0 -1px 0 rgba(31, 37, 22, .04), 0 -16px 30px -26px rgba(31, 37, 22, .45);
-  --shadow-frame: 0 2px 8px rgba(31, 37, 22, .06), 0 30px 80px -36px rgba(31, 37, 22, .45);
-  --shadow-button: inset 0 1px 0 rgba(255, 255, 255, .16), 0 8px 18px -12px rgba(31, 37, 22, .5);
 }
 
 [data-large-text="true"] {

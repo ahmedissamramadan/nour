@@ -117,7 +117,10 @@ class Store {
     const settings = this.state.settings;
     let migratedSettings = false;
     if (!THEMES[saved?.settings?.theme]) {
-      settings.theme = saved?.settings?.dark === true ? 'midnight' : DEFAULT_THEME;
+      // الزيتوني اتشال لصالح الثيم الرمادي المونوكروم.
+      settings.theme = saved?.settings?.theme === 'olive'
+        ? 'gray'
+        : saved?.settings?.dark === true ? 'midnight' : DEFAULT_THEME;
       if (saved?.settings?.theme || 'dark' in (saved?.settings || {})) migratedSettings = true;
     }
     if ('dark' in settings) {
