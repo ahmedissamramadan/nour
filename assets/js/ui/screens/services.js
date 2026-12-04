@@ -1,7 +1,7 @@
 import { NEEDS_QUESTIONS, SERVICES, SERVICE_IDS, CONTACT_METHODS, isValidNeeds, serviceInterest } from '../../data/needs.js';
 import { appShell, appHeader, brandLockup, bottomNav, icon } from '../components.js';
 import { PERSONA } from '../../data/persona.js';
-import { escapeAttr, formatText } from '../../core/utils.js';
+import { escapeAttr, formatText, whatsappUrl } from '../../core/utils.js';
 import { leadStatus } from '../../core/sync.js';
 
 function header(back) {
@@ -44,6 +44,7 @@ function leadForm(state, ui, service) {
     return `<section class="lead-card lead-card--done">
       <h3>${icon('check', 18)} طلبك وصل</h3>
       <p>هنتواصل معاك على ${formatText(ls.methodLabel || 'الوسيلة اللي اخترتها')}. تقدر تمسح الطلب من صفحة «أنا».</p>
+      <a class="btn btn--outline btn--small" href="${escapeAttr(whatsappUrl(PERSONA.support.whatsapp, 'أهلاً، أنا بعتّ طلب خدمة من تطبيق نور: ' + SERVICES[service].label))}" target="_blank" rel="noopener noreferrer">كلّمنا على واتساب دلوقتي (اختياري)</a>
     </section>`;
   }
   const l = ui.lead;
