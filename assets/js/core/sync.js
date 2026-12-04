@@ -27,7 +27,7 @@ const ALLOWED_EVENTS = new Set([
   'lesson_start', 'lesson_complete', 'lesson_pause', 'mission_unlocked', 'mission_unlocked_demo',
   'mission_start', 'mission_complete', 'badge_awarded', 'daily_active', 'theme_changed',
   'tool_opened', 'voice_played', 'chat_question', 'chat_answer', 'chat_feedback', 'content_gap',
-  'journey_open', 'source_opened', 'persona_mode_changed', 'needs_complete', 'service_view', 'lead_submit'
+  'journey_open', 'source_opened', 'persona_mode_changed', 'needs_complete', 'book_redeem', 'service_view', 'lead_submit'
 ]);
 const ALLOWED_KEYS = new Set([
   'lessonId', 'taskId', 'toolId', 'badgeId', 'theme', 'kind', 'confidence', 'value', 'step',

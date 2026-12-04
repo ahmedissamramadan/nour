@@ -97,3 +97,12 @@ header [class*="xp"], .xp-chip { animation: nourBump .5s var(--ease) both; }
 .service-list{display:grid;gap:8px;margin-bottom:14px}
 .service-row{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:12px;border:1px solid var(--line,#e7dcc8)}
 .service-row small{display:block;opacity:.75}
+
+/* ---- مكافأة الكتاب ---- */
+.reward-card{padding:16px;border-radius:16px;background:var(--surface,#fffcf4);border:1px solid var(--line,#e7dcc8);display:grid;gap:8px;margin:0 0 16px}
+.reward-card.is-open{border-color:var(--brand,#c2410c);background:var(--brand-soft,#fde6cf)}
+.reward-card p{margin:0}
+.reward-card__head{display:flex;align-items:center;gap:8px}.reward-card__head small{margin-inline-start:auto;opacity:.75}
+.reward-bar{height:8px;border-radius:8px;background:rgba(27,20,13,.1);overflow:hidden}
+.reward-bar span{display:block;height:100%;background:var(--brand,#c2410c);transition:width .4s ease}
+.reward-code{font-family:ui-monospace,monospace;font-size:1.4rem;font-weight:700;letter-spacing:.08em;text-align:center;padding:10px;border-radius:12px;background:var(--surface,#fffcf4)}

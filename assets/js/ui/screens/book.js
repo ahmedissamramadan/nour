@@ -1,5 +1,6 @@
 import { PERSONA } from '../../data/persona.js';
-import { appShell, appHeader, appLogo, brandLockup, icon } from '../components.js';
+import { bookReward } from '../../data/reward.js';
+import { appShell, appHeader, bookRewardCard, appLogo, brandLockup, icon } from '../components.js';
 import { formatText } from '../../core/utils.js';
 
 const STATUS = [
@@ -51,6 +52,8 @@ export function renderBook(state) {
       </a>
       <p class="book-hero__micro">${formatText(PERSONA.book.placeholder)}</p>
     </section>
+
+    ${state.profile.onboarded ? bookRewardCard(bookReward(state)) : ''}
 
     <section class="book-section">
       <p class="eyebrow">الاتجاه العام</p>

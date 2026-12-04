@@ -1,9 +1,10 @@
+import { bookReward } from '../../data/reward.js';
 import { LESSONS, MISSION, BADGES } from '../../data/lessons.js';
 import { PERSONA } from '../../data/persona.js';
 import { THEMES } from '../../data/themes.js';
 import { GOAL_LABELS, LEVEL_LABELS, STYLE_LABELS } from '../../data/profile-options.js';
 import {
-  appShell, appHeader, brandLockup, bottomNav, avatar, icon, xpPill, streakPill, progressBar,
+  appShell, appHeader, bookRewardCard, brandLockup, bottomNav, avatar, icon, xpPill, streakPill, progressBar,
   sectionHeader, badgeChip, disclosureNote
 } from '../components.js';
 import { escapeAttr, formatText, whatsappUrl } from '../../core/utils.js';
@@ -99,6 +100,8 @@ export function renderProfile(state, ui) {
       <div class="stat-card"><div class="stat-card__icon">${icon('check', 18)}</div><div class="stat-card__value">${done}/3</div><div class="stat-card__label">دروس</div></div>
       <div class="stat-card"><div class="stat-card__icon">${icon('spark', 18)}</div><div class="stat-card__value">${earned.size}</div><div class="stat-card__label">شارات</div></div>
     </section>
+
+    ${bookRewardCard(bookReward(state))}
 
     <section class="book-callout book-callout--compact">
       <div class="book-callout__top">

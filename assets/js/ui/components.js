@@ -182,3 +182,23 @@ export function sectionHeader(title, actionHtml = '') {
 export function disclosureNote() {
   return `<div class="disclosure-note">${icon('info', 15)} <span>${formatText(PERSONA.shortDisclosure)}</span></div>`;
 }
+
+// بطاقة مكافأة الكتاب: مقفول، أو متبقي كام نقطة، أو redeem.
+export function bookRewardCard(rw) {
+  const link = rw.bookUrl ? `<a class="btn btn--outline btn--small" href="${escapeAttr(safeUrl(rw.bookUrl))}" target="_blank" rel="noopener noreferrer">افتح صفحة الكتاب ${icon('external', 14)}</a>` : '';
+  let body;
+  if (rw.mode === 'sell') {
+    body = `<p>الكتاب بقى متاح.</p>${rw.sellUrl ? `<a class="btn btn--primary btn--small" href="${escapeAttr(safeUrl(rw.sellUrl))}" target="_blank" rel="noopener noreferrer">اطلب الكتاب</a>` : ''}`;
+  } else if (rw.redeemed) {
+    body = `<p>كتابك اتفتح. كودك:</p><p class="reward-code" dir="ltr">${escapeAttr(rw.code)}</p><p class="tiny-muted">احتفظ بالكود. هنبعتلك الكتاب أو الرابط أول ما يجهز.</p>${link}`;
+  } else if (rw.unlocked) {
+    body = `<p>وصلت للحد المطلوب. الكتاب بتاعك.</p><button type="button" class="btn btn--primary btn--block" data-action="book-redeem">${icon('award', 16)} افتح الكتاب (redeem)</button>`;
+  } else {
+    body = `<p>الكتاب مقفول. باقي <strong>${rw.left}</strong> نقطة لفتحه.</p>`;
+  }
+  return `<section class="reward-card ${rw.unlocked || rw.redeemed ? 'is-open' : ''}">
+    <div class="reward-card__head"><span>${icon(rw.unlocked || rw.redeemed ? 'award' : 'lock', 18)}</span><strong>مكافأة الكتاب</strong><small>${rw.xp}/${rw.threshold} XP</small></div>
+    <div class="reward-bar" aria-hidden="true"><span style="width:${rw.pct}%"></span></div>
+    ${body}
+  </section>`;
+}

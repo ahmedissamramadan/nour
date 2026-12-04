@@ -18,6 +18,7 @@ import { privacyBanner } from './ui/privacy.js';
 import { initSync, setConsent, deleteCloudData, syncStatus, submitLead, leadStatus } from './core/sync.js';
 import { renderOnboarding } from './ui/screens/onboarding.js';
 import { renderStart } from './ui/screens/start.js';
+import { makeCode, bookReward } from './data/reward.js';
 import { renderServices } from './ui/screens/services.js';
 import { NEEDS_QUESTIONS, isValidNeeds, serviceInterest } from './data/needs.js';
 import { renderHome } from './ui/screens/home.js';
@@ -1219,6 +1220,15 @@ function handleAction(actionEl, event) {
     case 'sync-toggle': {
       setConsent(syncStatus().consent !== 'yes');
       renderPrivacy();
+      render({ preserveScroll: true });
+      return;
+    }
+    case 'book-redeem': {
+      const rw = bookReward(store.state);
+      if (!rw.unlocked || rw.redeemed) return;
+      store.setProfile({ bookRedeem: { code: makeCode(), at: Date.now() } });
+      store.track('book_redeem', { value: String(rw.threshold) });
+      showToast('الكتاب اتفتح.', 'success');
       render({ preserveScroll: true });
       return;
     }
