@@ -203,7 +203,8 @@ a { color: var(--ink); }
 }
 
 .brand-text { display: inline-flex; flex-direction: column; gap: 3px; min-width: 0; }
-.brand-sub { font-size: 9px; font-weight: 600; color: var(--ink); opacity: .7; letter-spacing: 0; white-space: nowrap; }
+.brand-text .brand-wordmark { font-size: 19px; font-weight: 800; letter-spacing: 0; text-transform: none; line-height: 1.1; }
+.brand-sub { font-size: 10.5px; font-weight: 600; color: var(--ink); opacity: .7; letter-spacing: 0; white-space: nowrap; }
 
 .brand-wordmark {
   display: inline-block;
@@ -3161,7 +3162,7 @@ h3 {
 /* ---------- 18. Responsive ---------- */
 @media (max-width: 380px) {
   .brand-sub {
-    font-size: 8px;
+    font-size: 9.5px;
   }
   .book-callout h2 {
     font-size: 20px;
