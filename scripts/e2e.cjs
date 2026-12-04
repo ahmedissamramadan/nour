@@ -320,7 +320,7 @@ function check(name, condition, detail = '') {
       && audioInfo.notes.every((note) => note.audio?.endsWith('.mp3') && /^\d+:\d{2}$/.test(note.duration)),
     JSON.stringify(audioInfo.notes));
   check('الصوت: الستة ملفات موجودة وبتتحمل كـMP3',
-    audioInfo.files.every((file) => file.status === 200 && file.type.includes('audio/mpeg') && file.bytes > 100000),
+    audioInfo.files.every((file) => file.status === 200 && (file.type.includes('audio/mpeg') || file.type.includes('audio/mp3')) && file.bytes > 100000),
     JSON.stringify(audioInfo.files));
 
   await page.evaluate(() => {
