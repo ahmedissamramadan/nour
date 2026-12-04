@@ -3226,6 +3226,9 @@ h3 {
   .brand-link > .brand-lockup {
     display: inline-flex !important;
   }
+  .brand-sub {
+    display: none;
+  }
   .app-header .header-actions .icon-btn {
     width: 32px;
     height: 32px;

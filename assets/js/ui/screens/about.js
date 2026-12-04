@@ -9,7 +9,7 @@ export function renderAbout() {
   const supportHref = whatsappUrl(PERSONA.support.whatsapp, PERSONA.support.message);
   const header = appHeader({
     start: `<a class="icon-btn" href="#/profile" aria-label="رجوع">${icon('arrowRight', 20)}</a>`,
-    center: `<div class="header-center"><strong>عن التطبيق</strong><span class="header-kicker">ديمو v0.8.5</span></div>`,
+    center: `<div class="header-center"><strong>عن التطبيق</strong><span class="header-kicker">ديمو v0.8.6</span></div>`,
     end: '',
     className: 'app-header--focus'
   });
