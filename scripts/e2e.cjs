@@ -297,7 +297,7 @@ function check(name, condition, detail = '') {
     JSON.stringify(voicePlayStyle));
 
   const audioInfo = await page.evaluate(async () => {
-    const { PERSONA } = await import('/assets/js/data/persona.js');
+    const { PERSONA } = await import(new URL('assets/js/data/persona.js', document.baseURI).href);
     const notes = PERSONA.voiceNotes.map((note) => ({
       id: note.id,
       audio: note.audio,
