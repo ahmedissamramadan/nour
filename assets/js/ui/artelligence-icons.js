@@ -1,9 +1,9 @@
-// حزمة أيقونات Artelligence v1.0
+// حزمة أيقونات Artelligence v1.0 + طقم نور (light, route, cloud, cloudOff)
 // 24×24، خط 1.7، أطراف مربعة، هندسة مشطوفة، ونقاط صلبة كتوقيع بصري.
 // الأيقونات خطية وبتاخد لونها من currentColor؛ مفيش ألوان ثابتة أو روابط خارجية.
 
 export const ICON_PACK_META = Object.freeze({
-  version: '1.0.0',
+  version: '1.1.0',
   viewBox: '0 0 24 24',
   strokeWidth: 1.7,
   strokeLinecap: 'square',
@@ -59,7 +59,11 @@ export const ICON_PACK = Object.freeze({
   wrench: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.8 2.8-2.2-2.2 2.8-2.8Z"/>',
   package: '<path d="M12 3 20 7.5v9L12 21 4 16.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>',
   lightbulb: '<path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/><path d="M9 17h6M10 21h4"/><circle cx="12" cy="11" r="1.2" fill="currentColor" stroke="none"/>',
-  layout: '<path d="M4 3h16l1 1v16l-1 1H4l-1-1V4l1-1Z"/><path d="M3 9h18M9 21V9"/><circle cx="6" cy="6" r=".9" fill="currentColor" stroke="none"/>'
+  layout: '<path d="M4 3h16l1 1v16l-1 1H4l-1-1V4l1-1Z"/><path d="M3 9h18M9 21V9"/><circle cx="6" cy="6" r=".9" fill="currentColor" stroke="none"/>',
+  light: '<path d="M3 18h18"/><path d="M7.5 18a4.5 4.5 0 0 1 9 0"/><path d="M12 4v3.5M4.8 8.8l2.4 2.4M19.2 8.8l-2.4 2.4"/><circle cx="12" cy="18" r="1.1" fill="currentColor" stroke="none"/>',
+  route: '<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>',
+  cloud: '<path d="M7 18h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7 8.6 4.7 4.7 0 0 0 7 18Z"/><circle cx="12" cy="13.5" r="1.1" fill="currentColor" stroke="none"/>',
+  cloudOff: '<path d="M7 18h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7 8.6 4.7 4.7 0 0 0 7 18Z"/><path d="M4 4l16 16"/><circle cx="12" cy="13.5" r="1.1" fill="currentColor" stroke="none"/>'
 });
 
 export const ICON_NAMES = Object.freeze(Object.keys(ICON_PACK));

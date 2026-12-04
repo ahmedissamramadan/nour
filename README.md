@@ -2,7 +2,7 @@
 
 تجربة تعليمية تفاعلية بالعامية المصرية، بتعلّم أساسيات الذكاء الاصطناعي والبرومبت والأدوات من خلال 3 دروس قصيرة، مهمة عملية، ومساعد ذكي بيجاوب من مصادر أو يعتذر لو مش متأكد.
 
-**Live demo:** https://ahmedissamramadan.github.io/artelligence-demo/
+**Live demo:** https://ahmedissamramadan.github.io/nour/
 
 > **حالة المشروع:** Phase 2 demo — نسخة تجريبية للاختبار مع الجمهور، مش منتج نهائي. «Artelligence» هي العلامة الحالية، و«أحمد» هنا مساعد ذكي تعليمي بأسلوبه، مش أحمد الحقيقي.
 >
@@ -14,7 +14,7 @@
 
 افتح الرابط من الموبايل أو الديسكتوب:
 
-**https://ahmedissamramadan.github.io/artelligence-demo/**
+**https://ahmedissamramadan.github.io/nour/**
 
 التطبيق PWA ويشتغل أوفلاين بعد أول تحميل. كل الحالة محفوظة محليًا في المتصفح.
 

@@ -17,7 +17,19 @@ export function icon(name, size = 20, className = '') {
 }
 
 export function appLogo(size = 40) {
+  // علامة نور: شروق (نقطة + أشعة + أفق) بنفس هندسة Artelligence: أطراف مربعة ونقطة صلبة.
   return `<span class="brand-mark" style="--logo-size:${size}px" aria-hidden="true">
+    <svg viewBox="0 0 100 100" role="img" focusable="false" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="square">
+      <circle cx="50" cy="60" r="9.5" fill="currentColor" stroke="none"/>
+      <path d="M29.00 60.00L20.00 60.00"/><path d="M31.81 49.50L17.09 41.00"/><path d="M39.50 41.81L34.00 32.29"/><path d="M50.00 39.00L50.00 14.00"/><path d="M60.50 41.81L66.00 32.29"/><path d="M68.19 49.50L82.91 41.00"/><path d="M71.00 60.00L80.00 60.00"/>
+      <path d="M12 74H88"/>
+    </svg>
+  </span>`;
+}
+
+export function studioMark(size = 14) {
+  // توقيع Artelligence الأصلي من غير تعديل، للاستخدام الصغير بجانب «من Artelligence».
+  return `<span class="brand-mark brand-mark--studio" style="--logo-size:${size}px" aria-hidden="true">
     <svg viewBox="0 0 1076 1000" role="img" focusable="false" fill="currentColor">
       <circle cx="124.8" cy="793.85" r="124.8"/>
       <path d="M 404.16,11.80 C 413.44,-4.40 436.91,-4.09 445.76,12.34 L 888.70,834.83 C 921.86,896.41 968.00,987.50 1073.25,992.50 C 1076.00,994.00 1075.00,1000.00 1069.50,1000.00 L 788.45,1000.00 C 711.66,1000.00 641.07,957.84 604.66,890.23 L 279.88,287.14 C 269.83,268.48 270.12,245.95 280.65,227.55 Z"/>
@@ -71,7 +83,7 @@ export function progressBar(value, max, label = '') {
 
 export function bottomNav(active = 'home') {
   const items = [
-    { id: 'home', label: 'الرحلة', icon: 'home', href: '#/home' },
+    { id: 'home', label: 'الرحلة', icon: 'route', href: '#/home' },
     { id: 'chat', label: 'اسأل أحمد', icon: 'chat', href: '#/chat' },
     { id: 'tools', label: 'الأدوات', icon: 'tools', href: '#/tools' },
     { id: 'profile', label: 'أنا', icon: 'user', href: '#/profile' }

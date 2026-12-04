@@ -52,7 +52,7 @@ function screenOne(state, ui) {
       <button type="button" class="btn btn--primary btn--lg" data-action="start-free-next">كمّل بالحاجة دي</button>
     </div>
 
-    <p class="privacy-note">${icon('shield', 14)} مفيش تسجيل، مفيش إيميل، وكل حاجة على جهازك.</p>
+    <p class="privacy-note">${icon('shield', 14)} مفيش تسجيل ولا إيميل. اللي بتكتبه بيفضل على جهازك.</p>
   </section>`;
 }
 

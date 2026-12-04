@@ -14,6 +14,8 @@ import {
   copyText, escapeAttr, formatText, scrollToTop, truncate
 } from './core/utils.js';
 import { icon } from './ui/components.js';
+import { privacyBanner } from './ui/privacy.js';
+import { initSync, setConsent, deleteCloudData, syncStatus } from './core/sync.js';
 import { renderOnboarding } from './ui/screens/onboarding.js';
 import { renderStart } from './ui/screens/start.js';
 import { renderHome } from './ui/screens/home.js';
@@ -637,8 +639,9 @@ function queueAhmed() {
   }, 2500);
 }
 
-function resetEverything() {
+async function resetEverything() {
   if (!window.confirm('هتمسح كل بيانات الديمو: الاسم، التقدم، المحادثات، والشارات. مفيش رجوع. متأكد؟')) return;
+  if (syncStatus().consent === 'yes') await deleteCloudData();
   stopAudio();
   stopSpeaking();
   store.reset();
@@ -1191,6 +1194,29 @@ function handleAction(actionEl, event) {
       location.hash = '#/onboarding';
       return;
     }
+    case 'sync-yes': {
+      setConsent(true);
+      renderPrivacy();
+      showToast('تمام، تقدمك بيتحفظ من دلوقتي.', 'success');
+      return;
+    }
+    case 'sync-no': {
+      setConsent(false);
+      renderPrivacy();
+      showToast('ماشي، كل حاجة على جهازك بس.', 'info');
+      return;
+    }
+    case 'sync-toggle': {
+      setConsent(syncStatus().consent !== 'yes');
+      renderPrivacy();
+      render({ preserveScroll: true });
+      return;
+    }
+    case 'sync-delete': {
+      if (!window.confirm('هتمسح اللي اتحفظ على السيرفر من تقدمك وخطواتك. التقدم على جهازك هيفضل. تكمّل؟')) return;
+      deleteCloudData().then((ok) => showToast(ok ? 'اتمسح من السيرفر.' : 'معرفناش نمسح دلوقتي. جرّب لما النت يبقى أحسن.', ok ? 'success' : 'warn'));
+      return;
+    }
     case 'reset-demo': {
       resetEverything();
       return;
@@ -1300,10 +1326,22 @@ window.addEventListener('hashchange', () => {
   handleRoute();
 });
 
+function renderPrivacy() {
+  let root = document.getElementById('privacy-root');
+  if (!root) {
+    root = document.createElement('div');
+    root.id = 'privacy-root';
+    document.body.appendChild(root);
+  }
+  root.innerHTML = privacyBanner();
+}
+
 function init() {
   if (!location.hash) history.replaceState(null, '', store.state.profile.onboarded ? '#/home' : '#/start');
   applySettings();
   handleRoute();
+  renderPrivacy();
+  initSync();
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('./sw.js').catch(() => { /* offline cache optional */ });
   }
@@ -1312,4 +1350,4 @@ function init() {
 init();
 
 // أدوات تشخيص للفريق أثناء الاختبار.
-window.artelligenceDemo = { store, ui, handleRoute, render, openSheet, closeSheet, EVAL_SUMMARY, GLOSSARY };
+window.nourApp = window.artelligenceDemo = { store, ui, handleRoute, render, openSheet, closeSheet, EVAL_SUMMARY, GLOSSARY };

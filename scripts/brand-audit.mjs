@@ -90,7 +90,7 @@ check('manifest: background_color = #f5f4f0', manifest.background_color?.toLower
 check('manifest: lang = ar و dir = rtl', manifest.lang === 'ar' && manifest.dir === 'rtl', `${manifest.lang}/${manifest.dir}`);
 
 const sw = read('sw.js');
-check('service worker: cache بإصدار Artelligence', /const CACHE = 'artelligence-demo-v\d+\.\d+\.\d+';/.test(sw));
+check('service worker: cache بإصدار Artelligence', /const CACHE = 'nour-v\d+\.\d+\.\d+';/.test(sw));
 
 const expectedHashes = {
   'artelligence-mark-black.svg': 'e395b0422082472db40051415f4801bca7c1ed7fdd6a369190813e57e5c8d5f3',

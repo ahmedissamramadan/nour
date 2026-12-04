@@ -1,5 +1,5 @@
 // تخزين محلي بسيط للديمو: الحالة، التقدم، الأحداث، والفجوات.
-// كل البيانات على جهاز المستخدم فقط.
+// الحالة محلية أولا (أوفلاين)، وطبقة sync.js بتزامن التقدم والأحداث المنقّاة لما يكون المستخدم وافق.
 
 import { LESSONS, BADGES, MISSION } from '../data/lessons.js';
 import { PERSONA } from '../data/persona.js';
@@ -164,11 +164,14 @@ class Store {
   }
 
   track(name, payload = {}) {
-    this.state.events.push({ id: uid('evt'), name, payload, ts: Date.now() });
+    const evt = { id: uid('evt'), name, payload, ts: Date.now() };
+    this.state.events.push(evt);
     if (this.state.events.length > 600) {
       this.state.events = this.state.events.slice(-500);
     }
     this.save();
+    // طبقة المزامنة بتسمع هنا وبتنقّي الحدث قبل ما تبعته.
+    try { window.dispatchEvent(new CustomEvent('nour:event', { detail: evt })); } catch { /* ignore */ }
   }
 
   logGap(question, answer, retrieval = null) {
@@ -506,10 +509,33 @@ class Store {
     this.commit();
   }
 
+  restoreFromCloud(cloud) {
+    const p = this.state.progress;
+    const c = cloud.progress || {};
+    p.xp = c.xp || 0;
+    p.streak = c.streak || 0;
+    p.lastActiveDate = c.lastActiveDate || null;
+    p.capabilities = c.capabilities || [];
+    for (const [id, lesson] of Object.entries(c.lessons || {})) {
+      if (p.lessons[id]) p.lessons[id] = { ...p.lessons[id], ...lesson };
+    }
+    if (c.mission) p.mission = { ...p.mission, status: c.mission.status || p.mission.status, startedAt: c.mission.startedAt || null, completedAt: c.mission.completedAt || null };
+    p.badges = c.badges || [];
+    p.toolsOpened = c.toolsOpened || [];
+    p.sourcesOpened = c.sourcesOpened || 0;
+    p.chatCount = c.chatCount || 0;
+    p.voicePlays = c.voicePlays || 0;
+    const pr = cloud.profile || {};
+    Object.assign(this.state.profile, { goal: pr.goal || '', level: pr.level || '', style: pr.style || '', usage: pr.usage || [], onboarded: !!pr.onboarded });
+    if (cloud.settings && THEMES[cloud.settings.theme]) Object.assign(this.state.settings, cloud.settings);
+    this.track('progress_restored');
+    this.commit();
+  }
+
   exportData() {
     return {
       exportedAt: new Date().toISOString(),
-      app: 'artelligence-demo',
+      app: 'nour',
       state: this.state
     };
   }

@@ -1,0 +1,44 @@
+// إشعار الخصوصية وإعدادات حفظ التقدم. نص قصير بالعامية، وقرار صريح من المستخدم.
+import { icon } from './components.js';
+import { syncStatus } from '../core/sync.js';
+
+export function privacyBanner() {
+  if (syncStatus().consent !== 'unset') return '';
+  return `<section class="privacy-banner" role="dialog" aria-labelledby="privacy-title">
+    <div class="privacy-banner__head">${icon('cloud', 20)}<strong id="privacy-title">تقدمك محفوظ، من غير تسجيل</strong></div>
+    <p>نور بيحفظ تقدمك على سيرفر باسم مجهول، فمش هتخسره لو المتصفح مسح بياناته. وبنسجل خطواتك في الدروس (بدأت، خلصت، وقفت) عشان نحسّن التطبيق. مش بنحفظ اسمك ولا نص محادثاتك ولا اللي بتكتبه في المشروع.</p>
+    <div class="privacy-banner__actions">
+      <button type="button" class="btn btn--primary" data-action="sync-yes">تمام، احفظ تقدمي</button>
+      <button type="button" class="btn btn--ghost" data-action="sync-no">لا، على جهازي بس</button>
+    </div>
+  </section>`;
+}
+
+function ago(ts) {
+  if (!ts) return 'لسه';
+  const mins = Math.max(0, Math.round((Date.now() - ts) / 60000));
+  if (mins < 1) return 'دلوقتي';
+  if (mins < 60) return `من ${mins} دقيقة`;
+  const hours = Math.round(mins / 60);
+  return hours < 24 ? `من ${hours} ساعة` : `من ${Math.round(hours / 24)} يوم`;
+}
+
+export function syncSection() {
+  const s = syncStatus();
+  const on = s.consent === 'yes';
+  const line = on
+    ? (s.pending ? `${s.pending} خطوة مستنية النت وهتتبعت لوحدها.` : `آخر حفظ: ${ago(s.lastSync)}.`)
+    : 'التقدم على جهازك بس.';
+  return `<section class="section">
+    <div class="section-head"><h2>حفظ التقدم</h2></div>
+    <p class="section-desc">نور شغال أوفلاين دايما. لو وافقت، تقدمك وخطواتك في الدروس بيتحفظوا باسم مجهول (من غير إيميل) ونستخدمهم نحسّن التطبيق. مش بنحفظ اسمك ولا محادثاتك ولا مسوداتك.</p>
+    <div class="settings-list">
+      <button type="button" class="settings-row ${on ? 'is-on' : ''}" data-action="sync-toggle" aria-pressed="${on}">
+        <span class="settings-row__icon">${icon(on ? 'cloud' : 'cloudOff', 18)}</span>
+        <span class="settings-row__body"><strong>${on ? 'الحفظ شغال' : 'الحفظ واقف'}</strong><small>${line}</small></span>
+        <span class="switch ${on ? 'is-on' : ''}" aria-hidden="true"><span></span></span>
+      </button>
+    </div>
+    ${on ? `<button type="button" class="btn btn--ghost btn--block" data-action="sync-delete">${icon('trash', 16)} امسح اللي اتحفظ على السيرفر</button>` : ''}
+  </section>`;
+}

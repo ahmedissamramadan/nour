@@ -54,7 +54,7 @@ async function sendChat(page, text, expectedAssistantCount) {
   const swSource = fs.readFileSync(path.join(process.cwd(), 'sw.js'), 'utf8');
   check(
     'النشر: كاش الـservice worker متزامن مع نسخة package.json',
-    swSource.includes(`artelligence-demo-v${pkg.version}`),
+    swSource.includes(`nour-v${pkg.version}`),
     `package=${pkg.version}`
   );
 

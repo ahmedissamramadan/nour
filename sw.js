@@ -1,5 +1,5 @@
 /* Artelligence · service worker for the offline demo. */
-const CACHE = 'artelligence-demo-v0.8.6';
+const CACHE = 'nour-v0.9.0';
 const ASSETS = [
   './',
   './index.html',
@@ -13,6 +13,7 @@ const ASSETS = [
   './assets/css/profile.css',
   './assets/css/overlays.css',
   './assets/css/brand.css',
+  './assets/css/nour.css',
   './assets/fonts/NotoKufiArabic-Variable-arabic.woff2',
   './assets/fonts/NotoNaskhArabic-Variable-arabic.woff2',
   './assets/fonts/Inter-Variable-latin.woff2',
@@ -33,8 +34,10 @@ const ASSETS = [
   './assets/icons/icon-rounded-512.png',
   './assets/icons/icon-monochrome-512.png',
   './assets/js/app.js',
+  './assets/js/ui/privacy.js',
   './assets/js/core/rag.js',
   './assets/js/core/store.js',
+  './assets/js/core/sync.js',
   './assets/js/core/speech.js',
   './assets/js/core/utils.js',
   './assets/js/data/knowledge.js',

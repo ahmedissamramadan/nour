@@ -259,7 +259,7 @@ export function renderHome(state, ui) {
 
     <footer class="home-footer">
       ${disclosureNote()}
-      <p class="tiny-muted">ديمو تجريبي · البيانات محفوظة على جهازك فقط. <a href="#/about">عن التطبيق</a></p>
+      <p class="tiny-muted">ديمو تجريبي · شغال أوفلاين وتقدمك بيتحفظ لو وافقت. <a href="#/about">عن التطبيق</a></p>
     </footer>
   `;
 

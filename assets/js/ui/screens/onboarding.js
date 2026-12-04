@@ -41,7 +41,7 @@ function welcomeStep() {
       <button type="button" class="btn btn--primary btn--lg" data-action="onboard-next">${icon('spark', 18)} يلا نبدأ</button>
       <button type="button" class="btn btn--ghost" data-action="quick-start">استكشف الديمو بسرعة</button>
     </div>
-    <p class="privacy-note">${icon('shield', 14)} بياناتك بتتخزن على جهازك فقط. ${formatText(PERSONA.shortDisclosure)}</p>
+    <p class="privacy-note">${icon('shield', 14)} التقدم بيتحفظ باسم مجهول لو وافقت، والاسم والمحادثات بتفضل على جهازك. ${formatText(PERSONA.shortDisclosure)}</p>
   </section>`;
 }
 

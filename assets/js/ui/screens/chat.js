@@ -163,7 +163,7 @@ export function renderChat(state, ui) {
       <input class="chat-input" type="text" name="message" value="${escapeAttr(ui.chat.prefill || '')}" placeholder="${ui.chat.typing ? 'أحمد بيكتب…' : 'اكتب سؤالك هنا…'}" autocomplete="off" ${ui.chat.typing ? 'disabled' : ''} />
       <button type="submit" class="icon-btn icon-btn--send" aria-label="إرسال" ${ui.chat.typing ? 'disabled' : ''}>${icon('send', 19)}</button>
     </form>
-    <div class="chat-mode-note">${icon('shield', 12)} وضع: ${formatText(mode.label)} · البيانات على جهازك</div>
+    <div class="chat-mode-note">${icon('shield', 12)} وضع: ${formatText(mode.label)} · الأسئلة على جهازك</div>
   </div>`;
   return appShell({ header, main, className: 'app-frame--chat' });
 }

@@ -53,7 +53,7 @@ function renderStepOne(ui, state) {
       <textarea class="input textarea" name="idea" data-input="mission-idea" rows="3" maxlength="240" placeholder="مثلاً: كشري بيتي في الإسكندرية، طعم بلدي وتوصيل سريع.">${escapeAttr(draft.idea || '')}</textarea>
     </label>
     <div class="mission-footer">
-      <p class="tiny-muted">${icon('shield', 13)} مفيش بيانات بتتبعت لأي مكان. كل حاجة على جهازك.</p>
+      <p class="tiny-muted">${icon('shield', 13)} اللي بتكتبه هنا بيفضل على جهازك. بيتحفظ بس إنك بدأت وخلصت المهمة.</p>
       <button type="button" class="btn btn--primary btn--lg" data-action="mission-next">التالي ${icon('arrowRight', 18)}</button>
     </div>
   </section>`;

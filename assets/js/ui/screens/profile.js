@@ -7,6 +7,7 @@ import {
   sectionHeader, badgeChip, disclosureNote
 } from '../components.js';
 import { escapeAttr, formatText, whatsappUrl } from '../../core/utils.js';
+import { syncSection } from '../privacy.js';
 
 function settingRow({ key, iconName, title, desc, value }) {
   return `<button type="button" class="settings-row ${value ? 'is-on' : ''}" data-action="toggle-setting" data-key="${key}" aria-pressed="${value}">
@@ -133,9 +134,11 @@ export function renderProfile(state, ui) {
       </div>
     </section>
 
+    ${syncSection()}
+
     <section class="section">
       ${sectionHeader('ثيم التطبيق', `<span class="section-head__hint">${Object.keys(THEMES).length} ثيمات</span>`)}
-      <p class="section-desc">اختار إحساس الواجهة. الشعار والتباين ثابتين في كل الثيمات، والاختيار بيتحفظ على جهازك.</p>
+      <p class="section-desc">اختار إحساس الواجهة. الشعار والتباين ثابتين في كل الثيمات.</p>
       <div class="theme-list" role="group" aria-label="ثيم التطبيق">
         ${Object.values(THEMES).map((theme) => themeCard(theme, state.settings.theme === theme.id)).join('')}
       </div>
@@ -165,12 +168,12 @@ export function renderProfile(state, ui) {
 
     <section class="section danger-zone">
       <button type="button" class="btn btn--danger btn--block" data-action="reset-demo">${icon('trash', 16)} مسح كل بياناتي</button>
-      <p class="tiny-muted">هيمسح التقدم والمحادثات من المتصفح. مفيش رجوع.</p>
+      <p class="tiny-muted">هيمسح التقدم والمحادثات من جهازك، ولو الحفظ شغال بيمسح كمان اللي على السيرفر. مفيش رجوع.</p>
     </section>
 
     <footer class="home-footer">
       ${disclosureNote()}
-      <p class="tiny-muted">${formatText(PERSONA.appName)} · ${formatText(PERSONA.studioLine)} · ديمو تجريبي v0.8.6 · البيانات على جهازك فقط</p>
+      <p class="tiny-muted">${formatText(PERSONA.appName)} · ${formatText(PERSONA.studioLine)} · ديمو تجريبي v0.9.0</p>
     </footer>
   `;
   return appShell({ header, main, nav: bottomNav('profile'), className: 'app-frame--profile' });
