@@ -125,7 +125,7 @@ function openDisclosure() {
     </div>
     <div class="sheet-block">
       <h3>${icon('volume', 17)} الصوت</h3>
-      <p>الصوت اللي بتسمعه هو TTS من المتصفح. مش صوت أحمد الحقيقي، ومش بيتسجل أو بيتبعت. جودة الصوت حسب جهازك.</p>
+      <p>الرسائل الصوتية تسجيلات اصطناعية تجريبية بصوت شخصية أحمد. مش صوت أحمد الحقيقي، ومش بتتسجل أو بتتبعت. لو التسجيل مش اشتغل، بنرجع لصوت المتصفح المحلي.</p>
     </div>
     <div class="sheet-block">
       <h3>${icon('info', 17)} حدود مهمة</h3>
@@ -355,6 +355,7 @@ function handleRoute() {
   }
   const key = `${route.path}/${route.sub}`;
   if (key !== lastRouteKey) {
+    stopAudio();
     onRouteEnter(route);
     lastRouteKey = key;
   }
@@ -368,20 +369,50 @@ function setPlaying(noteId, playing) {
   });
 }
 
-function playVoice(noteId) {
+const audioCache = new Map();
+let activeAudio = null;
+let activeAudioNoteId = null;
+
+function audioSupported() {
+  return typeof Audio !== 'undefined';
+}
+
+function stopAudio() {
+  if (activeAudio) {
+    const audio = activeAudio;
+    activeAudio = null;
+    audio.onended = null;
+    audio.onerror = null;
+    try {
+      audio.pause();
+      audio.currentTime = 0;
+    } catch { /* ignore */ }
+  }
+  if (activeAudioNoteId) {
+    setPlaying(activeAudioNoteId, false);
+    activeAudioNoteId = null;
+  }
+}
+
+function getAudio(note) {
+  let audio = audioCache.get(note.id);
+  if (!audio) {
+    audio = new Audio(note.audio);
+    audio.preload = 'metadata';
+    audioCache.set(note.id, audio);
+  }
+  return audio;
+}
+
+function fallbackToTts(noteId, note) {
   if (!supportsSynthesis()) {
-    showToast('المتصفح مش بيدعم تشغيل الصوت.', 'warn');
+    setPlaying(noteId, false);
+    showToast('تعذر تشغيل التسجيل على الجهاز ده.', 'warn');
     return;
   }
-  const note = PERSONA.voiceNotes.find((item) => item.id === noteId);
-  if (!note) return;
-  stopSpeaking();
-  document.querySelectorAll('.is-playing').forEach((el) => el.classList.remove('is-playing'));
-  store.markVoicePlayed(noteId);
   if (!hasArabicVoice()) {
     showToast('مفيش صوت عربي مثبت على الجهاز؛ هنشغل الصوت الافتراضي.', 'info');
   }
-  setPlaying(noteId, true);
   const ok = speak(note.transcript, {
     onEnd: () => setPlaying(noteId, false),
     onError: () => {
@@ -392,6 +423,48 @@ function playVoice(noteId) {
   if (!ok) setPlaying(noteId, false);
 }
 
+function playVoice(noteId) {
+  const note = PERSONA.voiceNotes.find((item) => item.id === noteId);
+  if (!note) return;
+  stopSpeaking();
+  stopAudio();
+  document.querySelectorAll('.is-playing').forEach((el) => el.classList.remove('is-playing'));
+  store.markVoicePlayed(noteId);
+  setPlaying(noteId, true);
+
+  if (note.audio && audioSupported()) {
+    const audio = getAudio(note);
+    let settled = false;
+    const finish = () => {
+      if (activeAudio === audio) {
+        activeAudio = null;
+        activeAudioNoteId = null;
+        setPlaying(noteId, false);
+      }
+    };
+    const fallback = () => {
+      if (settled) return;
+      settled = true;
+      if (activeAudio !== audio) return;
+      activeAudio = null;
+      activeAudioNoteId = null;
+      audio.onended = null;
+      audio.onerror = null;
+      fallbackToTts(noteId, note);
+    };
+    activeAudio = audio;
+    activeAudioNoteId = noteId;
+    audio.onended = finish;
+    audio.onerror = fallback;
+    try { audio.currentTime = 0; } catch { /* ignore */ }
+    const playPromise = audio.play();
+    if (playPromise && typeof playPromise.catch === 'function') playPromise.catch(fallback);
+    return;
+  }
+
+  fallbackToTts(noteId, note);
+}
+
 function speakClosest(button) {
   const readable = button.closest('[data-readable]');
   if (!readable) return;
@@ -399,6 +472,7 @@ function speakClosest(button) {
     showToast('المتصفح مش بيدعم تشغيل الصوت.', 'warn');
     return;
   }
+  stopAudio();
   stopSpeaking();
   document.querySelectorAll('.is-speaking').forEach((el) => el.classList.remove('is-speaking'));
   button.classList.add('is-speaking');
@@ -516,6 +590,7 @@ function queueAhmed() {
 
 function resetEverything() {
   if (!window.confirm('هتمسح كل بيانات الديمو: الاسم، التقدم، المحادثات، والشارات. مفيش رجوع. متأكد؟')) return;
+  stopAudio();
   stopSpeaking();
   store.reset();
   resetUi();
@@ -1049,6 +1124,7 @@ function handleAction(actionEl, event) {
       const value = !state.settings[key];
       store.setSetting(key, value);
       if (key === 'voice' && !value) {
+        stopAudio();
         stopSpeaking();
         document.querySelectorAll('.is-playing, .is-speaking').forEach((el) => el.classList.remove('is-playing', 'is-speaking'));
       }

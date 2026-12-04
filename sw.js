@@ -1,5 +1,5 @@
 /* Artelligence — service worker for the offline demo. */
-const CACHE = 'artelligence-demo-v0.7.0';
+const CACHE = 'artelligence-demo-v0.8.0';
 const ASSETS = [
   './',
   './index.html',
@@ -18,6 +18,12 @@ const ASSETS = [
   './assets/fonts/Inter-Variable-latin.woff2',
   './assets/fonts/PlusJakartaSans-Variable-latin.woff2',
   './assets/fonts/DejaVuSansMono-latin.woff2',
+  './assets/audio/welcome.mp3',
+  './assets/audio/lesson1.mp3',
+  './assets/audio/lesson2.mp3',
+  './assets/audio/lesson3.mp3',
+  './assets/audio/mission.mp3',
+  './assets/audio/ask-ahmed.mp3',
   './assets/icons/icon-32.png',
   './assets/icons/icon-48.png',
   './assets/icons/icon-180.png',

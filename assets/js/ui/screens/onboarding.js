@@ -111,7 +111,7 @@ function stepThree(ui) {
       <span class="toggle-card__icon">${icon('volume', 20)}</span>
       <span class="toggle-card__body">
         <span class="toggle-card__title">عايز تسمع رسائل صوتية؟</span>
-        <span class="toggle-card__desc">هنشغل صوت تجريبي بأسلوب أحمد (TTS) — تقدر تقفله في أي وقت.</span>
+        <span class="toggle-card__desc">هنشغل تسجيلات صوتية تجريبية بأسلوب أحمد — تقدر تقفله في أي وقت.</span>
       </span>
       <span class="switch ${voiceOn ? 'is-on' : ''}" aria-hidden="true"><span></span></span>
     </button>

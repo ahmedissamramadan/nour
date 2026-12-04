@@ -296,6 +296,64 @@ function check(name, condition, detail = '') {
     Boolean(voicePlayStyle) && voicePlayStyle.background !== 'rgba(0, 0, 0, 0)' && voicePlayStyle.width >= 39,
     JSON.stringify(voicePlayStyle));
 
+  const audioInfo = await page.evaluate(async () => {
+    const { PERSONA } = await import('/assets/js/data/persona.js');
+    const notes = PERSONA.voiceNotes.map((note) => ({
+      id: note.id,
+      audio: note.audio,
+      duration: note.duration
+    }));
+    const files = await Promise.all(notes.map(async (note) => {
+      const response = await fetch(note.audio, { cache: 'no-store' });
+      const blob = await response.blob();
+      return {
+        id: note.id,
+        status: response.status,
+        type: response.headers.get('content-type') || '',
+        bytes: blob.size
+      };
+    }));
+    return { notes, files };
+  });
+  check('الصوت: الستة ملفات مربوطة في PERSONA',
+    audioInfo.notes.length === 6
+      && audioInfo.notes.every((note) => note.audio?.endsWith('.mp3') && /^\d+:\d{2}$/.test(note.duration)),
+    JSON.stringify(audioInfo.notes));
+  check('الصوت: الستة ملفات موجودة وبتتحمل كـMP3',
+    audioInfo.files.every((file) => file.status === 200 && file.type.includes('audio/mpeg') && file.bytes > 100000),
+    JSON.stringify(audioInfo.files));
+
+  await page.evaluate(() => {
+    window.__audioPlayed = [];
+    window.__origAudio = window.Audio;
+    window.Audio = function FakeAudio(src) {
+      const fake = {
+        src: new URL(src, location.href).href,
+        preload: '',
+        currentTime: 0,
+        paused: true,
+        play() {
+          window.__audioPlayed.push(fake.src);
+          setTimeout(() => fake.onended?.(), 40);
+          return Promise.resolve();
+        },
+        pause() {
+          fake.paused = true;
+        }
+      };
+      return fake;
+    };
+  });
+  await page.locator('.voice-note__play').first().click();
+  await page.waitForTimeout(120);
+  const playedAudio = await page.evaluate(() => window.__audioPlayed.slice());
+  await page.evaluate(() => {
+    window.Audio = window.__origAudio;
+  });
+  check('الصوت: زر الترحيب بيشغّل ملف welcome.mp3',
+    playedAudio.some((src) => src.includes('/assets/audio/welcome.mp3')),
+    JSON.stringify(playedAudio));
+
   // ---------- 4) الشات ----------
   await page.locator('.bottom-nav__item[href="#/chat"]').click();
   await page.waitForSelector('.chat-composer');

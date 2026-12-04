@@ -9,7 +9,7 @@ export function renderAbout() {
   const supportHref = whatsappUrl(PERSONA.support.whatsapp, PERSONA.support.message);
   const header = appHeader({
     start: `<a class="icon-btn" href="#/profile" aria-label="رجوع">${icon('arrowRight', 20)}</a>`,
-    center: `<div class="header-center"><strong>عن التطبيق</strong><span class="header-kicker">ديمو v0.7.0</span></div>`,
+    center: `<div class="header-center"><strong>عن التطبيق</strong><span class="header-kicker">ديمو v0.8.0</span></div>`,
     end: '',
     className: 'app-header--focus'
   });
@@ -60,7 +60,7 @@ export function renderAbout() {
     <ul class="rich-list">
       <li>الديمو ما بيستخدمش LLM. الإجابات مكتوبة من فريق المحتوى ومسترجعة محليًا — عشان نختبر الثقة والمصادر بشكل ثابت.</li>
       <li>المحتوى الحالي ${stats.entries} مدخل معرفي. مش شامل كل حاجة، وبيتوسع في MVP.</li>
-      <li>الرسائل الصوتية نصوص تجريبية بتتقرأ بـTTS. صوت أحمد الحقيقي وموافقته لسه محتاجين تأكيد.</li>
+      <li>الرسائل الصوتية تسجيلات اصطناعية تجريبية بصوت شخصية أحمد. صوت أحمد الحقيقي وموافقته لسه محتاجين تأكيد.</li>
       <li>مفيش تشخيص طبي أو نصيحة قانونية/مالية شخصية. الموضوعات الحساسة بتتحول لمتخصص.</li>
       <li>الأدوات وأسعارها وميزاتها بتتغير بسرعة؛ الروابط الرسمية هي المرجع.</li>
     </ul>

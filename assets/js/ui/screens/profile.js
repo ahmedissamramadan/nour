@@ -127,7 +127,7 @@ export function renderProfile(state, ui) {
     <section class="section">
       ${sectionHeader('التفضيلات')}
       <div class="settings-list">
-        ${settingRow({ key: 'voice', iconName: 'volume', title: 'الرسائل الصوتية', desc: 'شغّل صوت TTS تجريبي للرسائل والدروس.', value: state.settings.voice })}
+        ${settingRow({ key: 'voice', iconName: 'volume', title: 'الرسائل الصوتية', desc: 'شغّل تسجيلات صوتية تجريبية للرسائل والدروس.', value: state.settings.voice })}
         ${settingRow({ key: 'largeText', iconName: 'eye', title: 'خط أكبر', desc: 'كبّر النص عشان القراءة تبقى أسهل.', value: state.settings.largeText })}
         ${settingRow({ key: 'reducedMotion', iconName: 'spark', title: 'تقليل الحركة', desc: 'قلل الأنيميشن والانتقالات.', value: state.settings.reducedMotion })}
       </div>
@@ -170,7 +170,7 @@ export function renderProfile(state, ui) {
 
     <footer class="home-footer">
       ${disclosureNote()}
-      <p class="tiny-muted">${formatText(PERSONA.appName)} · ديمو تجريبي v0.7.0 · البيانات على جهازك فقط</p>
+      <p class="tiny-muted">${formatText(PERSONA.appName)} · ديمو تجريبي v0.8.0 · البيانات على جهازك فقط</p>
     </footer>
   `;
   return appShell({ header, main, nav: bottomNav('profile'), className: 'app-frame--profile' });

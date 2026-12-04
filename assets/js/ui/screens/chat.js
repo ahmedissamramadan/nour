@@ -51,11 +51,11 @@ function welcomeCard(state) {
 
 function voiceNoteInline(note) {
   return `<div class="chat-voice" data-readable>
-    <button type="button" class="chat-voice__play" data-action="play-voice" data-note-id="${escapeAttr(note.id)}" aria-label="تشغيل الرسالة الصوتية">${icon('play', 18)}</button>
+    <button type="button" class="chat-voice__play" data-action="play-voice" data-note-id="${escapeAttr(note.id)}" aria-label="تشغيل الرسالة الصوتية: ${escapeAttr(note.title)}" aria-pressed="false">${icon('play', 18)}</button>
     <div class="chat-voice__main">
       <div class="chat-voice__top"><strong>${formatText(note.title)}</strong><span>${formatText(note.duration)}</span></div>
       <div class="chat-voice__wave" aria-hidden="true">${Array.from({ length: 22 }, (_, i) => `<i style="height:${7 + ((i * 5) % 14)}px"></i>`).join('')}</div>
-      <small>عينة صوتية تجريبية — TTS</small>
+      <small>تسجيل تجريبي — صوت اصطناعي</small>
     </div>
   </div>`;
 }

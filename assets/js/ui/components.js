@@ -124,16 +124,16 @@ export function badgeChip(badgeId, earned = true) {
 export function voiceNoteBubble(note, { compact = false } = {}) {
   if (!note) return '';
   return `<div class="voice-note ${compact ? 'voice-note--compact' : ''}" data-readable>
-    <button type="button" class="voice-note__play" data-action="play-voice" data-note-id="${escapeAttr(note.id)}" aria-label="تشغيل الرسالة الصوتية: ${escapeAttr(note.title)}">
+    <button type="button" class="voice-note__play" data-action="play-voice" data-note-id="${escapeAttr(note.id)}" aria-label="تشغيل الرسالة الصوتية: ${escapeAttr(note.title)}" aria-pressed="false">
       ${icon('play', 19)}
     </button>
     <div class="voice-note__main">
       <div class="voice-note__top">
         <strong>${formatText(note.title)}</strong>
-        <span class="voice-note__tag">عينة تجريبية</span>
+        <span class="voice-note__tag">تسجيل تجريبي</span>
       </div>
       <div class="voice-note__wave" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<i style="height:${8 + ((i * 7) % 15)}px"></i>`).join('')}</div>
-      <div class="voice-note__meta"><span>${formatText(note.duration)}</span><span>صوت تجريبي — مش صوت أحمد الحقيقي</span></div>
+      <div class="voice-note__meta"><span>${formatText(note.duration)}</span><span>صوت اصطناعي — مش صوت أحمد الحقيقي</span></div>
     </div>
     <details class="voice-note__transcript">
       <summary>النص</summary>
