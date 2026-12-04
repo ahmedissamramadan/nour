@@ -202,6 +202,9 @@ a { color: var(--ink); }
   min-width: 0;
 }
 
+.brand-text { display: inline-flex; flex-direction: column; gap: 3px; min-width: 0; }
+.brand-sub { font-size: 9px; font-weight: 600; color: var(--ink); opacity: .7; letter-spacing: 0; white-space: nowrap; }
+
 .brand-wordmark {
   display: inline-block;
   color: var(--ink);
@@ -3157,8 +3160,8 @@ h3 {
 
 /* ---------- 18. Responsive ---------- */
 @media (max-width: 380px) {
-  .brand-wordmark {
-    display: none;
+  .brand-sub {
+    font-size: 8px;
   }
   .book-callout h2 {
     font-size: 20px;
@@ -3221,9 +3224,6 @@ h3 {
   }
   .brand-link > .brand-lockup {
     display: inline-flex !important;
-  }
-  .brand-link > .brand-wordmark {
-    display: none !important;
   }
   .app-header .header-actions .icon-btn {
     width: 32px;

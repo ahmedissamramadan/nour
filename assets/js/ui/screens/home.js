@@ -165,7 +165,7 @@ export function renderHome(state, ui) {
   const greet = greeting();
 
   const header = appHeader({
-    start: brandLockup({ size: 34, label: PERSONA.appName }),
+    start: brandLockup({ size: 34, label: PERSONA.appName, tagline: PERSONA.studioLine }),
     center: '',
     end: `<div class="header-pills">${streakPill(state.progress.streak)}${xpPill(state.progress.xp)}<a class="header-avatar" href="#/profile" aria-label="حسابي">${avatar('sm')}</a></div>`,
     className: 'app-header--home'

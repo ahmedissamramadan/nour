@@ -9,14 +9,14 @@ export function renderAbout() {
   const supportHref = whatsappUrl(PERSONA.support.whatsapp, PERSONA.support.message);
   const header = appHeader({
     start: `<a class="icon-btn" href="#/profile" aria-label="رجوع">${icon('arrowRight', 20)}</a>`,
-    center: `<div class="header-center"><strong>عن التطبيق</strong><span class="header-kicker">ديمو v0.8.1</span></div>`,
+    center: `<div class="header-center"><strong>عن التطبيق</strong><span class="header-kicker">ديمو v0.8.2</span></div>`,
     end: '',
     className: 'app-header--focus'
   });
   const main = `<section class="about-hero">
     ${appLogo(72)}
     <div>
-      <p class="eyebrow">ديمو تجريبي · ${formatText(PERSONA.appName)}</p>
+      <p class="eyebrow">ديمو تجريبي · ${formatText(PERSONA.appName)} · ${formatText(PERSONA.studioLine)}</p>
       <h1>${formatText(PERSONA.tagline)}</h1>
       <p>تطبيق تعليمي بالعامية المصرية، بيشرح الذكاء الاصطناعي للمبتدئين، ويجاوب من مصادر موثوقة — أو يعتذر لو مش عنده إجابة.</p>
     </div>

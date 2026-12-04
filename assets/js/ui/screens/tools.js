@@ -1,3 +1,4 @@
+import { PERSONA } from '../../data/persona.js';
 import { TOOLS, TOOL_CATEGORIES, TOOL_BY_ID } from '../../data/tools.js';
 import {
   appShell, appHeader, brandLockup, bottomNav, icon, disclosureNote
@@ -46,7 +47,7 @@ export function renderTools(state, ui) {
     return inCategory && (!q || haystack.includes(q));
   });
   const header = appHeader({
-    start: brandLockup({ size: 32, label: 'Artelligence' }),
+    start: brandLockup({ size: 32, label: PERSONA.appName }),
     center: '',
     end: `<span class="pill pill--count">${TOOLS.length} أداة</span>`,
     className: 'app-header--home'

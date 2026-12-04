@@ -29,7 +29,7 @@ function welcomeStep() {
       ${appLogo(96)}
       <span class="hero-mark__spark">${icon('spark', 22)}</span>
     </div>
-    <p class="eyebrow">ARTELLIGENCE · ديمو تجريبي</p>
+    <p class="eyebrow">نور · ديمو تجريبي</p>
     <h1>أهلاً، أنا أحمد</h1>
     <p class="lead">هنعلمك الذكاء الاصطناعي بالمصري، من غير تعقيد. 3 دروس قصيرة، مشروع عملي، ومساعد تاسأله في أي وقت.</p>
     <div class="hero-quote">
@@ -153,7 +153,7 @@ export function renderOnboarding(state, ui) {
   const step = ui.onboarding.step;
   const edit = ui.onboarding.edit;
   const header = appHeader({
-    start: brandLockup({ size: 32, label: PERSONA.appName, wordmark: step === 0 }),
+    start: brandLockup({ size: 32, label: PERSONA.appName, tagline: PERSONA.studioLine, wordmark: step === 0 }),
     center: step > 0 ? `<span class="header-title">${formatText(STEP_TITLES[step] || '')}</span>` : '',
     end: step > 0 ? `<button type="button" class="icon-btn" data-action="onboard-exit" aria-label="خروج">${icon('close', 20)}</button>` : (edit ? `<button type="button" class="icon-btn" data-action="onboard-exit" aria-label="رجوع">${icon('close', 20)}</button>` : ''),
     className: 'app-header--onboard'

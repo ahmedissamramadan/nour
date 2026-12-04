@@ -3,7 +3,8 @@
 // لو ملف الصوت فشل، التطبيق بيرجع لـTTS المحلي كـfallback.
 
 export const PERSONA = {
-  appName: 'Artelligence',
+  appName: 'نور',
+  studioLine: 'من Artelligence',
   tagline: 'تعلّم الذكاء الاصطناعي بالمصري',
   brandLine: 'ART • INTELLIGENCE • IMPACT',
   heroName: 'أحمد',
@@ -14,7 +15,7 @@ export const PERSONA = {
     whatsapp: '201501656010',
     whatsappDisplay: '+20 150 165 6010',
     note: 'قناة بشرية خارج التطبيق · مش دعم فوري · متبعتش بيانات حساسة.',
-    message: 'أنا في Artelligence ومحتاج مساعدة بشرية.'
+    message: 'أنا في نور (من Artelligence) ومحتاج مساعدة بشرية.'
   },
   welcome: 'أهلاً بيك! أنا هنا أشرحلك الذكاء الاصطناعي بالمصري، من غير تعقيد. هنبدأ خطوة خطوة، وكل درس فيه تطبيق عملي. يلا نبدأ؟',
   welcomeBack: 'رجعت تاني! خلينا نكمل من حيث ما وقفنا، أو اسألني أي حاجة.',

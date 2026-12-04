@@ -11,7 +11,7 @@ function startDots(screen) {
 
 function startHeader(screen) {
   const start = screen === 1
-    ? brandLockup({ size: 32, label: PERSONA.appName })
+    ? brandLockup({ size: 32, label: PERSONA.appName, tagline: PERSONA.studioLine })
     : `<button type="button" class="icon-btn" data-action="start-back" aria-label="رجوع">${icon('arrowRight', 20)}</button>`;
   return appHeader({
     start,

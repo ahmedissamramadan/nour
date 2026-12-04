@@ -25,9 +25,9 @@ export function appLogo(size = 40) {
   </span>`;
 }
 
-export function brandLockup({ size = 32, href = '#/home', wordmark = true, label = 'Artelligence' } = {}) {
+export function brandLockup({ size = 32, href = '#/home', wordmark = true, label = 'نور', tagline = '' } = {}) {
   return `<a class="brand-link" href="${href}" aria-label="${escapeAttr(label)}">
-    <span class="brand-lockup">${appLogo(size)}${wordmark ? `<span class="brand-wordmark">${escapeAttr(label)}</span>` : ''}</span>
+    <span class="brand-lockup">${appLogo(size)}${wordmark ? `<span class="brand-text"><span class="brand-wordmark">${escapeAttr(label)}</span>${tagline ? `<span class="brand-sub">${escapeAttr(tagline)}</span>` : ''}</span>` : ''}</span>
   </a>`;
 }
 
