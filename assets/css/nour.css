@@ -24,7 +24,7 @@
 :root {
   --page: #f0e6d3;
   --bg: #fbf5ea;
-  --surface: #fffdf8;
+  --surface: #fffcf4;
   --surface-2: #f6ecda;
   --surface-3: #ecdfc6;
   --ink: #1b140d;
@@ -49,7 +49,7 @@
   --success-soft: #dcf2e3;
   --info: #1b140d;
   --info-soft: #f6ecda;
-  --on-brand: #fffdf8;
+  --on-brand: #fffcf4;
   --feature-bg: #1b140d;
   --feature-ink: #fff6e6;
   --feature-muted: #cdb99a;

@@ -85,8 +85,8 @@ check('مفيش خطوط خارجية أو Google Fonts', !/fonts\.googleapis|fo
 check('مفيش IBM Plex في الواجهة', !/IBM\s*Plex/i.test(uiText.map(({ text }) => text).join('\n')));
 
 const manifest = JSON.parse(read('manifest.webmanifest'));
-check('manifest: theme_color = #0a0a0a', manifest.theme_color?.toLowerCase() === '#0a0a0a', manifest.theme_color);
-check('manifest: background_color = #f5f4f0', manifest.background_color?.toLowerCase() === '#f5f4f0', manifest.background_color);
+check('manifest: theme_color = #c2410c', manifest.theme_color?.toLowerCase() === '#c2410c', manifest.theme_color);
+check('manifest: background_color = #fbf5ea', manifest.background_color?.toLowerCase() === '#fbf5ea', manifest.background_color);
 check('manifest: lang = ar و dir = rtl', manifest.lang === 'ar' && manifest.dir === 'rtl', `${manifest.lang}/${manifest.dir}`);
 
 const sw = read('sw.js');
