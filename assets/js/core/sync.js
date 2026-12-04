@@ -4,6 +4,7 @@
 // القواعد (firestore.rules) بتخلي كل جهاز يوصل لمستنده بس.
 
 import { store } from './store.js';
+import { NEEDS_ENUM, SERVICE_IDS, CONTACT_METHODS, isValidNeeds, serviceInterest } from '../data/needs.js';
 
 export const FIREBASE = Object.freeze({
   apiKey: 'AIzaSyCZaKMmCb5notC6ZlKpj9r-E9hGJZloa5I', // مفتاح الويب عام بطبيعته، الحماية في القواعد.
@@ -26,7 +27,7 @@ const ALLOWED_EVENTS = new Set([
   'lesson_start', 'lesson_complete', 'lesson_pause', 'mission_unlocked', 'mission_unlocked_demo',
   'mission_start', 'mission_complete', 'badge_awarded', 'daily_active', 'theme_changed',
   'tool_opened', 'voice_played', 'chat_question', 'chat_answer', 'chat_feedback', 'content_gap',
-  'journey_open', 'source_opened', 'persona_mode_changed'
+  'journey_open', 'source_opened', 'persona_mode_changed', 'needs_complete', 'service_view', 'lead_submit'
 ]);
 const ALLOWED_KEYS = new Set([
   'lessonId', 'taskId', 'toolId', 'badgeId', 'theme', 'kind', 'confidence', 'value', 'step',
@@ -136,12 +137,34 @@ function cleanPayload(payload) {
   return out;
 }
 
+// نوع السؤال بس، من غير نصه.
+function questionKind(text) {
+  const t = text.toLowerCase();
+  if (/(ازاي|إزاي|كيف|how)/.test(t)) return 'how_to';
+  if (/(برومبت|prompt|اكتب|صياغ)/.test(t)) return 'prompting';
+  if (/(اداة|أداة|tool|chatgpt|claude|gemini|افضل|أفضل)/.test(t)) return 'tool_choice';
+  if (/(ايه|إيه|يعني|ما هو|what)/.test(t)) return 'concept';
+  return 'other';
+}
+
 function sanitizeEvent(evt) {
   if (!evt || !ALLOWED_EVENTS.has(evt.name)) return null;
   const payload = cleanPayload(evt.payload);
   // نص السؤال مش بيتبعت أبدا، بس طوله.
-  if (evt.name === 'chat_question') payload.len = String(evt.payload?.text || '').length;
+  if (evt.name === 'chat_question') {
+    const text = String(evt.payload?.text || '');
+    payload.len = text.length;
+    payload.kind = questionKind(text);
+  }
+  if (evt.name === 'needs_complete' || evt.name === 'service_view' || evt.name === 'lead_submit') {
+    for (const k of Object.keys(payload)) if (!(k === 'value' && SERVICE_IDS.includes(payload[k]))) delete payload[k];
+  }
   return { id: evt.id, name: evt.name, ts: evt.ts, payload };
+}
+
+function needsFields(n) {
+  if (!isValidNeeds(n)) return {};
+  return { needs: Object.fromEntries(Object.keys(NEEDS_ENUM).map((k) => [k, n[k]])), serviceInterest: serviceInterest(n) };
 }
 
 export function buildSnapshot(state = store.get()) {
@@ -171,6 +194,7 @@ export function buildSnapshot(state = store.get()) {
       reducedMotion: !!state.settings.reducedMotion, personaMode: state.settings.personaMode
     },
     profile: {
+      ...needsFields(state.profile.needs),
       goal: String(state.profile.goal || '').slice(0, 40),
       level: String(state.profile.level || '').slice(0, 40),
       style: String(state.profile.style || '').slice(0, 40),
@@ -296,9 +320,33 @@ export async function deleteCloudData() {
       const list = listRes.ok ? await listRes.json() : {};
       const writes = (list.documents || []).map((d) => ({ delete: d.name }));
       writes.push({ delete: `${DOC_ROOT}/users/${uid}` });
+      writes.push({ delete: `${DOC_ROOT}/leads/${uid}` });
       for (let i = 0; i < writes.length; i += 400) await commit(writes.slice(i, i + 400));
     }
-    st.queue = []; st.progressDirty = false;
+    st.queue = []; st.progressDirty = false; st.lead = null;
+    persist();
+    return true;
+  } catch { return false; }
+}
+
+export function leadStatus() {
+  const l = st.lead;
+  return { sent: !!l, methodLabel: l ? (CONTACT_METHODS.find((m) => m[0] === l.method)?.[1] || '') : '' };
+}
+
+// طلب خدمة: موافقة صريحة منفصلة، بيشتغل حتى لو حفظ التقدم واقف.
+export async function submitLead({ name, method, contact, note, service, consent }) {
+  name = String(name || '').trim().slice(0, 60);
+  contact = String(contact || '').trim().slice(0, 80);
+  note = String(note || '').trim().slice(0, 140);
+  if (!consent || !name || !contact || !CONTACT_METHODS.some((m) => m[0] === method) || !SERVICE_IDS.includes(service)) return false;
+  try {
+    await token();
+    const uid = st.uid;
+    const fields = { name, method, contact, service, consent: true, note, createdAt: Date.now(), app: 'nour' };
+    const res = await commit([{ update: { name: `${DOC_ROOT}/leads/${uid}`, fields: toFs(fields).mapValue.fields } }]);
+    if (!res.ok) return false;
+    st.lead = { method, at: Date.now() };
     persist();
     return true;
   } catch { return false; }

@@ -86,6 +86,7 @@ export function bottomNav(active = 'home') {
     { id: 'home', label: 'الرحلة', icon: 'route', href: '#/home' },
     { id: 'chat', label: 'اسأل أحمد', icon: 'chat', href: '#/chat' },
     { id: 'tools', label: 'الأدوات', icon: 'tools', href: '#/tools' },
+    { id: 'services', label: 'خدمات', icon: 'briefcase', href: '#/services' },
     { id: 'profile', label: 'أنا', icon: 'user', href: '#/profile' }
   ];
   return `<nav class="bottom-nav" aria-label="التنقل الرئيسي">

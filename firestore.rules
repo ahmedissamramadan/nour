@@ -1,0 +1,50 @@
+rules_version = '2';
+// Reference copy. Published by hand in the Firebase console (Firestore > Rules).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owner(uid) { return request.auth != null && request.auth.uid == uid; }
+    function enumOk(v, list) { return v is string && v in list; }
+    function needsOk(n) {
+      return n is map && n.keys().hasOnly(['workType','goal','businessStage','skillLevel','blocker'])
+        && enumOk(n.workType, ['employee','freelancer','owner','student','other'])
+        && enumOk(n.goal, ['save_time','grow_business','build_product','learn_skill','explore'])
+        && enumOk(n.businessStage, ['none','idea','running','growing'])
+        && enumOk(n.skillLevel, ['beginner','some','regular','advanced'])
+        && enumOk(n.blocker, ['dont_know_start','no_time','quality','tools_choice','need_implement']);
+    }
+    function profileOk(p) {
+      return p is map
+        && p.keys().hasOnly(['goal','level','style','usage','onboarded','needs','serviceInterest'])
+        && (!('needs' in p) || needsOk(p.needs))
+        && (!('serviceInterest' in p) || enumOk(p.serviceInterest, ['automation','website','design','content']));
+    }
+    function userOk(d) {
+      return d.keys().hasOnly(['v','app','updatedAt','progress','settings','profile'])
+        && d.progress is map && (!('profile' in d) || profileOk(d.profile));
+    }
+    match /users/{uid} {
+      allow read, delete: if owner(uid);
+      allow create, update: if owner(uid) && userOk(request.resource.data);
+      match /events/{id} {
+        allow read, delete: if owner(uid);
+        allow create: if owner(uid)
+          && request.resource.data.keys().hasOnly(['name','ts','payload','sid'])
+          && request.resource.data.name is string && request.resource.data.name.size() <= 40
+          && request.resource.data.payload is map;
+        allow update: if false;
+      }
+    }
+    match /leads/{uid} {
+      allow read, delete: if owner(uid);
+      allow create, update: if owner(uid)
+        && request.resource.data.keys().hasOnly(['name','method','contact','service','consent','note','createdAt','app'])
+        && request.resource.data.consent == true
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 60
+        && request.resource.data.contact is string && request.resource.data.contact.size() > 0 && request.resource.data.contact.size() <= 80
+        && request.resource.data.note is string && request.resource.data.note.size() <= 140
+        && enumOk(request.resource.data.method, ['whatsapp','email','phone'])
+        && enumOk(request.resource.data.service, ['automation','website','design','content']);
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

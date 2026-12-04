@@ -78,3 +78,22 @@ header [class*="xp"], .xp-chip { animation: nourBump .5s var(--ease) both; }
 @keyframes nourShake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 @keyframes nourBump { 0% { transform: scale(1); } 40% { transform: scale(1.12); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ---- خدمات + أسئلة الاحتياج ---- */
+.needs-screen .progress-line{height:4px;border-radius:4px;background:var(--brand-soft,#fde6cf);overflow:hidden;margin:6px 0 14px}
+.needs-screen .progress-line span{display:block;height:100%;background:var(--brand,#c2410c);transition:width .3s ease}
+.needs-actions{position:sticky;bottom:8px;margin-top:14px}
+.needs-actions .btn[disabled]{opacity:.45}
+.service-hero{display:flex;gap:12px;align-items:center;padding:16px;border-radius:16px;background:var(--brand-soft,#fde6cf);border:1px solid var(--brand,#c2410c);margin:10px 0 14px;animation:nourRise .4s ease both}
+.service-hero h2{margin:0 0 2px;font-size:1.1rem}.service-hero p{margin:0;font-size:.9rem}
+.service-hero__icon{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--brand,#c2410c);color:#fffcf4;flex:none}
+.lead-card{padding:16px;border-radius:16px;background:var(--surface,#fffcf4);border:1px solid var(--line,#e7dcc8);display:grid;gap:10px;margin-bottom:16px}
+.lead-card h3{margin:0}.lead-card--done{border-color:var(--success,#1c7c45)}
+.seg{display:flex;gap:6px}.seg__btn{flex:1;padding:10px 6px;border-radius:12px;border:1px solid var(--line,#e7dcc8);background:transparent;color:inherit;font:inherit;cursor:pointer}
+.seg__btn.is-selected{background:var(--brand,#c2410c);color:#fffcf4;border-color:var(--brand,#c2410c)}
+.check-row{display:flex;gap:10px;align-items:flex-start;font-size:.88rem;line-height:1.6}
+.check-row input{margin-top:5px;width:18px;height:18px;accent-color:var(--brand,#c2410c);flex:none}
+.services-all{margin:18px 0 8px}
+.service-list{display:grid;gap:8px;margin-bottom:14px}
+.service-row{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:12px;border:1px solid var(--line,#e7dcc8)}
+.service-row small{display:block;opacity:.75}

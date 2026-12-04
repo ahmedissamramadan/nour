@@ -15,9 +15,11 @@ import {
 } from './core/utils.js';
 import { icon } from './ui/components.js';
 import { privacyBanner } from './ui/privacy.js';
-import { initSync, setConsent, deleteCloudData, syncStatus } from './core/sync.js';
+import { initSync, setConsent, deleteCloudData, syncStatus, submitLead, leadStatus } from './core/sync.js';
 import { renderOnboarding } from './ui/screens/onboarding.js';
 import { renderStart } from './ui/screens/start.js';
+import { renderServices } from './ui/screens/services.js';
+import { NEEDS_QUESTIONS, isValidNeeds, serviceInterest } from './data/needs.js';
 import { renderHome } from './ui/screens/home.js';
 import { renderLesson } from './ui/screens/lesson.js';
 import { renderMission } from './ui/screens/mission.js';
@@ -39,6 +41,8 @@ const defaultMissionDraft = () => ({
 const ui = {
   onboarding: { step: 0, edit: false, draft: { name: '', goal: '', level: '', usage: [], style: '' }, voice: true },
   start: { screen: 1, text: '', output: '' },
+  needs: { active: false, step: 0, answers: {}, note: '' },
+  lead: { name: '', method: 'whatsapp', contact: '', consent: false },
   lesson: { id: null, stepIndex: 0, taskAnswer: null, quizAnswers: {}, quizPercent: 0, reward: false, rewardXp: 0, review: false },
   mission: { step: 0, draft: defaultMissionDraft(), checklist: [false, false, false], note: '', reward: false, rewardXp: 0 },
   chat: { typing: false, prefill: '', queuePending: false, listening: false },
@@ -281,6 +285,8 @@ function screenFor(route) {
       return renderChat(state, ui);
     case 'tools':
       return renderTools(state, ui);
+    case 'services':
+      return renderServices(state, ui);
     case 'profile':
       return renderProfile(state, ui);
     case 'glossary':
@@ -320,6 +326,10 @@ function onRouteEnter(route) {
   }
   if (route.path === 'onboarding') {
     initOnboarding(ui.onboarding.edit);
+  }
+  if (route.path === 'services') {
+    ui.needs.active = false;
+    if (isValidNeeds(store.state.profile.needs)) store.track('service_view', { value: serviceInterest(store.state.profile.needs) });
   }
   if (route.path === 'start') {
     initStart();
@@ -641,7 +651,7 @@ function queueAhmed() {
 
 async function resetEverything() {
   if (!window.confirm('هتمسح كل بيانات الديمو: الاسم، التقدم، المحادثات، والشارات. مفيش رجوع. متأكد؟')) return;
-  if (syncStatus().consent === 'yes') await deleteCloudData();
+  if (syncStatus().consent === 'yes' || leadStatus().sent) await deleteCloudData();
   stopAudio();
   stopSpeaking();
   store.reset();
@@ -1212,8 +1222,57 @@ function handleAction(actionEl, event) {
       render({ preserveScroll: true });
       return;
     }
+    case 'needs-start': {
+      ui.needs = { active: true, step: 0, answers: {}, note: '' };
+      render();
+      return;
+    }
+    case 'needs-redo': {
+      ui.needs = { active: true, step: 0, answers: { ...(store.state.profile.needs || {}) }, note: '' };
+      render();
+      return;
+    }
+    case 'needs-pick': {
+      ui.needs.answers[actionEl.dataset.key] = actionEl.dataset.value;
+      render({ preserveScroll: true });
+      return;
+    }
+    case 'needs-back': {
+      if (ui.needs.step > 0) { ui.needs.step -= 1; render(); } else { ui.needs.active = false; render(); }
+      return;
+    }
+    case 'needs-next': {
+      const q = NEEDS_QUESTIONS[ui.needs.step];
+      if (!ui.needs.answers[q.key]) return;
+      if (ui.needs.step < NEEDS_QUESTIONS.length - 1) { ui.needs.step += 1; render(); return; }
+      const needs = Object.fromEntries(NEEDS_QUESTIONS.map((x) => [x.key, ui.needs.answers[x.key]]));
+      if (!isValidNeeds(needs)) return;
+      store.setProfile({ needs });
+      ui.lead.note = ui.needs.note || '';
+      store.track('needs_complete', { value: serviceInterest(needs) });
+      ui.needs.active = false;
+      render();
+      return;
+    }
+    case 'lead-method': {
+      ui.lead.method = actionEl.dataset.value;
+      render({ preserveScroll: true });
+      return;
+    }
+    case 'lead-submit': {
+      const needs = store.state.profile.needs;
+      if (!ui.lead.consent) { showToast('لازم توافق الأول عشان نبعت الطلب.', 'warn'); return; }
+      if (!ui.lead.name.trim() || !ui.lead.contact.trim()) { showToast('اكتب اسمك ووسيلة التواصل.', 'warn'); return; }
+      showToast('بنبعت الطلب...', 'info');
+      submitLead({ ...ui.lead, note: ui.lead.note, service: serviceInterest(needs), consent: ui.lead.consent }).then((ok) => {
+        if (ok) { store.track('lead_submit', { value: serviceInterest(needs) }); ui.lead = { name: '', method: 'whatsapp', contact: '', consent: false }; }
+        showToast(ok ? 'وصلنا طلبك. هنتواصل معاك.' : 'مقدرناش نبعت الطلب. تأكد من النت وجرّب تاني.', ok ? 'success' : 'warn');
+        render({ preserveScroll: true });
+      });
+      return;
+    }
     case 'sync-delete': {
-      if (!window.confirm('هتمسح اللي اتحفظ على السيرفر من تقدمك وخطواتك. التقدم على جهازك هيفضل. تكمّل؟')) return;
+      if (!window.confirm('هتمسح اللي اتحفظ على السيرفر: تقدمك وخطواتك وإجاباتك وطلب الخدمة لو بعتّه. التقدم على جهازك هيفضل. تكمّل؟')) return;
       deleteCloudData().then((ok) => showToast(ok ? 'اتمسح من السيرفر.' : 'معرفناش نمسح دلوقتي. جرّب لما النت يبقى أحسن.', ok ? 'success' : 'warn'));
       return;
     }
@@ -1271,6 +1330,10 @@ document.addEventListener('input', (event) => {
   const input = event.target.closest('[data-input]');
   if (!input) return;
   const type = input.dataset.input;
+  if (type === 'needs-note') { ui.needs.note = input.value.slice(0, 140); return; }
+  if (type === 'lead-name') { ui.lead.name = input.value.slice(0, 60); return; }
+  if (type === 'lead-contact') { ui.lead.contact = input.value.slice(0, 80); return; }
+  if (type === 'lead-consent') { ui.lead.consent = input.checked; return; }
   if (type === 'onboard-name') {
     ui.onboarding.draft.name = input.value.slice(0, 60);
     return;
