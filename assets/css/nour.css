@@ -1,4 +1,4 @@
-/* نور · طبقة المنتج فوق هوية Artelligence. أسود/أبيض/رصاصي بس، من غير ألوان إضافية. */
+/* نور · هوية المنتج. Artelligence بتفضل في اللوجو والخط والتخطيط. اللون خاص بنور: كريمي دافي، حبر، وشروق عنبري. */
 .privacy-banner {
   position: fixed;
   inset-inline: 12px;
@@ -19,3 +19,62 @@
 .privacy-banner p { margin: 0; font-size: 13px; line-height: 1.8; color: var(--ink-2, #1c1c1f); }
 .privacy-banner__actions { display: grid; gap: 8px; }
 .brand-mark--studio { opacity: .8; vertical-align: middle; }
+
+/* ---------- لوحة نور (الثيم الافتراضي) ---------- */
+:root {
+  --page: #f0e6d3;
+  --bg: #fbf5ea;
+  --surface: #fffdf8;
+  --surface-2: #f6ecda;
+  --surface-3: #ecdfc6;
+  --ink: #1b140d;
+  --ink-2: #33281c;
+  --muted: #6b5e4e;
+  --muted-2: #7a6c5a;
+  --line: #e6d8bf;
+  --line-strong: #cdbb9c;
+  --brand: #c2410c;
+  --brand-2: #d9560f;
+  --brand-3: #ea7a2a;
+  --brand-soft: #fde6cf;
+  --brand-soft-2: #fff1e0;
+  --accent: #c2410c;
+  --accent-2: #d9560f;
+  --accent-soft: #fde6cf;
+  --gold: #b7791f;
+  --gold-soft: #fdf0c8;
+  --danger: #b42318;
+  --danger-soft: #fde4e0;
+  --success: #1c7c45;
+  --success-soft: #dcf2e3;
+  --info: #1b140d;
+  --info-soft: #f6ecda;
+  --on-brand: #fffdf8;
+  --feature-bg: #1b140d;
+  --feature-ink: #fff6e6;
+  --feature-muted: #cdb99a;
+  --feature-line: #4a3a28;
+  --feature-soft: rgba(255, 220, 170, .10);
+  --logo-bg: #1b140d;
+  --logo-ink: #fff6e6;
+  --brand-mark-ink: #c2410c;
+  --shadow-sm: 0 1px 2px rgba(80, 45, 10, .06), 0 6px 14px -12px rgba(80, 45, 10, .45);
+  --shadow-card: 0 1px 2px rgba(80, 45, 10, .06), 0 12px 26px -20px rgba(80, 45, 10, .5), inset 0 1px 0 rgba(255, 255, 255, .8);
+  --shadow-button: inset 0 1px 0 rgba(255, 255, 255, .18), 0 8px 18px -10px rgba(194, 65, 12, .6);
+}
+.is-correct, .answer.is-correct { animation: nourPop .45s var(--ease) both; }
+.answer.is-wrong { animation: nourShake .35s var(--ease) both; }
+.btn, button { transition: transform .12s var(--ease), box-shadow .2s var(--ease), background-color .2s var(--ease); }
+.btn:active, button:active { transform: scale(.97); }
+main > * { animation: nourRise .4s var(--ease) both; }
+main > *:nth-child(2) { animation-delay: .04s; }
+main > *:nth-child(3) { animation-delay: .08s; }
+main > *:nth-child(4) { animation-delay: .12s; }
+[class*="progress"] > span, [class*="progress"] > i, [class*="bar"] > span { transition: width .6s var(--ease), inline-size .6s var(--ease), transform .6s var(--ease); }
+.complete, [class*="complete"] [class*="icon"], [class*="complete"] [class*="badge"] { animation: nourPop .6s var(--ease) both; }
+header [class*="xp"], .xp-chip { animation: nourBump .5s var(--ease) both; }
+@keyframes nourRise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes nourPop { 0% { transform: scale(.92); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
+@keyframes nourShake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+@keyframes nourBump { 0% { transform: scale(1); } 40% { transform: scale(1.12); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
