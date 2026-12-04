@@ -243,7 +243,7 @@ export function renderLesson(state, ui, lessonId) {
 
   const header = lessonHeader(lesson, ui.lesson.stepIndex, lesson.steps.length);
   const main = `${stepProgress(ui.lesson.stepIndex, lesson.steps.length)}
-    ${isReview ? `<div class="review-banner">${icon('eye', 15)} وضع المراجعة — مش هتاخد XP تاني.</div>` : ''}
+    ${isReview ? `<div class="review-banner">${icon('eye', 15)} وضع المراجعة · مش هتاخد XP تاني.</div>` : ''}
     ${stepHtml}
     <div class="lesson-footer">
       ${nextDisabled ? `<p class="lesson-footer__hint">${step.type === 'quiz' ? 'جاوب كل الأسئلة عشان تكمل.' : taskAnswered ? 'الإجابة دي مش صح. جرّب اختيار تاني عشان تكمل.' : 'اختار الإجابة الصح عشان تكمل.'}</p>` : ''}

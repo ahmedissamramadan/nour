@@ -748,7 +748,7 @@ function refusalResponse(retrieval) {
     'افتح ChatGPT أو Gemini، وابدأ سؤالك بالسياق: أنا في مصر، وعايز كذا، واللي عندي كذا.',
     'لو الإجابة هتستخدمها في شغل أو فلوس، راجعها من مصدر رسمي الأول.'
   ];
-  if (related.length) bullets.push(`يمكن تقصد: ${related.join(' — ')}`);
+  if (related.length) bullets.push(`يمكن تقصد: ${related.join(' · ')}`);
   return {
     kind: 'refusal',
     intent: 'refusal',

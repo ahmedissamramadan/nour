@@ -55,7 +55,7 @@ function voiceNoteInline(note) {
     <div class="chat-voice__main">
       <div class="chat-voice__top"><strong>${formatText(note.title)}</strong><span>${formatText(note.duration)}</span></div>
       <div class="chat-voice__wave" aria-hidden="true">${Array.from({ length: 22 }, (_, i) => `<i style="height:${7 + ((i * 5) % 14)}px"></i>`).join('')}</div>
-      <small>تسجيل تجريبي — صوت اصطناعي</small>
+      <small>تسجيل تجريبي · صوت اصطناعي</small>
     </div>
   </div>`;
 }

@@ -19,7 +19,7 @@ function missionHeader() {
 
 function stepProgress(step) {
   return `<div class="mission-steps" aria-label="خطوات المهمة">
-    ${STEP_LABELS.map((label, index) => `<div class="mission-step ${index === step ? 'is-current' : ''} ${index < step ? 'is-done' : ''}" ${index === step ? 'aria-current="step"' : ''} aria-label="الخطوة ${index + 1} من ${STEP_LABELS.length}: ${formatText(label)}${index < step ? ' — مكتملة' : ''}">
+    ${STEP_LABELS.map((label, index) => `<div class="mission-step ${index === step ? 'is-current' : ''} ${index < step ? 'is-done' : ''}" ${index === step ? 'aria-current="step"' : ''} aria-label="الخطوة ${index + 1} من ${STEP_LABELS.length}: ${formatText(label)}${index < step ? ' · مكتملة' : ''}">
       <span>${index + 1}</span>
       <small>${formatText(label)}</small>
     </div>`).join('')}
@@ -41,7 +41,7 @@ function renderStepOne(ui, state) {
   return `<section class="mission-panel">
     <p class="eyebrow">الخطوة 1 من 3</p>
     <h1>فكرتك إيه؟</h1>
-    <p class="muted">اختار نوع مشروعك، واكتب فكرة بسيطة. مش لازم تكون جاهزة 100% — هنحسنها مع بعض.</p>
+    <p class="muted">اختار نوع مشروعك، واكتب فكرة بسيطة. مش لازم تكون جاهزة 100%، هنحسنها مع بعض.</p>
     ${showVoice && note ? `<div class="mission-voice">${voiceNoteBubble(note)}</div>` : ''}
     <div class="mission-types">${MISSION.types.map((type) => typeCard(type, draft.type === type.id)).join('')}</div>
     <label class="field">
@@ -116,7 +116,7 @@ function renderStepThree(ui) {
   return `<section class="mission-panel mission-panel--prompt">
     <p class="eyebrow">الخطوة 3 من 3</p>
     <h1>البرومبت جاهز</h1>
-    <p class="muted">انسخ البرومبت، افتح أداة، والصقه. الديمو مش بيولّد المحتوى بنفسه — بيجهزلك الطلب الصح.</p>
+    <p class="muted">انسخ البرومبت، افتح أداة، والصقه. الديمو مش بيولّد المحتوى بنفسه، بيجهزلك الطلب الصح.</p>
     <div class="prompt-card">
       <div class="prompt-card__head">
         <span>${icon('spark', 15)} برومبت مخصص</span>
@@ -173,7 +173,7 @@ function rewardScreen(ui, state) {
       <div class="reward-badge">${icon(badge?.icon || 'rocket', 42)}</div>
       <p class="eyebrow">مبروك!</p>
       <h1>خلصت مشروعك الأول</h1>
-      <p class="muted">${formatText(data.name || 'مشروعك')} — ${formatText(data.idea || '')}</p>
+      <p class="muted">${formatText(data.name || 'مشروعك')} · ${formatText(data.idea || '')}</p>
       <div class="reward-stats">
         <div><strong>+${ui.mission.rewardXp || MISSION.xp}</strong><span>XP</span></div>
         <div><strong>${state.progress.badges.length}</strong><span>شارة</span></div>

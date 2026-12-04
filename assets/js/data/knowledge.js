@@ -1,9 +1,9 @@
-// قاعدة المعرفة الأصلية للديمو — ملخصات مكتوبة خصيصًا للمشروع.
+// قاعدة المعرفة الأصلية للديمو · ملخصات مكتوبة خصيصًا للمشروع.
 // المصادر للاقتباس والتحقق، وليست نسخًا لنصوصها.
 // آخر مراجعة عامة: نوفمبر 2026.
 
 const S = {
-  openai: { title: 'OpenAI — الموقع الرسمي', url: 'https://openai.com/', publisher: 'OpenAI', last_verified: '2026-11' },
+  openai: { title: 'OpenAI · الموقع الرسمي', url: 'https://openai.com/', publisher: 'OpenAI', last_verified: '2026-11' },
   openaiHelp: { title: 'OpenAI Help Center', url: 'https://help.openai.com/', publisher: 'OpenAI', last_verified: '2026-11' },
   openaiPrompt: { title: 'Prompt engineering guide', url: 'https://platform.openai.com/docs/guides/prompt-engineering', publisher: 'OpenAI', last_verified: '2026-11' },
   openaiSafety: { title: 'Safety best practices', url: 'https://platform.openai.com/docs/guides/safety-best-practices', publisher: 'OpenAI', last_verified: '2026-11' },
@@ -12,16 +12,16 @@ const S = {
   openaiPrivacy: { title: 'OpenAI Privacy Policy', url: 'https://openai.com/policies/privacy-policy/', publisher: 'OpenAI', last_verified: '2026-11' },
   openaiFineTuning: { title: 'OpenAI Fine-tuning', url: 'https://platform.openai.com/docs/guides/fine-tuning', publisher: 'OpenAI', last_verified: '2026-11' },
   openaiTokenizer: { title: 'OpenAI Tokenizer', url: 'https://platform.openai.com/tokenizer', publisher: 'OpenAI', last_verified: '2026-11' },
-  openaiImages: { title: 'OpenAI — Image generation guide', url: 'https://platform.openai.com/docs/guides/images', publisher: 'OpenAI', last_verified: '2026-11' },
+  openaiImages: { title: 'OpenAI · Image generation guide', url: 'https://platform.openai.com/docs/guides/images', publisher: 'OpenAI', last_verified: '2026-11' },
   openaiSora: { title: 'OpenAI Sora', url: 'https://openai.com/sora/', publisher: 'OpenAI', last_verified: '2026-11' },
-  googleVeo: { title: 'Google DeepMind — Veo', url: 'https://deepmind.google/models/veo/', publisher: 'Google DeepMind', last_verified: '2026-11' },
+  googleVeo: { title: 'Google DeepMind · Veo', url: 'https://deepmind.google/models/veo/', publisher: 'Google DeepMind', last_verified: '2026-11' },
   adobeFirefly: { title: 'Adobe Firefly', url: 'https://www.adobe.com/products/firefly.html', publisher: 'Adobe', last_verified: '2026-11' },
-  anthropic: { title: 'Anthropic — الموقع الرسمي', url: 'https://www.anthropic.com/', publisher: 'Anthropic', last_verified: '2026-11' },
+  anthropic: { title: 'Anthropic · الموقع الرسمي', url: 'https://www.anthropic.com/', publisher: 'Anthropic', last_verified: '2026-11' },
   anthropicPrompt: { title: 'Prompt engineering overview', url: 'https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview', publisher: 'Anthropic', last_verified: '2026-11' },
   anthropicAgents: { title: 'Building effective agents', url: 'https://www.anthropic.com/research/building-effective-agents', publisher: 'Anthropic', last_verified: '2026-11' },
   anthropicPricing: { title: 'Anthropic Pricing', url: 'https://www.anthropic.com/pricing', publisher: 'Anthropic', last_verified: '2026-11' },
   anthropicPrivacy: { title: 'Anthropic Privacy Policy', url: 'https://www.anthropic.com/legal/privacy', publisher: 'Anthropic', last_verified: '2026-11' },
-  gemini: { title: 'Gemini — الموقع الرسمي', url: 'https://gemini.google.com/', publisher: 'Google', last_verified: '2026-11' },
+  gemini: { title: 'Gemini · الموقع الرسمي', url: 'https://gemini.google.com/', publisher: 'Google', last_verified: '2026-11' },
   googleAI: { title: 'Google AI', url: 'https://ai.google/', publisher: 'Google', last_verified: '2026-11' },
   googlePrompt: { title: 'Gemini prompting strategies', url: 'https://ai.google.dev/gemini-api/docs/prompting-strategies', publisher: 'Google', last_verified: '2026-11' },
   geminiPricing: { title: 'Gemini API Pricing', url: 'https://ai.google.dev/gemini-api/docs/pricing', publisher: 'Google', last_verified: '2026-11' },
@@ -35,19 +35,19 @@ const S = {
   replit: { title: 'Replit', url: 'https://replit.com/', publisher: 'Replit', last_verified: '2026-11' },
   n8n: { title: 'n8n', url: 'https://n8n.io/', publisher: 'n8n', last_verified: '2026-11' },
   mcp: { title: 'Model Context Protocol', url: 'https://modelcontextprotocol.io/', publisher: 'MCP', last_verified: '2026-11' },
-  wipo: { title: 'WIPO — AI and Intellectual Property', url: 'https://www.wipo.int/about-ip/en/frontier_technologies/ai.html', publisher: 'WIPO', last_verified: '2026-11' },
+  wipo: { title: 'WIPO · AI and Intellectual Property', url: 'https://www.wipo.int/about-ip/en/frontier_technologies/ai.html', publisher: 'WIPO', last_verified: '2026-11' },
   nist: { title: 'NIST AI Risk Management Framework', url: 'https://www.nist.gov/itl/ai-risk-management-framework', publisher: 'NIST', last_verified: '2026-11' },
-  unesco: { title: 'UNESCO — Recommendation on the Ethics of AI', url: 'https://www.unesco.org/en/artificial-intelligence/recommendation-ethics', publisher: 'UNESCO', last_verified: '2026-11' },
-  wef: { title: 'WEF — Future of Jobs Report 2025', url: 'https://www.weforum.org/publications/the-future-of-jobs-report-2025/', publisher: 'World Economic Forum', last_verified: '2026-11' },
-  ragPaper: { title: 'Lewis et al. — Retrieval-Augmented Generation (arXiv)', url: 'https://arxiv.org/abs/2005.11401', publisher: 'arXiv', last_verified: '2026-11' },
+  unesco: { title: 'UNESCO · Recommendation on the Ethics of AI', url: 'https://www.unesco.org/en/artificial-intelligence/recommendation-ethics', publisher: 'UNESCO', last_verified: '2026-11' },
+  wef: { title: 'WEF · Future of Jobs Report 2025', url: 'https://www.weforum.org/publications/the-future-of-jobs-report-2025/', publisher: 'World Economic Forum', last_verified: '2026-11' },
+  ragPaper: { title: 'Lewis et al. · Retrieval-Augmented Generation (arXiv)', url: 'https://arxiv.org/abs/2005.11401', publisher: 'arXiv', last_verified: '2026-11' },
   hallucinationPaper: { title: 'Survey on Hallucination in Natural Language Generation (arXiv)', url: 'https://arxiv.org/abs/2202.03629', publisher: 'arXiv', last_verified: '2026-11' },
   owasp: { title: 'OWASP Top 10 for LLM Applications', url: 'https://owasp.org/www-project-top-10-for-large-language-model-applications/', publisher: 'OWASP', last_verified: '2026-11' },
-  mcit: { title: 'وزارة الاتصالات وتكنولوجيا المعلومات — مصر', url: 'https://mcit.gov.eg/', publisher: 'MCIT Egypt', last_verified: '2026-11' },
-  unicef: { title: 'UNICEF — AI for Children', url: 'https://www.unicef.org/globalinsight/reports/policy-guidance-ai-children', publisher: 'UNICEF', last_verified: '2026-11' },
-  cbe: { title: 'البنك المركزي المصري — التوعية المصرفية', url: 'https://www.cbe.org.eg/', publisher: 'Central Bank of Egypt', last_verified: '2026-11' },
+  mcit: { title: 'وزارة الاتصالات وتكنولوجيا المعلومات · مصر', url: 'https://mcit.gov.eg/', publisher: 'MCIT Egypt', last_verified: '2026-11' },
+  unicef: { title: 'UNICEF · AI for Children', url: 'https://www.unicef.org/globalinsight/reports/policy-guidance-ai-children', publisher: 'UNICEF', last_verified: '2026-11' },
+  cbe: { title: 'البنك المركزي المصري · التوعية المصرفية', url: 'https://www.cbe.org.eg/', publisher: 'Central Bank of Egypt', last_verified: '2026-11' },
   metaDev: { title: 'Meta for Developers', url: 'https://developers.facebook.com/', publisher: 'Meta', last_verified: '2026-11' },
   xDev: { title: 'X Developer Platform', url: 'https://developer.x.com/', publisher: 'X', last_verified: '2026-11' },
-  eff: { title: 'EFF — Privacy', url: 'https://www.eff.org/issues/privacy', publisher: 'EFF', last_verified: '2026-11' }
+  eff: { title: 'EFF · Privacy', url: 'https://www.eff.org/issues/privacy', publisher: 'EFF', last_verified: '2026-11' }
 };
 
 export const KNOWLEDGE = [

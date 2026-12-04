@@ -133,7 +133,7 @@ export function voiceNoteBubble(note, { compact = false } = {}) {
         <span class="voice-note__tag">تسجيل تجريبي</span>
       </div>
       <div class="voice-note__wave" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<i style="height:${8 + ((i * 7) % 15)}px"></i>`).join('')}</div>
-      <div class="voice-note__meta"><span>${formatText(note.duration)}</span><span>صوت اصطناعي — مش صوت أحمد الحقيقي</span></div>
+      <div class="voice-note__meta"><span>${formatText(note.duration)}</span><span>صوت اصطناعي · مش صوت أحمد الحقيقي</span></div>
     </div>
     <details class="voice-note__transcript">
       <summary>النص</summary>

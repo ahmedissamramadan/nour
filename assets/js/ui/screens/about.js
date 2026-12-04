@@ -9,7 +9,7 @@ export function renderAbout() {
   const supportHref = whatsappUrl(PERSONA.support.whatsapp, PERSONA.support.message);
   const header = appHeader({
     start: `<a class="icon-btn" href="#/profile" aria-label="رجوع">${icon('arrowRight', 20)}</a>`,
-    center: `<div class="header-center"><strong>عن التطبيق</strong><span class="header-kicker">ديمو v0.8.2</span></div>`,
+    center: `<div class="header-center"><strong>عن التطبيق</strong><span class="header-kicker">ديمو v0.8.5</span></div>`,
     end: '',
     className: 'app-header--focus'
   });
@@ -18,7 +18,7 @@ export function renderAbout() {
     <div>
       <p class="eyebrow">ديمو تجريبي · ${formatText(PERSONA.appName)} · ${formatText(PERSONA.studioLine)}</p>
       <h1>${formatText(PERSONA.tagline)}</h1>
-      <p>تطبيق تعليمي بالعامية المصرية، بيشرح الذكاء الاصطناعي للمبتدئين، ويجاوب من مصادر موثوقة — أو يعتذر لو مش عنده إجابة.</p>
+      <p>تطبيق تعليمي بالعامية المصرية، بيشرح الذكاء الاصطناعي للمبتدئين، ويجاوب من مصادر موثوقة، أو يعتذر لو مش عنده إجابة.</p>
     </div>
   </section>
 
@@ -58,7 +58,7 @@ export function renderAbout() {
   <section class="about-section">
     <h2>${icon('info', 20)} الحدود والشفافية</h2>
     <ul class="rich-list">
-      <li>الديمو ما بيستخدمش LLM. الإجابات مكتوبة من فريق المحتوى ومسترجعة محليًا — عشان نختبر الثقة والمصادر بشكل ثابت.</li>
+      <li>الديمو ما بيستخدمش LLM. الإجابات مكتوبة من فريق المحتوى ومسترجعة محليًا، عشان نختبر الثقة والمصادر بشكل ثابت.</li>
       <li>المحتوى الحالي ${stats.entries} مدخل معرفي. مش شامل كل حاجة، وبيتوسع في MVP.</li>
       <li>الرسائل الصوتية تسجيلات اصطناعية تجريبية بصوت شخصية أحمد. صوت أحمد الحقيقي وموافقته لسه محتاجين تأكيد.</li>
       <li>مفيش تشخيص طبي أو نصيحة قانونية/مالية شخصية. الموضوعات الحساسة بتتحول لمتخصص.</li>

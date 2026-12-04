@@ -68,7 +68,7 @@ export function renderTools(state, ui) {
       ${TOOL_CATEGORIES.map((cat) => `<button type="button" class="chip chip--filter ${category === cat.id ? 'is-selected' : ''}" data-action="tool-category" data-category="${cat.id}" role="tab" aria-selected="${category === cat.id}">${formatText(cat.label)}</button>`).join('')}
     </div>
 
-    <div class="tools-meta"><span id="tools-count">${filtered.length} أداة</span><span>${icon('info', 13)} التفاصيل والأسعار بتتغير — راجع الموقع الرسمي.</span></div>
+    <div class="tools-meta"><span id="tools-count">${filtered.length} أداة</span><span>${icon('info', 13)} التفاصيل والأسعار بتتغير · راجع الموقع الرسمي.</span></div>
 
     <div class="tools-grid" id="tools-grid">
       ${filtered.map(toolCard).join('')}

@@ -4,7 +4,7 @@
 function labelOf(taskId, questionId, value) {
   const task = TASKS.find((item) => item.id === taskId);
   const question = task?.questions.find((item) => item.id === questionId);
-  return question?.options.find((option) => option.value === value)?.label || value || '—';
+  return question?.options.find((option) => option.value === value)?.label || value || '·';
 }
 
 function textOr(value, fallback) {

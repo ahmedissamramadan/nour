@@ -149,7 +149,7 @@ function capabilityLine(state) {
   const capabilities = state.progress.capabilities || [];
   if (!capabilities.length) return '';
   const count = capabilities.length === 1 ? '١' : String(capabilities.length);
-  return `<div class="home-hero__capability">${icon('spark', 14)} بقيت تعرف ${count} حاجة — آخرها: ${formatText(capabilities[capabilities.length - 1])}</div>`;
+  return `<div class="home-hero__capability">${icon('spark', 14)} بقيت تعرف ${count} حاجة · آخرها: ${formatText(capabilities[capabilities.length - 1])}</div>`;
 }
 
 export function renderHome(state, ui) {
@@ -241,7 +241,7 @@ export function renderHome(state, ui) {
     <section class="section">
       ${sectionHeader('أدوات هتسمع عنها', `<a class="text-link" href="#/tools">كل الأدوات ${icon('chevronLeft', 14)}</a>`)}
       ${toolsPreview()}
-      <p class="tiny-muted">آخر تحديث: نوفمبر 2026 — التفاصيل والأسعار بتتغير، راجع الموقع الرسمي.</p>
+      <p class="tiny-muted">آخر تحديث: نوفمبر 2026، التفاصيل والأسعار بتتغير، راجع الموقع الرسمي.</p>
     </section>
 
     <section class="section">
@@ -259,7 +259,7 @@ export function renderHome(state, ui) {
 
     <footer class="home-footer">
       ${disclosureNote()}
-      <p class="tiny-muted">ديمو تجريبي — البيانات محفوظة على جهازك فقط. <a href="#/about">عن التطبيق</a></p>
+      <p class="tiny-muted">ديمو تجريبي · البيانات محفوظة على جهازك فقط. <a href="#/about">عن التطبيق</a></p>
     </footer>
   `;
 

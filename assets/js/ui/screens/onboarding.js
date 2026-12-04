@@ -35,7 +35,7 @@ function welcomeStep() {
     <div class="hero-quote">
       <span class="hero-quote__mark">“</span>
       <p>مش مهم تبقى مبرمج. المهم يكون عندك فضول، وتجرب خطوة صغيرة كل يوم.</p>
-      <span class="hero-quote__by">— ${formatText(PERSONA.heroName)}</span>
+      <span class="hero-quote__by">· ${formatText(PERSONA.heroName)}</span>
     </div>
     <div class="stack">
       <button type="button" class="btn btn--primary btn--lg" data-action="onboard-next">${icon('spark', 18)} يلا نبدأ</button>
@@ -111,7 +111,7 @@ function stepThree(ui) {
       <span class="toggle-card__icon">${icon('volume', 20)}</span>
       <span class="toggle-card__body">
         <span class="toggle-card__title">عايز تسمع رسائل صوتية؟</span>
-        <span class="toggle-card__desc">هنشغل تسجيلات صوتية تجريبية بأسلوب أحمد — تقدر تقفله في أي وقت.</span>
+        <span class="toggle-card__desc">هنشغل تسجيلات صوتية تجريبية بأسلوب أحمد، تقدر تقفله في أي وقت.</span>
       </span>
       <span class="switch ${voiceOn ? 'is-on' : ''}" aria-hidden="true"><span></span></span>
     </button>
@@ -130,9 +130,9 @@ function stepFour(ui) {
     <h1>خطتك جاهزة</h1>
     <p class="muted">دي رحلتك المقترحة. تقدر تعدلها في أي وقت.</p>
     <div class="plan-card">
-      <div class="plan-card__row"><span>هدفك</span><strong>${formatText(GOAL_LABELS[draft.goal] || '—')}</strong></div>
-      <div class="plan-card__row"><span>مستواك</span><strong>${formatText(LEVEL_LABELS[draft.level] || '—')}</strong></div>
-      <div class="plan-card__row"><span>طريقة التعلم</span><strong>${formatText(STYLE_LABELS[draft.style] || '—')}</strong></div>
+      <div class="plan-card__row"><span>هدفك</span><strong>${formatText(GOAL_LABELS[draft.goal] || '·')}</strong></div>
+      <div class="plan-card__row"><span>مستواك</span><strong>${formatText(LEVEL_LABELS[draft.level] || '·')}</strong></div>
+      <div class="plan-card__row"><span>طريقة التعلم</span><strong>${formatText(STYLE_LABELS[draft.style] || '·')}</strong></div>
       <div class="plan-card__row"><span>الوقت المتوقع</span><strong>~25 دقيقة</strong></div>
     </div>
     <div class="journey-mini">

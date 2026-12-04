@@ -189,7 +189,7 @@ export const LESSONS = [
     id: 'prompt-iterate',
     order: 3,
     title: 'البرومبت اللي بيجيب نتيجة',
-    subtitle: 'أول رد مسودة — المهم إزاي تطورها.',
+    subtitle: 'أول رد مسودة · المهم إزاي تطورها.',
     duration: 7,
     xp: 50,
     badge: 'prompt-engineer',
@@ -279,7 +279,7 @@ export const LESSONS = [
 export const MISSION = {
   id: 'first-project',
   title: 'مشروعك الأول',
-  subtitle: 'منشور سوشيال أو صفحة هبوط — من غير ما تكتب سطر لوحدك.',
+  subtitle: 'منشور سوشيال أو صفحة هبوط · من غير ما تكتب سطر لوحدك.',
   duration: 10,
   xp: 100,
   badge: 'first-project',
