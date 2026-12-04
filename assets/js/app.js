@@ -372,12 +372,14 @@ function setPlaying(noteId, playing) {
 const audioCache = new Map();
 let activeAudio = null;
 let activeAudioNoteId = null;
+let playRequest = 0;
 
 function audioSupported() {
   return typeof Audio !== 'undefined';
 }
 
 function stopAudio() {
+  playRequest += 1;
   if (activeAudio) {
     const audio = activeAudio;
     activeAudio = null;
@@ -423,11 +425,59 @@ function fallbackToTts(noteId, note) {
   if (!ok) setPlaying(noteId, false);
 }
 
+// بعض المتصفحات بتفشل في تشغيل الملف من كاش الـSW لو الطلب فيه Range.
+// لو التشغيل المباشر فشل، بنجيب الملف كـBlob ونشغله محليًا قبل الرجوع لـTTS.
+function loadAudioBlob(noteId, note, requestId) {
+  fetch(note.audio, { cache: 'force-cache' })
+    .then((response) => {
+      if (!response.ok) throw new Error('audio fetch failed');
+      return response.blob();
+    })
+    .then((blob) => {
+      if (!blob.size) throw new Error('empty audio');
+      if (requestId !== playRequest || activeAudioNoteId !== noteId) return;
+      const url = URL.createObjectURL(blob);
+      const audio = new Audio(url);
+      audio.preload = 'auto';
+      audioCache.set(note.id, audio);
+      let settled = false;
+      const finish = () => {
+        if (activeAudio === audio) {
+          activeAudio = null;
+          activeAudioNoteId = null;
+          setPlaying(noteId, false);
+        }
+      };
+      const fallback = () => {
+        if (settled) return;
+        settled = true;
+        if (activeAudio !== audio) return;
+        activeAudio = null;
+        activeAudioNoteId = null;
+        audio.onended = null;
+        audio.onerror = null;
+        fallbackToTts(noteId, note);
+      };
+      activeAudio = audio;
+      activeAudioNoteId = noteId;
+      audio.onended = finish;
+      audio.onerror = fallback;
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.catch === 'function') playPromise.catch(fallback);
+    })
+    .catch(() => {
+      if (requestId !== playRequest || activeAudioNoteId !== noteId) return;
+      activeAudioNoteId = null;
+      fallbackToTts(noteId, note);
+    });
+}
+
 function playVoice(noteId) {
   const note = PERSONA.voiceNotes.find((item) => item.id === noteId);
   if (!note) return;
   stopSpeaking();
   stopAudio();
+  const requestId = playRequest;
   document.querySelectorAll('.is-playing').forEach((el) => el.classList.remove('is-playing'));
   store.markVoicePlayed(noteId);
   setPlaying(noteId, true);
@@ -447,10 +497,9 @@ function playVoice(noteId) {
       settled = true;
       if (activeAudio !== audio) return;
       activeAudio = null;
-      activeAudioNoteId = null;
       audio.onended = null;
       audio.onerror = null;
-      fallbackToTts(noteId, note);
+      loadAudioBlob(noteId, note, requestId);
     };
     activeAudio = audio;
     activeAudioNoteId = noteId;
