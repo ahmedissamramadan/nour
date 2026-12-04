@@ -1,5 +1,5 @@
 /* Artelligence · service worker for the offline demo. */
-const CACHE = 'nour-v0.11.0';
+const CACHE = 'nour-v0.11.1';
 const ASSETS = [
   './',
   './index.html',
