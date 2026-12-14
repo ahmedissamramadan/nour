@@ -30,6 +30,7 @@ import { renderProfile } from './ui/screens/profile.js';
 import { renderGlossary } from './ui/screens/glossary.js';
 import { renderAbout } from './ui/screens/about.js';
 import { renderBook } from './ui/screens/book.js';
+import { renderOffice, officeBlock, officeEvidence, officeContractReady, officeCriteriaReady } from './ui/screens/office.js';
 
 const app = document.getElementById('app');
 const sheetRoot = document.getElementById('sheet-root');
@@ -49,6 +50,7 @@ const ui = {
   chat: { typing: false, prefill: '', queuePending: false, listening: false },
   tools: { category: 'all', query: '' },
   glossary: { query: '' },
+  office: { draft: '' },
   sheet: null
 };
 
@@ -296,6 +298,8 @@ function screenFor(route) {
       return renderAbout(state, ui);
     case 'book':
       return renderBook(state);
+    case 'office':
+      return renderOffice(state, ui);
     default:
       return renderHome(state, ui);
   }
@@ -368,7 +372,7 @@ function handleRoute() {
     location.hash = '#/home';
     return;
   }
-  if (!state.profile.onboarded && !['start', 'onboarding', 'about', 'book'].includes(route.path)) {
+  if (!state.profile.onboarded && !['start', 'onboarding', 'about', 'book', 'office'].includes(route.path)) {
     location.hash = '#/start';
     return;
   }
@@ -1300,6 +1304,156 @@ function handleAction(actionEl, event) {
       resetEverything();
       return;
     }
+
+    case 'office-task-add': {
+      const input = document.querySelector('[data-input="office-task"]');
+      const text = (input?.value || '').trim().slice(0, 120);
+      const office = store.state.office;
+      if (!text) { showToast('اكتب المهمة الأول.', 'warn'); return; }
+      if (office.tasks.length >= 5) { showToast('خمس مهام كفاية للوكيل الأول.', 'warn'); return; }
+      const task = { id: `task-${Date.now()}`, text, kind: 'agent' };
+      ui.office.draft = '';
+      store.saveOffice({ tasks: [...office.tasks, task], chosen: office.chosen || task.id });
+      render();
+      return;
+    }
+    case 'office-task-suggest': {
+      const office = store.state.office;
+      if (office.tasks.length >= 5) { showToast('خمس مهام كفاية للوكيل الأول.', 'warn'); return; }
+      const task = { id: `task-${Date.now()}`, text: 'الرد على رسائل العملاء', kind: 'agent' };
+      store.saveOffice({ tasks: [...office.tasks, task], chosen: office.chosen || task.id });
+      render();
+      return;
+    }
+    case 'office-task-kind': {
+      const office = store.state.office;
+      const id = actionEl.dataset.taskId;
+      const kind = actionEl.dataset.kind;
+      store.saveOffice({ tasks: office.tasks.map((task) => (task.id === id ? { ...task, kind } : task)) });
+      render();
+      return;
+    }
+    case 'office-task-choose': {
+      store.saveOffice({ chosen: actionEl.dataset.taskId });
+      render();
+      return;
+    }
+    case 'office-save-contract': {
+      const office = store.state.office;
+      const contract = { ...office.contract };
+      ['role', 'job', 'sources', 'output', 'forbidden', 'escalate', 'criterion', 'owner', 'cost', 'review'].forEach((key) => {
+        const field = document.querySelector(`[data-input="office-c-${key}"]`);
+        if (field) contract[key] = field.value.trim().slice(0, 240);
+      });
+      store.saveOffice({ contract });
+      if (!officeContractReady(store.state.office)) {
+        showToast('لسه فيه حقول مطلوبة فاضية في العقد.', 'warn');
+        render();
+        return;
+      }
+      store.saveOffice({ step: 3 });
+      render();
+      showToast('العقد اتحفظ. دلوقتي المعيار.', 'success');
+      return;
+    }
+    case 'office-save-criteria': {
+      const office = store.state.office;
+      const criteria = { ...office.criteria };
+      ['outC', 'resultC', 'normal', 'missing', 'conflict'].forEach((key) => {
+        const field = document.querySelector(`[data-input="office-k-${key}"]`);
+        if (field) criteria[key] = field.value.trim().slice(0, 240);
+      });
+      store.saveOffice({ criteria });
+      if (!officeCriteriaReady(store.state.office)) {
+        showToast('المعيار والحالات التلاتة مطلوبين قبل التشغيل.', 'warn');
+        render();
+        return;
+      }
+      store.saveOffice({ step: 4 });
+      render();
+      showToast('المعيار اتكتب قبل التشغيل. تمام.', 'success');
+      return;
+    }
+    case 'office-save-run': {
+      const office = store.state.office;
+      const area = document.querySelector('[data-input="office-output"]');
+      const output = (area?.value || '').trim().slice(0, 4000);
+      if (output.length < 10) { showToast('الصق مخرج الوكيل الأول.', 'warn'); return; }
+      const run = { id: `run-${Date.now()}`, output, verdict: '', error: '', rule: '' };
+      store.saveOffice({ runs: [run, ...(office.runs || [])], step: 5 });
+      render();
+      showToast('اتسجل. صنّفه في السجل.', 'success');
+      return;
+    }
+    case 'office-verdict': {
+      const office = store.state.office;
+      const id = actionEl.dataset.runId;
+      const verdict = actionEl.dataset.verdict;
+      store.saveOffice({ runs: office.runs.map((run) => (run.id === id ? { ...run, verdict, error: verdict === 'accept' ? '' : run.error } : run)) });
+      render();
+      return;
+    }
+    case 'office-error': {
+      const office = store.state.office;
+      const id = actionEl.dataset.runId;
+      const error = actionEl.dataset.error;
+      store.saveOffice({ runs: office.runs.map((run) => (run.id === id ? { ...run, error } : run)) });
+      render();
+      return;
+    }
+    case 'office-save-rule': {
+      const office = store.state.office;
+      const id = actionEl.dataset.runId;
+      const field = document.querySelector(`[data-input="office-rule-${id}"]`);
+      const rule = (field?.value || '').trim().slice(0, 240);
+      store.saveOffice({ runs: office.runs.map((run) => (run.id === id ? { ...run, rule } : run)) });
+      render();
+      showToast(rule ? 'القاعدة اتسجلت في العقد.' : 'مفيش قاعدة اتكتبت.', rule ? 'success' : 'warn');
+      return;
+    }
+    case 'office-level': {
+      store.saveOffice({ level: Number(actionEl.dataset.level) || 1 });
+      render();
+      return;
+    }
+    case 'office-decision': {
+      store.saveOffice({ decision: actionEl.dataset.decision === 'fire' ? 'أقال واستبدل' : 'كمل بنفس العقد' });
+      render();
+      return;
+    }
+    case 'office-copy-block': {
+      copyText(officeBlock(store.state.office)).then((ok) => showToast(ok ? 'تم نسخ العقد. الصقه في الأداة.' : 'تعذر النسخ. حدد النص يدويًا.', ok ? 'success' : 'warn'));
+      return;
+    }
+    case 'office-copy-evidence': {
+      copyText(officeEvidence(store.state.office)).then((ok) => showToast(ok ? 'تم نسخ دفتر الأدلة.' : 'تعذر النسخ.', ok ? 'success' : 'warn'));
+      return;
+    }
+    case 'office-next': {
+      const office = store.state.office;
+      if (office.step === 1 && !office.chosen) { showToast('اختار مهمة الوكيل الأول.', 'warn'); return; }
+      store.saveOffice({ step: Math.min((Number(office.step) || 1) + 1, 6) });
+      render();
+      scrollToTop();
+      return;
+    }
+    case 'office-back': {
+      const office = store.state.office;
+      const step = Number(office.step) || 1;
+      if (step <= 1) { location.hash = '#/home'; return; }
+      store.saveOffice({ step: step - 1 });
+      render();
+      scrollToTop();
+      return;
+    }
+    case 'office-restart': {
+      if (!window.confirm('هتبدأ وكيل جديد وتمسح عقد وسجل الوكيل الحالي. باقي تقدمك في نور مش هيتأثر. متأكد؟')) return;
+      store.saveOffice({ step: 1, tasks: [], chosen: '', contract: { role: '', job: '', sources: '', output: '', forbidden: '', escalate: '', criterion: '', owner: '', cost: '', review: '' }, criteria: { outC: '', resultC: '', normal: '', missing: '', conflict: '' }, runs: [], level: 1, decision: '' });
+      render();
+      scrollToTop();
+      showToast('مكتب فاضي. ابدأ من المهمة.', 'info');
+      return;
+    }
     default:
       return;
   }
@@ -1350,6 +1504,7 @@ document.addEventListener('input', (event) => {
   const input = event.target.closest('[data-input]');
   if (!input) return;
   const type = input.dataset.input;
+  if (type === 'office-task') { ui.office.draft = input.value; return; }
   if (type === 'needs-note') { ui.needs.note = input.value.slice(0, 140); return; }
   if (type === 'lead-name') { ui.lead.name = input.value.slice(0, 60); return; }
   if (type === 'lead-contact') { ui.lead.contact = input.value.slice(0, 80); return; }
