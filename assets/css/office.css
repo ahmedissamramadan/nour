@@ -1,0 +1,189 @@
+/* مكتب الوكلاء: كارت الرئيسية وشاشات اللوب الست. */
+
+.office-home-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px;
+  border-radius: 20px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+  box-shadow: var(--shadow-sm);
+}
+
+.office-home-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.office-home-card strong {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.office-home-card p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.office-home-card__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--brand);
+}
+
+.office-screen h1 {
+  margin-bottom: 6px;
+}
+
+.office-tasks {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.office-task {
+  padding: 14px;
+  border-radius: 16px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+}
+
+.office-task.is-chosen {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.office-task__top {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.office-task__num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.office-task .chip-grid,
+.office-errors {
+  margin-top: 8px;
+}
+
+.office-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 18px 0;
+}
+
+.office-facts div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 6px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+
+.office-facts strong {
+  font-size: 20px;
+  color: var(--ink);
+}
+
+.office-facts span {
+  font-size: 11.5px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.office-run {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.office-run__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.office-quote {
+  margin: 0 0 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border-inline-start: 3px solid var(--brand-2);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.office-block {
+  max-height: 420px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.office-evidence {
+  margin: 14px 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.office-evidence__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.office-evidence__row:last-child {
+  border-bottom: 0;
+}
+
+.office-evidence__row span {
+  color: var(--muted);
+}
+
+.office-evidence__row strong {
+  color: var(--ink);
+  font-weight: 600;
+  text-align: end;
+}
+
+@media (max-width: 360px) {
+  .office-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
