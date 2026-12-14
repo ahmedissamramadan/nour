@@ -22,7 +22,7 @@ export function formatText(value = '') {
 }
 
 export function copyPrivacyNote() {
-  return '<p class="tiny-muted copy-privacy-note">اللي هتلزقه في ChatGPT أو أي أداة تانية بيخضع لشروطها. شيل الأسماء وبيانات التواصل والتفاصيل الخاصة، أو استخدم مثال وهمي.</p>';
+  return `<p class="tiny-muted copy-privacy-note">اللي هتلزقه في ChatGPT أو أي أداة تانية بيخضع لشروطها. شيل الأسماء وبيانات التواصل والتفاصيل الخاصة، أو استخدم مثال وهمي.</p>`;
 }
 
 export function renderBlocks(blocks = []) {
