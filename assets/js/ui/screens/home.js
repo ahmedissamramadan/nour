@@ -145,6 +145,20 @@ function taskCard(state) {
   </section>`;
 }
 
+function officeCard(state) {
+  const office = state.office || {};
+  const runs = office.runs || [];
+  const hasContract = Boolean(office.contract?.role);
+  const status = office.decision ? 'فيه قرار' : hasContract ? 'عقد مكتوب' : office.chosen ? 'مهمة مختارة' : 'لسه فاضي';
+  const meta = runs.length ? `${runs.length} مخرج مسجل` : 'ابدأ بتفكيك شغلك';
+  return `<a class="office-home-card" href="#/office">
+    <span class="office-home-card__top"><span class="pill pill--soft">${icon('route', 14)} مكتب الوكلاء</span><span class="pill">${status}</span></span>
+    <strong>وكيل واحد، ست خطوات</strong>
+    <p>عقد، معيار قبل التشغيل، سجل مراجعة، وقرار. من غير موديل جوّه التطبيق.</p>
+    <span class="office-home-card__meta">${meta} ${icon('chevronLeft', 15)}</span>
+  </a>`;
+}
+
 function capabilityLine(state) {
   const capabilities = state.progress.capabilities || [];
   if (!capabilities.length) return '';
@@ -236,6 +250,11 @@ export function renderHome(state, ui) {
         ${LESSONS.map((lesson, index) => journeyNode(state, { ...lesson, type: 'lesson' }, index)).join('')}
         ${journeyNode(state, { ...MISSION, type: 'mission' }, 3)}
       </div>
+    </section>
+
+    <section class="section">
+      ${sectionHeader('مكتب الوكلاء', '<span class="section-head__hint">جديد</span>')}
+      ${officeCard(state)}
     </section>
 
     <section class="section">
