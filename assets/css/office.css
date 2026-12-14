@@ -44,6 +44,14 @@
 
 .office-screen h1 {
   margin-bottom: 6px;
+  line-height: 1.5;
+}
+
+/* على أضيق عرض الكلام بيلتف سطرين، فبنوسّع السطر شوية. */
+@media (max-width: 360px) {
+  .office-screen h1 {
+    line-height: 1.55;
+  }
 }
 
 .office-tasks {
