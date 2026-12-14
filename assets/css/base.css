@@ -425,6 +425,11 @@ bdi { unicode-bidi: isolate; }
   line-height: 1.6;
 }
 .tiny-muted a { text-decoration: underline; text-underline-offset: 2px; }
+.copy-privacy-note {
+  margin: 8px 0 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
 .section { margin-top: 24px; }
 .section--tight { margin-top: 14px; }
 .section-desc { color: var(--muted); font-size: var(--fs-small); margin: -2px 0 12px; }
