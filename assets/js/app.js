@@ -311,6 +311,7 @@ function render({ preserveScroll = false, scrollChat = false } = {}) {
   const previousTop = previousMain?.scrollTop || 0;
   const route = parseRoute();
   app.innerHTML = screenFor(route);
+  renderPrivacy();
   app.querySelectorAll('[data-action^="copy-"], [data-action^="start-copy-"]').forEach((button) => {
     const action = button.dataset.action;
     const target = action === 'copy-code' ? button.closest('.code-block-wrap')
@@ -1571,13 +1572,30 @@ window.addEventListener('hashchange', () => {
 });
 
 function renderPrivacy() {
+  const html = privacyBanner();
+  const main = document.querySelector('.app-main');
   let root = document.getElementById('privacy-root');
+  if (!html) {
+    if (root) root.remove();
+    return;
+  }
+  // الشريط بيدخل جوه تدفق الصفحة (أول عنصر في main) بدل ما يطفو فوق الزراير.
+  if (!main) {
+    if (!root) {
+      root = document.createElement('div');
+      root.id = 'privacy-root';
+      document.body.appendChild(root);
+    }
+    root.innerHTML = html;
+    return;
+  }
   if (!root) {
     root = document.createElement('div');
     root.id = 'privacy-root';
-    document.body.appendChild(root);
   }
-  root.innerHTML = privacyBanner();
+  root.className = 'privacy-root privacy-root--inline';
+  root.innerHTML = html;
+  if (root.parentNode !== main) main.insertBefore(root, main.firstChild);
 }
 
 function init() {
