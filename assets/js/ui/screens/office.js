@@ -1,5 +1,6 @@
 // مكتب الوكلاء: لوب وكيل واحد جوّه نور.
 // ست خطوات: تفكيك الشغل، العقد، المعيار، التشغيل، السجل، القرار.
+// السجل والقرار كل واحد فيهم مقسوم على شاشتين، عشان مفيش شاشة أطول من شاشة موبايل.
 // التطبيق مش بيشغّل موديل: المستخدم بينسخ العقد ويلصقه في أداة مجانية، وبيرجع بالمخرج.
 
 import { appShell, appHeader, brandLockup, icon, sectionHeader } from '../components.js';
@@ -55,6 +56,34 @@ const CRITERIA_FIELDS = [
 const AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
 export function arNum(n) {
   return String(n).replace(/[0-9]/g, (d) => AR_DIGITS[Number(d)]);
+}
+
+// صور الشخصية: ست تعبيرات، كل واحدة مربوطة بحالة في اللوب.
+const CHAR_IMG = {
+  listen: 'assets/img/office/listen.jpg',
+  ask: 'assets/img/office/ask.jpg',
+  anchor: 'assets/img/office/anchor.jpg',
+  run: 'assets/img/office/run.jpg',
+  review: 'assets/img/office/review.jpg',
+  decide: 'assets/img/office/decide.jpg'
+};
+
+function officeChar(kind, line) {
+  const key = CHAR_IMG[kind] ? kind : 'listen';
+  return `<div class="office-char">
+    <span class="office-char__img office-char__img--${key}" role="img" aria-hidden="true"></span>
+    <p class="office-char__line">${formatText(line)}</p>
+  </div>`;
+}
+
+function officeProgress(step, sub) {
+  const total = OFFICE_STEPS;
+  const done = Math.min(Math.max((step - 1) + (sub > 1 ? 0.5 : 0), 0), total);
+  const pct = Math.round((done / total) * 100);
+  return `<div class="office-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="خطوة ${arNum(step)} من ${arNum(total)}">
+    <span class="office-progress__fill" style="width:${Math.max(pct, 2)}%"></span>
+    <span class="office-progress__dot" style="inset-inline-start:${Math.max(pct, 2)}%"></span>
+  </div>`;
 }
 
 function filled(value) {
@@ -124,20 +153,15 @@ export function officeEvidence(office) {
   ].join('\n');
 }
 
-function officeDots(step) {
-  return `<div class="step-dots" aria-label="خطوة ${arNum(step)} من ${arNum(OFFICE_STEPS)}">
-    ${Array.from({ length: OFFICE_STEPS }, (_, i) => `<span class="step-dot ${i + 1 === step ? 'is-current' : ''} ${i + 1 < step ? 'is-done' : ''}"></span>`).join('')}
-  </div>`;
-}
-
-function officeHeader(step) {
-  const start = step === 1
+function officeHeader(step, sub) {
+  const start = step === 1 && sub === 1
     ? `<a class="icon-btn" href="#/home" aria-label="رجوع">${icon('arrowRight', 20)}</a>`
     : `<button type="button" class="icon-btn" data-action="office-back" aria-label="رجوع">${icon('arrowRight', 20)}</button>`;
+  const kicker = sub > 1 ? `خطوة ${arNum(step)} من ${arNum(OFFICE_STEPS)} · ب` : `خطوة ${arNum(step)} من ${arNum(OFFICE_STEPS)}`;
   return appHeader({
     start,
-    center: `<div class="header-center"><strong>مكتب الوكلاء</strong><span class="header-kicker">خطوة ${arNum(step)} من ${arNum(OFFICE_STEPS)}</span></div>`,
-    end: officeDots(step),
+    center: `<div class="header-center"><strong>مكتب الوكلاء</strong><span class="header-kicker">${kicker}</span></div>`,
+    end: '',
     className: 'app-header--focus'
   });
 }
@@ -147,9 +171,11 @@ function stepOne(office, ui) {
   const draft = ui.office?.draft || '';
   const kindLabel = (kind) => (OFFICE_KINDS.find((k) => k.value === kind) || OFFICE_KINDS[0]).label;
   return `<section class="onboard office-screen">
+    ${officeProgress(1, 1)}
     <p class="eyebrow">مكتب الوكلاء · خطوة ١</p>
     <h1>إيه اللي بتعمله كل أسبوع؟</h1>
-    <p class="start-lead">اكتب لحد خمس مهام بتتكرر في شغلك، وصنّف كل واحدة: ينفع وكيل يعملها، ينفع قاعدة ثابتة، ولا لازم تفضل معاك إنت.</p>
+    <p class="start-lead">اكتب مهمة واحدة بتتكرر في شغلك، وصنّفها.</p>
+    ${officeChar('listen', 'قوللي شغلك اليومي، وأنا هقولك إيه اللي ينفع وكيل يعمله.')}
 
     ${tasks.length ? `<div class="office-tasks">
       ${tasks.map((task, index) => `<article class="office-task ${office.chosen === task.id ? 'is-chosen' : ''}">
@@ -179,34 +205,57 @@ function stepOne(office, ui) {
   </section>`;
 }
 
-function stepTwo(office) {
-  const c = office.contract || {};
-  return `<section class="onboard office-screen">
-    <p class="eyebrow">مكتب الوكلاء · خطوة ٢</p>
-    <h1>عقد الوكيل</h1>
-    <p class="start-lead">عشرة حقول، مفيش حقل زايد. التمانية اللي عليهم نقطة مطلوبة قبل التشغيل، والباقي بيتكتب مرة واحدة وبيتعدل كل ما الوكيل يغلط.</p>
-    ${CONTRACT_FIELDS.map((field) => `<label class="field" for="office-c-${field.key}">
+function contractFields(fields, c) {
+  return fields.map((field) => `<label class="field" for="office-c-${field.key}">
       <span class="field__label">${field.label}${field.required ? ' · مطلوب' : ' · اختياري'}</span>
       <input class="input" id="office-c-${field.key}" type="text" data-input="office-c-${field.key}" value="${escapeAttr(c[field.key] || '')}" placeholder="${escapeAttr(field.hint)}" />
-    </label>`).join('')}
+    </label>`).join('');
+}
+
+// خطوة ٢ مقسومة: (أ) الدور والمهمة والمصادر وشكل المخرج والممنوعات، (ب) التصعيد والمعيار والمسؤول والتكلفة والمراجعة.
+function stepTwoA(office) {
+  const c = office.contract || {};
+  return `<section class="onboard office-screen">
+    ${officeProgress(2, 1)}
+    <p class="eyebrow">مكتب الوكلاء · خطوة ٢</p>
+    <h1>عقد الوكيل · ١ من ٢</h1>
+    <p class="start-lead">أول خمسة حقول: هو مين، بيعمل إيه، منين بياخد، بيسلّم إيه، وممنوع عليه إيه.</p>
+    ${officeChar('ask', 'عقد من غير ممنوعات مش عقد. اكتب اللي ميتعملش.')}
+    ${contractFields(CONTRACT_FIELDS.slice(0, 5), c)}
+    <div class="start-actions">
+      <button type="button" class="btn btn--primary btn--lg" data-action="office-next">التالي: باقي العقد</button>
+    </div>
+  </section>`;
+}
+
+function stepTwoB(office) {
+  const c = office.contract || {};
+  return `<section class="onboard office-screen">
+    ${officeProgress(2, 2)}
+    <p class="eyebrow">مكتب الوكلاء · خطوة ٢</p>
+    <h1>عقد الوكيل · ٢ من ٢</h1>
+    <p class="start-lead">باقي خمسة: بيقف امتى، معيار القبول، مين المسؤول، التكلفة، والمراجعة الجاية.</p>
+    ${officeChar('anchor', 'الحقل السابع هو اللي هتحكم بيه على الشغل بعدين.')}
+    ${contractFields(CONTRACT_FIELDS.slice(5), c)}
     <div class="start-actions">
       <button type="button" class="btn btn--primary btn--lg" data-action="office-save-contract">احفظ وكمّل للمعيار</button>
     </div>
-    <p class="tiny-muted">معيار القبول هنا هو اللي هتحكم بيه على المخرج في الخطوة اللي بعد كده.</p>
   </section>`;
 }
 
 function stepThree(office) {
   const k = office.criteria || {};
   return `<section class="onboard office-screen">
+    ${officeProgress(3, 1)}
     <p class="eyebrow">مكتب الوكلاء · خطوة ٣</p>
-    <h1>المعيار بيتكتب قبل التشغيل</h1>
-    <p class="start-lead">دي أهم خطوة. بتكتب الحكم قبل ما تشوف المخرج، عشان المراجعة تبقى بمعيار مش بمزاج. معيار المخرج لازم يتفحص في خمس دقايق من غير عميل.</p>
+    <h1>المعيار قبل التشغيل</h1>
+    <p class="start-lead">اكتب الحكم قبل ما تشوف المخرج، عشان المراجعة تبقى بمعيار مش بمزاج.</p>
+    ${officeChar('anchor', 'اكتب الحكم قبل ما تشوف الشغل، وبعدها بص عليه.')}
     ${CRITERIA_FIELDS.map((field) => `<label class="field" for="office-k-${field.key}">
       <span class="field__label">${field.label}${field.required ? ' · مطلوب' : ' · اختياري'}</span>
       <input class="input" id="office-k-${field.key}" type="text" data-input="office-k-${field.key}" value="${escapeAttr(k[field.key] || '')}" placeholder="${escapeAttr(field.hint)}" />
     </label>`).join('')}
-    <p class="start-hint">الوكيل اللي بيعدي الحالة العادية بس لسه مش جاهز. الناقصة بتكشف الاختلاق، والمتعارضة بتكشف الثقة الزيادة.</p>
+    <p class="start-hint">الوكيل اللي بيعدي الحالة العادية بس لسه مش جاهز.</p>
     <div class="start-actions">
       <button type="button" class="btn btn--primary btn--lg" data-action="office-save-criteria">احفظ وكمّل للتشغيل</button>
     </div>
@@ -218,9 +267,11 @@ function stepFour(office, ui) {
   const draft = ui.office?.output || '';
   const runs = office.runs || [];
   return `<section class="onboard office-screen office-screen--prompt">
+    ${officeProgress(4, 1)}
     <p class="eyebrow">مكتب الوكلاء · خطوة ٤</p>
     <h1>شغّل الوكيل</h1>
-    <p class="start-lead">انسخ الكتلة دي والصقها في ChatGPT أو Gemini المجاني، وحط مكان رسالة العميل رسالة حقيقية أو متخيلة. مفيش موديل جوّه نور، ومفيش مفتاح API.</p>
+    <p class="start-lead">انسخ الكتلة دي والصقها في ChatGPT أو Gemini المجاني، وارجع بالمخرج.</p>
+    ${officeChar('run', 'مفيش موديل جوّه نور. انسخ، شغّل بره، وارجع بالمخرج.')}
     <div class="start-prompt-card">
       <pre class="start-prompt office-block">${formatText(block)}</pre>
       <button type="button" class="btn btn--primary btn--lg" data-action="office-copy-block">${icon('copy', 18)} انسخ العقد</button>
@@ -232,85 +283,118 @@ function stepFour(office, ui) {
     </label>
     <div class="start-actions">
       <button type="button" class="btn btn--primary btn--lg" data-action="office-save-run">سجّل المخرج</button>
-      ${runs.length ? '<button type="button" class="btn btn--ghost" data-action="office-next">التالي: راجع وسجّل</button>' : ''}
+      ${runs.length ? '<button type="button" class="btn btn--outline" data-action="office-next">التالي: راجع وسجّل</button>' : ''}
     </div>
   </section>`;
 }
 
-function stepFive(office) {
+// خطوة ٥ مقسومة: (أ) المراجعة والقرار على المخرجات، (ب) القواعد اللي اتعدلت.
+function stepFiveA(office) {
   const runs = office.runs || [];
   const accepted = runs.filter((r) => r.verdict === 'accept').length;
   const rejected = runs.filter((r) => r.verdict === 'reject').length;
   const rules = runs.filter((r) => String(r.rule || '').trim().length > 3).length;
   return `<section class="onboard office-screen">
+    ${officeProgress(5, 1)}
     <p class="eyebrow">مكتب الوكلاء · خطوة ٥</p>
-    <h1>سجل المراجعة</h1>
-    <p class="start-lead">مش بتراجع كل مخرج، بتراجع عينة، وكل خطأ بيوصل لك بيتسجل. السجل هو اللي بيحوّل الشغل من «حاسس إنه أحسن» لـ«عندي دليل».</p>
+    <h1>راجع المخرج</h1>
+    <p class="start-lead">راجع عينة، مش كله. كل مخرج ليه حكم واحد.</p>
+    ${officeChar('review', 'بتراجع عينة مش كل حاجة. الحكم بيتكتب مرة واحدة.')}
     <div class="office-facts">
       <div><strong>${arNum(runs.length)}</strong><span>مخرجات</span></div>
       <div><strong>${arNum(accepted)}</strong><span>مقبول</span></div>
       <div><strong>${arNum(rejected)}</strong><span>مرفوض</span></div>
-      <div><strong>${arNum(rules)}</strong><span>قواعد اتعدلت</span></div>
+      <div><strong>${arNum(rules)}</strong><span>قواعد</span></div>
     </div>
     ${runs.map((run, index) => `<article class="office-run">
       <div class="office-run__head"><span class="office-task__num">${arNum(runs.length - index)}</span><strong>مخرج ${arNum(runs.length - index)}</strong></div>
-      <p class="office-quote">${formatText(String(run.output || '').slice(0, 320))}${String(run.output || '').length > 320 ? '…' : ''}</p>
+      <p class="office-quote">${formatText(String(run.output || '').slice(0, 220))}${String(run.output || '').length > 220 ? '…' : ''}</p>
       <div class="chip-grid">
         <button type="button" class="chip chip--choice ${run.verdict === 'accept' ? 'is-selected' : ''}" data-action="office-verdict" data-run-id="${escapeAttr(run.id)}" data-verdict="accept" aria-pressed="${run.verdict === 'accept'}">مقبول</button>
         <button type="button" class="chip chip--choice ${run.verdict === 'reject' ? 'is-selected' : ''}" data-action="office-verdict" data-run-id="${escapeAttr(run.id)}" data-verdict="reject" aria-pressed="${run.verdict === 'reject'}">مرفوض</button>
       </div>
       ${run.verdict === 'reject' ? `<div class="chip-grid office-errors">
         ${OFFICE_ERRORS.map((err) => `<button type="button" class="chip chip--tiny ${run.error === err.value ? 'is-selected' : ''}" data-action="office-error" data-run-id="${escapeAttr(run.id)}" data-error="${err.value}" aria-pressed="${run.error === err.value}">${err.label}</button>`).join('')}
-      </div>
+      </div>` : ''}
+    </article>`).join('')}
+    <div class="start-actions">
+      <button type="button" class="btn btn--primary btn--lg" data-action="office-next">التالي: القواعد</button>
+    </div>
+  </section>`;
+}
+
+function stepFiveB(office) {
+  const runs = office.runs || [];
+  const rejectedRuns = runs.filter((r) => r.verdict === 'reject');
+  return `<section class="onboard office-screen">
+    ${officeProgress(5, 2)}
+    <p class="eyebrow">مكتب الوكلاء · خطوة ٥</p>
+    <h1>القاعدة اللي اتعدلت</h1>
+    <p class="start-lead">كل خطأ اتكرر يتحول قاعدة في العقد.</p>
+    ${officeChar('review', 'الخطأ اللي اتكرر مرتين يبقى قاعدة، مش زنقة.')}
+    ${rejectedRuns.length ? rejectedRuns.map((run) => `<article class="office-run">
+      <div class="office-run__head"><strong>مخرج مرفوض</strong></div>
       <label class="field" for="office-rule-${escapeAttr(run.id)}">
         <span class="field__label">القاعدة اللي اتعدلت في العقد</span>
         <input class="input" id="office-rule-${escapeAttr(run.id)}" type="text" data-input="office-rule-${escapeAttr(run.id)}" value="${escapeAttr(run.rule || '')}" placeholder="مثال: أي مدة تسليم مش في القائمة تتشال" />
       </label>
-      <button type="button" class="btn btn--outline btn--small" data-action="office-save-rule" data-run-id="${escapeAttr(run.id)}">احفظ القاعدة</button>` : ''}
-    </article>`).join('')}
-    <p class="start-hint">الخطأ اللي اتكرر مرتين يتحول قاعدة في العقد. لو اتكرر بعد القاعدة، المشكلة في التصميم مش في التعليمات.</p>
+      <button type="button" class="btn btn--outline btn--small" data-action="office-save-rule" data-run-id="${escapeAttr(run.id)}">احفظ القاعدة</button>
+    </article>`).join('') : '<p class="start-hint">مفيش مخرج مرفوض. لو كل حاجة مقبولة، الوسيلة مش بتختبر الوكيل كفاية.</p>'}
+    <p class="start-hint">لو الخطأ اتكرر بعد القاعدة، المشكلة في التصميم مش في التعليمات.</p>
     <div class="start-actions">
       <button type="button" class="btn btn--primary btn--lg" data-action="office-next">التالي: القرار</button>
     </div>
   </section>`;
 }
 
-function stepSix(office) {
+// خطوة ٦ مقسومة: (أ) درجة الاستقلالية ودفتر الأدلة، (ب) القرار ونسخ الدفتر.
+function stepSixA(office) {
   const runs = office.runs || [];
   const accepted = runs.filter((r) => r.verdict === 'accept').length;
   const rejected = runs.filter((r) => r.verdict === 'reject').length;
   const rules = runs.filter((r) => String(r.rule || '').trim().length > 3).length;
   const critical = runs.some((r) => r.error === 'madeup' || r.error === 'access');
-  const evidence = officeEvidence(office);
   return `<section class="onboard office-screen">
+    ${officeProgress(6, 1)}
     <p class="eyebrow">مكتب الوكلاء · خطوة ٦</p>
-    <h1>القرار ودفتر الأدلة</h1>
-    <p class="start-lead">درجة الاستقلالية مش إحساس، هي قرار. كل درجة ليها شرط ترقية، والترقية بدليل من السجل مش بثقة.</p>
-
+    <h1>درجة الاستقلالية</h1>
+    <p class="start-lead">الدرجة قرار بدليل من السجل، مش إحساس بالثقة.</p>
+    ${officeChar('anchor', 'الترقية بدليل من السجل. مفيش دليل، مفيش ترقية.')}
     <p class="field__label">درجة الاستقلالية</p>
     <div class="chip-grid">
       ${OFFICE_LEVELS.map((level) => `<button type="button" class="chip chip--choice ${Number(office.level || 1) === level.value ? 'is-selected' : ''}" data-action="office-level" data-level="${level.value}" aria-pressed="${Number(office.level || 1) === level.value}">${level.label}</button>`).join('')}
     </div>
-
     <div class="office-evidence">
-      <div class="office-evidence__row"><span>المعيار اتكتب قبل التشغيل</span><strong>${office.criteria?.outC ? 'أيوه' : 'لأ'}</strong></div>
+      <div class="office-evidence__row"><span>المعيار قبل التشغيل</span><strong>${office.criteria?.outC ? 'أيوه' : 'لأ'}</strong></div>
       <div class="office-evidence__row"><span>مخرجات اتراجعت</span><strong>${arNum(runs.length)} · مقبول ${arNum(accepted)} · مرفوض ${arNum(rejected)}</strong></div>
       <div class="office-evidence__row"><span>قواعد اتعدلت</span><strong>${arNum(rules)}</strong></div>
-      <div class="office-evidence__row"><span>خطأ حرج</span><strong>${critical ? 'فيه · الترقية موقوفة' : 'مفيش مسجل'}</strong></div>
+      <div class="office-evidence__row"><span>خطأ حرج</span><strong>${critical ? 'فيه · الترقية موقوفة' : 'مفيش'}</strong></div>
     </div>
+    <div class="start-actions">
+      <button type="button" class="btn btn--primary btn--lg" data-action="office-next">التالي: القرار</button>
+    </div>
+  </section>`;
+}
 
+function stepSixB(office) {
+  const evidence = officeEvidence(office);
+  return `<section class="onboard office-screen">
+    ${officeProgress(6, 2)}
+    <p class="eyebrow">مكتب الوكلاء · خطوة ٦</p>
+    <h1>القرار</h1>
+    <p class="start-lead">قرار واحد: تكمّل بنفس العقد، ولا تستبدل الوكيل.</p>
+    ${officeChar('decide', 'قرارك النهاردة هو العقد الجاي. اكتبه.')}
     <p class="field__label">قرار الوكيل</p>
     <div class="chip-grid">
       <button type="button" class="chip chip--choice ${office.decision === 'كمل بنفس العقد' ? 'is-selected' : ''}" data-action="office-decision" data-decision="keep" aria-pressed="${office.decision === 'كمل بنفس العقد'}">كمل</button>
       <button type="button" class="chip chip--choice ${office.decision === 'أقال واستبدل' ? 'is-selected' : ''}" data-action="office-decision" data-decision="fire" aria-pressed="${office.decision === 'أقال واستبدل'}">أقال واستبدل</button>
     </div>
-    ${office.decision === 'أقال واستبدل' ? '<p class="start-hint">اكتب في العقد الجديد فرق واحد بس عن القديم، عشان يبان أثر التغيير. الإجراء القديم بيتحفظ، والعقد بيتأرشف مع سبب الإقالة.</p>' : ''}
-
+    ${office.decision === 'أقال واستبدل' ? '<p class="start-hint">اكتب في العقد الجديد فرق واحد بس، عشان يبان أثر التغيير. العقد القديم بيتأرشف مع سبب الإقالة.</p>' : ''}
     <div class="start-prompt-card">
       <pre class="start-prompt office-block">${formatText(evidence)}</pre>
       <button type="button" class="btn btn--primary btn--lg" data-action="office-copy-evidence">${icon('copy', 18)} انسخ دفتر الأدلة</button>
     </div>
-    <p class="start-hint">ده وكيل واحد على مهمة واحدة. الفريق بأدوار متعددة، وأسبوع التشغيل بالاستثناءات، هما المرحلتين اللي بعد كده.</p>
+    <p class="start-hint">ده وكيل واحد على مهمة واحدة. الفريق بأدوار متعددة هو المرحلة اللي بعد كده.</p>
     <div class="start-actions">
       <a class="btn btn--outline btn--small" href="#/home">رجوع للرئيسية</a>
       <button type="button" class="btn btn--ghost btn--small" data-action="office-restart">ابدأ وكيل جديد</button>
@@ -321,15 +405,16 @@ function stepSix(office) {
 export function renderOffice(state, ui) {
   const office = state.office || {};
   const step = Math.min(Math.max(Number(office.step) || 1, 1), OFFICE_STEPS);
+  const sub = Number(office.sub) === 2 ? 2 : 1;
   const body = step === 1 ? stepOne(office, ui)
-    : step === 2 ? stepTwo(office)
+    : step === 2 ? (sub === 2 ? stepTwoB(office) : stepTwoA(office))
       : step === 3 ? stepThree(office)
         : step === 4 ? stepFour(office, ui)
-          : step === 5 ? stepFive(office)
-            : stepSix(office);
+          : step === 5 ? (sub === 2 ? stepFiveB(office) : stepFiveA(office))
+            : (sub === 2 ? stepSixB(office) : stepSixA(office));
   const main = `${body}
     <footer class="home-footer">
       <p class="tiny-muted">مكتب الوكلاء جزء من ${formatText(PERSONA.appName)} · ${formatText(PERSONA.studioLine)}. مفيش موديل جوّه التطبيق، ومفيش إرسال لأي حد.</p>
     </footer>`;
-  return appShell({ header: officeHeader(step), main, className: 'app-frame--focus app-frame--office' });
+  return appShell({ header: officeHeader(step, sub), main, className: 'app-frame--focus app-frame--office' });
 }
