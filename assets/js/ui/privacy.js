@@ -5,8 +5,9 @@ import { syncStatus, leadStatus } from '../core/sync.js';
 export function privacyBanner() {
   if (syncStatus().consent !== 'unset') return '';
   return `<section class="privacy-banner" role="dialog" aria-labelledby="privacy-title">
-    <div class="privacy-banner__head">${icon('cloud', 20)}<strong id="privacy-title">تقدمك محفوظ، من غير تسجيل</strong></div>
-    <p>نور بيحفظ تقدمك على سيرفر باسم مجهول، فمش هتخسره لو المتصفح مسح بياناته. وبنسجل خطواتك في الدروس (بدأت، خلصت، وقفت) وإجاباتك على أسئلة «خدمات» عشان نحسّن التجربة، ونتواصل معاك لو طلبت. مش بنحفظ نص محادثاتك ولا اللي بتكتبه في المشروع. تقدر تمسح كل ده في أي وقت من «أنا».</p>
+    <div class="privacy-banner__head">${icon('shield', 20)}<strong id="privacy-title">خصوصيتك في نور</strong></div>
+    <p>كلامك ومهامك بتفضل على جهازك. مفيش إرسال لأي حد، ومفيش حساب.</p>
+    <p>ولو وافقت، بنحفظ خطوات الدروس بس بشكل مجهول عشان ميتوهش لو مسحت بيانات المتصفح، وتقدر تمسحه في أي وقت من «أنا».</p>
     <div class="privacy-banner__actions">
       <button type="button" class="btn btn--primary" data-action="sync-yes">تمام، احفظ تقدمي</button>
       <button type="button" class="btn btn--ghost" data-action="sync-no">لا، على جهازي بس</button>
