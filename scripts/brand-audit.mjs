@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Artelligence — فحص ثابت لهوية العلامة والـassets قبل التصدير.
+// Artelligence - فحص ثابت لهوية العلامة والـassets قبل التصدير.
 // التشغيل: npm run audit:brand
 
 import fs from 'node:fs';
@@ -77,20 +77,29 @@ for (const { file, text } of uiText) {
 }
 check('مفيش إيموجي في الواجهة أو JS', emojiHits.length === 0, emojiHits.slice(0, 6).join(' | '));
 
-const cssText = uiFiles
-  .filter((file) => file.endsWith('.css'))
-  .map((file) => fs.readFileSync(file, 'utf8'))
-  .join('\n');
-check('مفيش خطوط خارجية أو Google Fonts', !/fonts\.googleapis|fonts\.gstatic|@import\s+url\(/i.test(cssText));
-check('مفيش IBM Plex في الواجهة', !/IBM\s*Plex/i.test(uiText.map(({ text }) => text).join('\n')));
+const cssAndHtmlText = [
+  ...uiFiles
+    .filter((file) => file.endsWith('.css') || file.endsWith('.html'))
+    .map((file) => fs.readFileSync(file, 'utf8'))
+].join('\n');
+check(
+  'مفيش خطوط خارجية أو Google Fonts',
+  !/fonts\.googleapis|fonts\.gstatic|@import\s+url\(/i.test(cssAndHtmlText)
+);
 
 const manifest = JSON.parse(read('manifest.webmanifest'));
-check('manifest: theme_color = #c2410c', manifest.theme_color?.toLowerCase() === '#c2410c', manifest.theme_color);
-check('manifest: background_color = #fbf5ea', manifest.background_color?.toLowerCase() === '#fbf5ea', manifest.background_color);
+check('manifest: theme_color = #e59500', manifest.theme_color?.toLowerCase() === '#e59500', manifest.theme_color);
+check('manifest: background_color = #faf7f2', manifest.background_color?.toLowerCase() === '#faf7f2', manifest.background_color);
 check('manifest: lang = ar و dir = rtl', manifest.lang === 'ar' && manifest.dir === 'rtl', `${manifest.lang}/${manifest.dir}`);
 
+const pkg = JSON.parse(read('package.json'));
 const sw = read('sw.js');
-check('service worker: cache بإصدار Artelligence', /const CACHE = 'nour-v\d+\.\d+\.\d+';/.test(sw));
+const cacheMatch = sw.match(/const CACHE = 'nour-v(\d+\.\d+\.\d+)';/);
+check(
+  'service worker: cache بإصدار متطابق مع package.json',
+  Boolean(cacheMatch) && cacheMatch[1] === pkg.version,
+  `package=${pkg.version}, sw=${cacheMatch ? `nour-v${cacheMatch[1]}` : 'missing'}`
+);
 
 const expectedHashes = {
   'artelligence-mark-black.svg': 'e395b0422082472db40051415f4801bca7c1ed7fdd6a369190813e57e5c8d5f3',
@@ -114,6 +123,10 @@ for (const [name, expected] of Object.entries(expectedHashes)) {
 check('شعارات SSOT v1.0 مطابقة للهاشات', hashFailures.length === 0, hashFailures.join(' | '));
 
 const fonts = [
+  'IBMPlexSansArabic-400-arabic.woff2',
+  'IBMPlexSansArabic-500-arabic.woff2',
+  'IBMPlexSansArabic-600-arabic.woff2',
+  'IBMPlexSansArabic-700-arabic.woff2',
   'NotoKufiArabic-Variable-arabic.woff2',
   'NotoNaskhArabic-Variable-arabic.woff2',
   'Inter-Variable-latin.woff2',
@@ -121,13 +134,20 @@ const fonts = [
   'DejaVuSansMono-latin.woff2'
 ];
 const missingFonts = fonts.filter((font) => !exists(`assets/fonts/${font}`));
-check('الخطوط المحلية موجودة', missingFonts.length === 0, missingFonts.join(' | '));
+check('الخطوط المحلية (9 ملفات) موجودة', missingFonts.length === 0, missingFonts.join(' | '));
+
+const swMissingAssets = [
+  ...fonts.map((font) => `./assets/fonts/${font}`),
+  './favicon.ico'
+].filter((asset) => !sw.includes(asset));
+check('الخطوط (9) و favicon.ico متسجلين في sw.js', swMissingAssets.length === 0, swMissingAssets.join(' | '));
+check('favicon.ico موجود على القرص', exists('favicon.ico'));
 
 const passed = checks.filter((item) => item.ok).length;
-console.log('Artelligence — فحص الهوية');
+console.log('Artelligence - فحص الهوية');
 console.log('========================');
 for (const item of checks) {
-  console.log(`${item.ok ? '✅' : '❌'} ${item.name}${item.detail ? ` — ${item.detail}` : ''}`);
+  console.log(`${item.ok ? '✅' : '❌'} ${item.name}${item.detail ? ` - ${item.detail}` : ''}`);
 }
 console.log(`\nالنتيجة: ${passed}/${checks.length} فحص ناجح.`);
 if (failures.length) process.exitCode = 1;

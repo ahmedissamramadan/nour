@@ -289,7 +289,7 @@ export async function restoreIfEmpty() {
     && Object.values(s.progress.lessons).every((l) => l.status === 'not_started');
   if (!pristine || !st.uid || st.consent !== 'yes') return false;
   try {
-    const res = await api(`${DOC_ROOT.replace(/^projects\//, 'projects/')}/users/${st.uid}`);
+    const res = await api(`${DOC_ROOT}/users/${st.uid}`);
     if (!res.ok) return false;
     const doc = await res.json();
     const cloud = fromFs({ mapValue: { fields: doc.fields || {} } });

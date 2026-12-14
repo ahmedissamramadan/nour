@@ -63,7 +63,7 @@ function renderTextStep(lesson, step, ui, state) {
     ${isFirst && lesson.order === 1 ? taskRecap(state) : ''}
     <div class="lesson-step__head">
       <span class="step-badge">${icon('book', 15)} شرح</span>
-      <h2>${formatText(step.title)}</h2>
+      <h1>${formatText(step.title)}</h1>
     </div>
     ${showVoice && note ? `<div class="lesson-voice">${voiceNoteBubble(note)}</div>` : ''}
     <div class="rich-body">${renderBlocks(step.blocks)}</div>
@@ -74,7 +74,7 @@ function renderExampleStep(step) {
   return `<div class="lesson-step">
     <div class="lesson-step__head">
       <span class="step-badge step-badge--example">${icon('eye', 15)} مثال</span>
-      <h2>${formatText(step.title)}</h2>
+      <h1>${formatText(step.title)}</h1>
     </div>
     <div class="rich-body">${renderBlocks(step.blocks)}</div>
   </div>`;
@@ -86,7 +86,7 @@ function renderTaskStep(step, ui) {
   return `<div class="lesson-step">
     <div class="lesson-step__head">
       <span class="step-badge step-badge--practice">${icon('target', 15)} جرّب</span>
-      <h2>${formatText(step.title)}</h2>
+      <h1>${formatText(step.title)}</h1>
     </div>
     <p class="lesson-instruction">${formatText(step.instruction)}</p>
     <div class="answer-list">
@@ -119,7 +119,7 @@ function renderQuizStep(step, ui) {
   return `<div class="lesson-step">
     <div class="lesson-step__head">
       <span class="step-badge step-badge--quiz">${icon('question', 15)} اختبار</span>
-      <h2>${formatText(step.title)}</h2>
+      <h1>${formatText(step.title)}</h1>
     </div>
     <div class="quiz-meta"><span>${arNum(answeredCount)}/${arNum(step.questions.length)} إجابات</span><span>${tally}</span></div>
     <div class="quiz-list">
@@ -159,7 +159,7 @@ function renderSummaryStep(lesson, step, state) {
     <div class="summary-hero">
       <div class="summary-hero__icon">${icon('check', 30)}</div>
       <p class="eyebrow">وصلت لآخر خطوة</p>
-      <h2>${formatText(step.title)}</h2>
+      <h1>${formatText(step.title)}</h1>
       <p class="muted">${formatText(step.next || '')}</p>
     </div>
     <div class="takeaways">

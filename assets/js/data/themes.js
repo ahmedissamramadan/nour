@@ -7,12 +7,12 @@ export const THEMES = {
     label: 'ورقي',
     en: 'Paper',
     desc: 'دافي وهادئ، أقرب للورق.',
-    meta: '#f5f4f0',
+    meta: '#FAF7F2',
     preview: {
-      bg: '#f5f4f0',
-      surface: '#ffffff',
-      ink: '#0a0a0a',
-      line: '#d6d5d0'
+      bg: '#FAF7F2',
+      surface: '#FFFFFF',
+      ink: '#161A1D',
+      line: '#E6DFD3'
     }
   },
   midnight: {
@@ -20,25 +20,25 @@ export const THEMES = {
     label: 'ليلي',
     en: 'Midnight',
     desc: 'غامق ومريح للعين بالليل.',
-    meta: '#0a0a0a',
+    meta: '#121418',
     preview: {
-      bg: '#0a0a0a',
-      surface: '#141416',
-      ink: '#ffffff',
-      line: '#27272a'
+      bg: '#121418',
+      surface: '#1A1E24',
+      ink: '#F5F2EB',
+      line: '#2D343E'
     }
   },
   gray: {
     id: 'gray',
     label: 'رمادي',
     en: 'Gray',
-    desc: 'حيادي وبارد، من غير ألوان.',
-    meta: '#e9eae8',
+    desc: 'حيادي وهادئ، بدرجات الحجر.',
+    meta: '#F2ECE1',
     preview: {
-      bg: '#e9eae8',
-      surface: '#f7f8f6',
-      ink: '#0a0a0a',
-      line: '#c8cac6'
+      bg: '#F2ECE1',
+      surface: '#FAF7F2',
+      ink: '#161A1D',
+      line: '#D5CCBC'
     }
   }
 };

@@ -1,9 +1,10 @@
 /* Artelligence · service worker for the offline demo. */
-const CACHE = 'nour-v0.14.0';
+const CACHE = 'nour-v0.15.0';
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './favicon.ico',
   './assets/css/fonts.css',
   './assets/css/base.css',
   './assets/css/home.css',
@@ -16,6 +17,10 @@ const ASSETS = [
   './assets/css/nour.css',
   './assets/css/office.css',
   './assets/css/nour-tokens.css',
+  './assets/fonts/IBMPlexSansArabic-400-arabic.woff2',
+  './assets/fonts/IBMPlexSansArabic-500-arabic.woff2',
+  './assets/fonts/IBMPlexSansArabic-600-arabic.woff2',
+  './assets/fonts/IBMPlexSansArabic-700-arabic.woff2',
   './assets/fonts/NotoKufiArabic-Variable-arabic.woff2',
   './assets/fonts/NotoNaskhArabic-Variable-arabic.woff2',
   './assets/fonts/Inter-Variable-latin.woff2',

@@ -168,7 +168,7 @@ function screenFive(state) {
       <div><span>${icon('check', 15)}</span> عدّلت الناتج مرة</div>
     </div>
 
-    <p class="start-done-note">اللي عملته ده هو الدرس الأول والتاني والتالت، في ٣ دقايق. الفرق إنك عمله قبل ما تسمع عنه.</p>
+    <p class="start-done-note">اللي عملته ده هو الدرس الأول والتاني والتالت، في ٣ دقايق. الفرق إنك عملته قبل ما تسمع عنه.</p>
 
     <div class="start-actions">
       <a class="btn btn--primary btn--lg" href="#/lesson/ai-basics" data-action="start-open-lesson">افهم ليه اشتغل (٥ دقايق) ${icon('chevronLeft', 18)}</a>

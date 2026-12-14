@@ -187,8 +187,6 @@ export function renderHome(state, ui) {
   });
 
   const main = `
-    ${taskCard(state)}
-
     <section class="greeting">
       <div>
         <p class="eyebrow">${formatText(greet)} · ${formatText(goalLabel)}</p>
@@ -196,6 +194,8 @@ export function renderHome(state, ui) {
         <p class="muted">خطوة صغيرة النهارده أحسن من خطة كبيرة بكرة.</p>
       </div>
     </section>
+
+    ${taskCard(state)}
 
     <section class="home-hero">
       <div class="home-hero__decor" aria-hidden="true"><span></span><span></span><span></span></div>

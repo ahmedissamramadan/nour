@@ -18,7 +18,7 @@ function humanSupportCta(source = 'chat-message') {
 function chatHeader(state) {
   return appHeader({
     start: `<a class="icon-btn" href="#/home" aria-label="رجوع">${icon('arrowRight', 20)}</a>`,
-    center: `<div class="chat-head"><span class="chat-head__avatar">${avatar('sm')}</span><div><strong>${formatText(PERSONA.heroName)}</strong><small>مساعد ذكي تعليمي</small></div></div>`,
+    center: `<div class="chat-head"><span class="chat-head__avatar">${avatar('sm')}</span><div><h1>${formatText(PERSONA.heroName)}</h1><small>مساعد ذكي تعليمي</small></div></div>`,
     end: `<div class="header-actions"><button type="button" class="icon-btn" data-action="open-disclosure" aria-label="معلومات">${icon('info', 20)}</button><button type="button" class="icon-btn" data-action="clear-chat" aria-label="مسح المحادثة">${icon('trash', 18)}</button></div>`,
     className: 'app-header--chat'
   });

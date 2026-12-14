@@ -1,7 +1,7 @@
 /* =========================================================
    نور · توكنز الهوية v1.0 (هاندأوف ١٤ ديسمبر ٢٠٢٦)
    لايت افتراضي + [data-theme="dark"] / [data-theme="midnight"]
-   الخطوط: Readex Pro للعناوين والأزرار، IBM Plex Sans Arabic للنصوص
+   الخطوط: Noto Kufi Arabic للعناوين والأزرار، IBM Plex Sans Arabic للنصوص
    الملف ده بيتحمّل آخر واحد، وكل بلوك هنا بيستخدم :root[data-theme=…]
    عشان يغلب توكنز base.css و nour.css (نفس الـspecificity أو أعلى).
    ========================================================= */
@@ -20,8 +20,8 @@
   --nour-amber-border: #F5D598;
   --nour-teal: #0F766E;
   --nour-teal-soft: #E6F4F1;
-  /* نص عنبري مقروء على اللايت: ٤.٤:١ بدل ٢.٥:١ لـ --nour-amber نفسه */
-  --nour-amber-ink: #A66900;
+  /* نص عنبري مقروء على اللايت: 5.9:1 على #FAF7F2 و 5.4:1 على #F2ECE1 */
+  --nour-amber-ink: #8A5300;
   --nour-cta-ink: #161A1D;
 }
 
@@ -46,8 +46,8 @@
 /* ---------- ٢. ربط توكنز التطبيق بالهوية: لايت ---------- */
 :root,
 :root[data-theme="paper"],
-:root[data-theme="gray"],
-:root[data-theme="light"] {
+:root[data-theme="light"],
+:root[data-theme="gray"] {
   --page: var(--nour-sand);
   --bg: var(--nour-bg);
   --surface: var(--nour-surface);
@@ -69,11 +69,15 @@
   --accent-soft: var(--nour-amber-soft);
   --gold: var(--nour-amber);
   --gold-soft: var(--nour-amber-soft);
+  --danger: #B42318;
+  --danger-soft: #FDE4E0;
   --success: var(--nour-teal);
   --success-soft: var(--nour-teal-soft);
   --info: var(--nour-teal);
   --info-soft: var(--nour-teal-soft);
   --on-brand: var(--nour-cta-ink);
+  --on-ink: var(--nour-bg);
+  --on-status: #FFFFFF;
   --feature-bg: var(--nour-ink);
   --feature-ink: var(--nour-bg);
   --feature-muted: #B9BFC6;
@@ -82,6 +86,20 @@
   --logo-bg: var(--nour-ink);
   --logo-ink: var(--nour-bg);
   --brand-mark-ink: var(--nour-amber);
+}
+
+:root[data-theme="gray"] {
+  --nour-bg: #F2ECE1;
+  --nour-surface: #FAF7F2;
+  --nour-sand: #E6DFD3;
+  --nour-border: #D5CCBC;
+  --page: #E6DFD3;
+  --bg: var(--nour-bg);
+  --surface: var(--nour-surface);
+  --surface-2: var(--nour-sand);
+  --surface-3: #DDD4C5;
+  --line: var(--nour-border);
+  --line-strong: #C4B9A6;
 }
 
 /* ---------- ٢ب. ربط توكنز التطبيق بالهوية: دارك ---------- */
@@ -108,11 +126,15 @@
   --accent-soft: var(--nour-amber-soft);
   --gold: var(--nour-amber);
   --gold-soft: var(--nour-amber-soft);
+  --danger: #F87171;
+  --danger-soft: rgba(248, 113, 113, .14);
   --success: var(--nour-teal);
   --success-soft: var(--nour-teal-soft);
   --info: var(--nour-teal);
   --info-soft: var(--nour-teal-soft);
   --on-brand: var(--nour-cta-ink);
+  --on-ink: var(--nour-bg);
+  --on-status: #161A1D;
   --feature-bg: var(--nour-sand);
   --feature-ink: var(--nour-ink);
   --feature-muted: var(--nour-ink-muted);
@@ -126,7 +148,7 @@
 /* ---------- ٣. الخطوط ---------- */
 :root {
   --font-ar: 'IBM Plex Sans Arabic', 'Noto Naskh Arabic', serif;
-  --font-kufi: 'Readex Pro', 'Noto Kufi Arabic', sans-serif;
+  --font-kufi: 'Noto Kufi Arabic', 'IBM Plex Sans Arabic', sans-serif;
 }
 
 body {
@@ -174,7 +196,8 @@ a,
 
 /* ---------- ٥. شريط الخصوصية داخل تدفق الصفحة ---------- */
 #privacy-root { display: block; }
-.privacy-root--inline { margin: 0 0 14px; }
+.privacy-root--inline { margin: 0 0 12px; }
+.privacy-root--inline:has(.privacy-banner--compact) { margin-bottom: 8px; }
 
 .privacy-banner {
   position: static;
@@ -202,6 +225,28 @@ a,
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
+}
+.privacy-banner--compact {
+  padding: 9px 12px;
+  gap: 6px;
+}
+.privacy-banner--compact .privacy-banner__head {
+  font-size: 13px;
+}
+.privacy-banner--compact .privacy-banner__head strong {
+  font-size: 13px;
+}
+.privacy-banner--compact p {
+  font-size: 12px;
+  line-height: 1.5;
+}
+.privacy-banner--compact .privacy-banner__actions {
+  gap: 6px;
+}
+.privacy-banner--compact .btn {
+  min-height: 36px;
+  padding: 6px 10px;
+  font-size: 11.5px;
 }
 @media (max-width: 330px) {
   .privacy-banner__actions { grid-template-columns: 1fr; }

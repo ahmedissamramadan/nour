@@ -2,8 +2,18 @@
 import { icon } from './components.js';
 import { syncStatus, leadStatus } from '../core/sync.js';
 
-export function privacyBanner() {
+export function privacyBanner({ compact = false } = {}) {
   if (syncStatus().consent !== 'unset') return '';
+  if (compact) {
+    return `<section class="privacy-banner privacy-banner--compact" role="dialog" aria-labelledby="privacy-title">
+      <div class="privacy-banner__head">${icon('shield', 18)}<strong id="privacy-title">خصوصيتك في نور</strong></div>
+      <p>محادثاتك على جهازك فقط. تحب نحفظ تقدم الدروس بشكل مجهول؟</p>
+      <div class="privacy-banner__actions">
+        <button type="button" class="btn btn--primary" data-action="sync-yes">احفظ تقدمي</button>
+        <button type="button" class="btn btn--ghost" data-action="sync-no">على جهازي بس</button>
+      </div>
+    </section>`;
+  }
   return `<section class="privacy-banner" role="dialog" aria-labelledby="privacy-title">
     <div class="privacy-banner__head">${icon('shield', 20)}<strong id="privacy-title">خصوصيتك في نور</strong></div>
     <p>كلامك ومهامك بتفضل على جهازك. مفيش إرسال لأي حد، ومفيش حساب.</p>
