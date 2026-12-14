@@ -59,6 +59,7 @@ function defaultState() {
     },
     office: {
       step: 1,
+      sub: 1,
       tasks: [],
       chosen: '',
       contract: { role: '', job: '', sources: '', output: '', forbidden: '', escalate: '', criterion: '', owner: '', cost: '', review: '' },
