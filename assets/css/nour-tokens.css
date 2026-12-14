@@ -2,7 +2,8 @@
    نور · توكنز الهوية v1.0 (هاندأوف ١٤ ديسمبر ٢٠٢٦)
    لايت افتراضي + [data-theme="dark"] / [data-theme="midnight"]
    الخطوط: Readex Pro للعناوين والأزرار، IBM Plex Sans Arabic للنصوص
-   الملف ده بيتحمّل آخر واحد عشان يغلب توكنز base.css و nour.css.
+   الملف ده بيتحمّل آخر واحد، وكل بلوك هنا بيستخدم :root[data-theme=…]
+   عشان يغلب توكنز base.css و nour.css (نفس الـspecificity أو أعلى).
    ========================================================= */
 
 /* ---------- ١. توكنز الهاندأوف زي ما هي ---------- */
@@ -42,8 +43,11 @@
   --nour-cta-ink: #161A1D;
 }
 
-/* ---------- ٢. ربط توكنز التطبيق بالهوية ---------- */
-:root {
+/* ---------- ٢. ربط توكنز التطبيق بالهوية: لايت ---------- */
+:root,
+:root[data-theme="paper"],
+:root[data-theme="gray"],
+:root[data-theme="light"] {
   --page: var(--nour-sand);
   --bg: var(--nour-bg);
   --surface: var(--nour-surface);
@@ -80,15 +84,35 @@
   --brand-mark-ink: var(--nour-amber);
 }
 
+/* ---------- ٢ب. ربط توكنز التطبيق بالهوية: دارك ---------- */
 :root[data-theme="dark"],
 :root[data-theme="midnight"] {
   --page: #0D0F12;
+  --bg: var(--nour-bg);
+  --surface: var(--nour-surface);
+  --surface-2: var(--nour-sand);
   --surface-3: #2B323B;
+  --ink: var(--nour-ink);
   --ink-2: #E3E6EA;
+  --muted: var(--nour-ink-muted);
   --muted-2: #939CA6;
+  --line: var(--nour-border);
   --line-strong: #3B434E;
+  --brand: var(--nour-amber);
+  --brand-2: var(--nour-amber-hover);
   --brand-3: #FFC768;
+  --brand-soft: var(--nour-amber-soft);
   --brand-soft-2: rgba(245, 166, 35, .08);
+  --accent: var(--nour-amber);
+  --accent-2: var(--nour-amber-hover);
+  --accent-soft: var(--nour-amber-soft);
+  --gold: var(--nour-amber);
+  --gold-soft: var(--nour-amber-soft);
+  --success: var(--nour-teal);
+  --success-soft: var(--nour-teal-soft);
+  --info: var(--nour-teal);
+  --info-soft: var(--nour-teal-soft);
+  --on-brand: var(--nour-cta-ink);
   --feature-bg: var(--nour-sand);
   --feature-ink: var(--nour-ink);
   --feature-muted: var(--nour-ink-muted);
@@ -96,6 +120,7 @@
   --feature-soft: rgba(255, 255, 255, .06);
   --logo-bg: var(--nour-bg);
   --logo-ink: var(--nour-ink);
+  --brand-mark-ink: var(--nour-amber);
 }
 
 /* ---------- ٣. الخطوط ---------- */
