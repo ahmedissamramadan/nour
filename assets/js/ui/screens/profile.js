@@ -1,6 +1,6 @@
 import { bookReward } from '../../data/reward.js';
 import { LESSONS, MISSION, BADGES } from '../../data/lessons.js';
-import { PERSONA } from '../../data/persona.js';
+import { APP_VERSION, PERSONA } from '../../data/persona.js';
 import { THEMES } from '../../data/themes.js';
 import { GOAL_LABELS, LEVEL_LABELS, STYLE_LABELS } from '../../data/profile-options.js';
 import {
@@ -176,7 +176,7 @@ export function renderProfile(state, ui) {
 
     <footer class="home-footer">
       ${disclosureNote()}
-      <p class="tiny-muted">${formatText(PERSONA.appName)} · ${formatText(PERSONA.studioLine)} · ديمو تجريبي v0.9.0</p>
+      <p class="tiny-muted">${formatText(PERSONA.appName)} · ${formatText(PERSONA.studioLine)} · ديمو تجريبي v${APP_VERSION}</p>
     </footer>
   `;
   return appShell({ header, main, nav: bottomNav('profile'), className: 'app-frame--profile' });

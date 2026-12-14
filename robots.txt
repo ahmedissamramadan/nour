@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ahmedissamramadan.github.io/nour/sitemap.xml

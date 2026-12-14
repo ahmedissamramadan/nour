@@ -11,7 +11,8 @@
 .chat-head { display: flex; align-items: center; gap: 8px; text-align: start; min-width: 0; max-width: 100%; }
 .chat-head__avatar { display: flex; flex: 0 0 auto; }
 .chat-head div { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
-.chat-head strong { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-head strong,
+.chat-head h1 { font-size: 14px; font-weight: 700; line-height: 1.25; margin: 0; letter-spacing: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chat-head small { font-size: 9.5px; color: var(--muted); font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chat-scroll {
   flex: 1;

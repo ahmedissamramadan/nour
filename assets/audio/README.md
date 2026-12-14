@@ -1,4 +1,4 @@
-# Artelligence — التسجيلات الصوتية الثابتة
+# Artelligence - التسجيلات الصوتية الثابتة (نور / Nour)
 
 دي تسجيلات اصطناعية لشخصية «أحمد» التعليمية، مش صوت أحمد الحقيقي.
 الملفات دي بتشتغل offline بعد أول تحميل، وفيها fallback لـTTS لو التشغيل فشل.
@@ -19,7 +19,7 @@
 - MP3 CBR 128 kbps، 44.1 kHz، Mono.
 - اللودنس بين -16.5 و-16.8 LUFS، والذروة الحقيقية بين -1.2 و-1.3 dBTP.
 - مفيش clipping أو موسيقى أو مؤثرات أو reverb.
-- الـID3 فيه العنوان العربي، Artist = Artelligence، Album = Artelligence — Ahmed Voice Notes، Track = n/6، Language = ara.
+- الـID3 فيه العنوان العربي، Artist = Artelligence، Album = Artelligence - Ahmed Voice Notes، Track = n/6، Language = ara.
 - المصدر الأصلي 24 kHz / 16-bit، والماستر مرفوع لـ48 kHz / 24-bit؛ مفيش محتوى ترددي فوق 12 kHz.
 
 ## الصوت

@@ -1,5 +1,5 @@
 /* =========================================================
-   ARTELLIGENCE — Visual identity layer
+   ARTELLIGENCE - Visual identity layer
    Monochrome-first. Obsidian / Pure White / Gallery Paper,
    with controlled tonal themes (Paper / Midnight / Gray).
    No gradients, no glows, no decorative colour. Blueprint
@@ -135,7 +135,7 @@ a { color: var(--ink); }
 
 ::selection {
   background: var(--ink);
-  color: var(--on-brand);
+  color: var(--on-ink);
 }
 
 :focus-visible {
@@ -451,7 +451,7 @@ h3 {
 
 .btn--danger:hover {
   background: var(--ink) !important;
-  color: var(--on-brand) !important;
+  color: var(--on-ink) !important;
 }
 
 .btn--lg {
@@ -1117,13 +1117,13 @@ h3 {
 }
 
 .onboard--welcome {
-  padding-top: 22px;
+  padding-top: 8px;
 }
 
 .hero-mark {
-  width: 132px;
-  height: 132px;
-  margin: 4px auto 23px;
+  width: 92px;
+  height: 92px;
+  margin: 0 auto 12px;
   border: 1px solid var(--line);
   background: var(--surface);
 }
@@ -1151,8 +1151,8 @@ h3 {
 .hero-mark .brand-mark {
   position: relative;
   z-index: 2;
-  width: 88px;
-  height: 88px;
+  width: 64px;
+  height: 64px;
 }
 
 .hero-mark__glow,
@@ -1161,18 +1161,20 @@ h3 {
 }
 
 .onboard--welcome h1 {
-  font-size: clamp(28px, 8vw, 37px);
+  font-size: clamp(26px, 7.2vw, 35px);
+  margin-bottom: 6px;
 }
 
 .onboard--welcome .lead {
   max-width: 360px;
   margin-inline: auto;
-  font-size: 15px;
+  font-size: 14px;
+  line-height: 1.65;
 }
 
 .hero-quote {
-  margin: 22px 0 18px;
-  padding: 15px 16px 13px;
+  margin: 12px 0 12px;
+  padding: 12px 14px 10px;
   border: 1px solid var(--line);
   border-top: 3px solid var(--ink);
   background: var(--surface);
@@ -1181,20 +1183,35 @@ h3 {
 .hero-quote__mark {
   color: var(--ink);
   font-family: var(--font-en);
-  font-size: 44px;
+  font-size: 38px;
 }
 
 .hero-quote p {
   color: var(--ink-2);
   font-family: var(--font-ar);
-  font-size: 13.5px;
-  line-height: 1.8;
+  font-size: 13px;
+  line-height: 1.6;
 }
 
 .hero-quote__by {
   color: var(--muted);
   font-family: var(--font-kufi);
   font-size: 9.5px;
+}
+
+.onboard--welcome .stack {
+  margin-top: 12px;
+  gap: 7px;
+}
+
+.onboard--welcome .btn--lg {
+  min-height: 48px;
+  padding: 11px 18px;
+}
+
+.onboard--welcome .btn--ghost {
+  min-height: 42px;
+  padding: 8px 14px;
 }
 
 .privacy-note {
@@ -1578,7 +1595,7 @@ h3 {
   color: var(--ink-2);
 }
 
-.lesson-step__head h2 {
+.lesson-step__head h1 {
   font-size: 22px;
 }
 
@@ -1723,7 +1740,7 @@ h3 {
   color: var(--ink);
 }
 
-.summary-hero h2 {
+.summary-hero h1 {
   font-size: 24px;
 }
 
@@ -2071,9 +2088,16 @@ h3 {
   background: var(--bg);
 }
 
-.chat-head strong {
+.chat-head strong,
+.chat-head h1 {
   font-family: var(--font-kufi);
   font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .chat-head small {
@@ -2680,7 +2704,7 @@ h3 {
 .voice-note__play {
   border: 1px solid var(--ink);
   background: var(--ink) !important;
-  color: var(--on-brand) !important;
+  color: var(--on-ink) !important;
 }
 
 .switch {
@@ -2704,7 +2728,7 @@ h3 {
 }
 
 .switch.is-on span {
-  background: var(--on-brand);
+  background: var(--on-ink);
 }
 
 .mode-list {

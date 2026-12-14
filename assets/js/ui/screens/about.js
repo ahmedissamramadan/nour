@@ -1,4 +1,4 @@
-import { PERSONA } from '../../data/persona.js';
+import { APP_VERSION, PERSONA } from '../../data/persona.js';
 import { EVAL_SUMMARY } from '../../data/eval-summary.js';
 import { indexStats } from '../../core/rag.js';
 import { appShell, appHeader, appLogo, icon, disclosureNote } from '../components.js';
@@ -9,7 +9,7 @@ export function renderAbout() {
   const supportHref = whatsappUrl(PERSONA.support.whatsapp, PERSONA.support.message);
   const header = appHeader({
     start: `<a class="icon-btn" href="#/profile" aria-label="رجوع">${icon('arrowRight', 20)}</a>`,
-    center: `<div class="header-center"><strong>عن التطبيق</strong><span class="header-kicker">ديمو v0.8.6</span></div>`,
+    center: `<div class="header-center"><strong>عن التطبيق</strong><span class="header-kicker">ديمو v${APP_VERSION}</span></div>`,
     end: '',
     className: 'app-header--focus'
   });
@@ -85,7 +85,7 @@ export function renderAbout() {
 
   <footer class="home-footer">
     ${disclosureNote()}
-    <p class="tiny-muted">Noto Kufi Arabic · Noto Naskh Arabic · Inter · DejaVu Sans Mono · أيقونات SVG أصلية · ${formatText(PERSONA.appName)} ديمو تجريبي، نوفمبر 2026.</p>
+    <p class="tiny-muted">IBM Plex Sans Arabic · Noto Kufi Arabic · Noto Naskh Arabic · Inter · DejaVu Sans Mono · أيقونات SVG أصلية · ${formatText(PERSONA.appName)} ديمو تجريبي، ديسمبر 2026.</p>
     <p class="tiny-muted">هذا الديمو مش منتج نهائي، ومش بديل عن متخصص، ومش أداة دعم نفسي أو طوارئ.</p>
   </footer>`;
   return appShell({ header, main, className: 'app-frame--focus app-frame--about' });

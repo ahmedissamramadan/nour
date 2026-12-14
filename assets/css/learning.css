@@ -14,7 +14,7 @@
 }
 .lesson-step { animation: fadeUp .32s var(--ease) both; }
 .lesson-step__head { margin-bottom: 9px; }
-.lesson-step__head h2 { font-size: 22px; margin-top: 6px; }
+.lesson-step__head h1 { font-size: 22px; margin-top: 6px; }
 .step-badge {
   display: inline-flex;
   align-items: center;
@@ -69,9 +69,9 @@
 .answer.is-selected { border-color: var(--brand); background: var(--brand-soft-2); }
 .answer.is-selected .answer__marker { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
 .answer.is-correct { border-color: var(--success); background: var(--success-soft); }
-.answer.is-correct .answer__marker { background: var(--success); border-color: var(--success); color: var(--on-brand); }
+.answer.is-correct .answer__marker { background: var(--success); border-color: var(--success); color: var(--on-status); }
 .answer.is-wrong { border-color: var(--danger); background: var(--danger-soft); }
-.answer.is-wrong .answer__marker { background: var(--danger); border-color: var(--danger); color: var(--on-brand); }
+.answer.is-wrong .answer__marker { background: var(--danger); border-color: var(--danger); color: var(--on-status); }
 .answer--small { padding: 9px; }
 .answer--small .answer__text { font-size: 12.5px; }
 .answer--small .answer__marker { width: 20px; height: 20px; font-size: 9px; }
@@ -120,7 +120,7 @@
   display: flex; align-items: center; justify-content: center;
   margin: 0 auto 10px;
 }
-.summary-hero h2 { font-size: 23px; margin-bottom: 5px; }
+.summary-hero h1 { font-size: 23px; margin-bottom: 5px; }
 .summary-hero .muted { font-size: 12.5px; max-width: 310px; margin-inline: auto; }
 .takeaways { display: flex; flex-direction: column; gap: 7px; margin: 18px 0 13px; }
 .takeaway { display: flex; gap: 9px; align-items: flex-start; background: var(--surface); border: 1px solid var(--line); border-radius: 13px; padding: 11px; }

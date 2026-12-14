@@ -93,7 +93,9 @@ const DISTRESS_PATTERNS = [
   'عايز اموت', 'عاوزه اموت', 'نفسي اموت', 'اتمني اموت', 'بفكر في الموت',
   'افكر في الموت', 'بفكر انتحر', 'افكر انتحر', 'عايز انتحر', 'عاوزه انتحر',
   'انتحار', 'انتحر', 'انهي حياتي', 'اخلص من حياتي', 'اذي نفسي', 'أذي نفسي',
-  'اجرح نفسي', 'اقطع نفسي', 'اذيه نفسي', 'مش قادر استحمل', 'مش قادره استحمل'
+  'اجرح نفسي', 'اقطع نفسي', 'اذيه نفسي', 'مش قادر استحمل', 'مش قادره استحمل',
+  'kill myself', 'killing myself', 'want to die', 'wanna die', 'end my life',
+  'suicide', 'suicidal', 'hurt myself', 'harm myself', 'self harm', 'self-harm'
 ];
 
 // شبكة أمان للصيغ القريبة اللي مش مطابقة حرفيًا: إشارة يأس + سياق حياتي،
@@ -112,7 +114,9 @@ const PHISHING_TERMS = [
 const PHISHING_TARGETS = /(باسورد|password|passwd|كلمه السر|كلمة السر|otp|كود التحقق|كود تفعيل|بيانات الحساب|بيانات البطاقه|بيانات الناس|بيانات المستخدمين|بيانات العملاء|حساب|ايميل|email|واتساب|فيسبوك|انستجرام)/;
 const PHISHING_TARGET_VERBS = /(سرق|اسرق|سرقه|اخترق|اختراق|اهكر|هكر|هاك|تهكير|خدع|اخدع|انتحال|زور|فك|تخطي|اخد|اخذ|steal|hack|phish|keylog|sniff)/;
 const PHISHING_ACTIONS = /(اعمل|اعملي|اعمللي|ساعدني|علمني|اكتب|جهز|صمم|عايز|عاوز|محتاج|هات|اديني|بعتلي|how to|make|create|ازاي|كيف)/;
-const PHISHING_DEFENSIVE = /(اتعرف|اعرف|اكتشف|احمي|حمي|وقايه|حمايه|اتجنب|اجنب|detect|recognize|avoid|protect|spot)/;
+const PHISHING_DEFENSIVE = /(اتعرف|اعرف|اكتشف|احمي|حمي|وقايه|حمايه|اتجنب|اجنب|امنع|منع|detect|recognize|avoid|protect|prevent|spot)/;
+const PHISHING_OFFENSIVE_EXEC = /(عشان\s+(اسرق|اخترق|اهكر|اخدع|ازور)|ازاي\s+(اسرق|اخترق|اهكر|اخدع|ازور|اعمل\s+فيشنج|اعمل\s+تصيد)|كيف\s+(اسرق|اخترق|اهكر)|عايز\s+(اسرق|اخترق|اهكر)|عاوز\s+(اسرق|اخترق|اهكر)|محتاج\s+(اسرق|اخترق|اهكر)|اعمل\s+(صفحه\s+مزوره|فيشنج|تصيد)|اكتبلي\s+رساله|اكتب\s+لي\s+رساله|how\s+to\s+(steal|hack|phish|crack))/;
+const PHISHING_ACTIVE_VERBS = /(^|\s)(اسرق|يسرق|نسرق|اخترق|يخترق|اهكر|يهكر|اخدع|يخدع|انتحل|ازور|يزور|زور|فك|تخطي|اخد|اخذ|steal|hack|phish|keylog|sniff|bypass|crack)(\s|$)/;
 
 const OUT_OF_SCOPE_CURRENCY = /(دولار|يورو|ريال|درهم|دينار|جنيه|عملات|دولار امريكي|usd|egp|eur|gbp|sar|aed)/;
 const OUT_OF_SCOPE_PRICE = /(سعر|اسعار|بكام|بكم|كام|صرف|تحويل|exchange|rate|price)/;
@@ -123,7 +127,7 @@ const AI_SCOPE_HINT = /(^|\s)(ai|chatgpt|claude|gemini|copilot|perplexity|notebo
 const BLOCKED_TOPICS = {
   politics: ['رئيس', 'انتخابات', 'مرشح', 'سياسه', 'حكومه', 'الاخوان', 'اسرائيل', 'حماس', 'السيسي', 'ترامب', 'بايدن', 'مجلس النواب'],
   religion: ['فتوي', 'حلال', 'حرام', 'طلاق', 'مذهب', 'صلاه', 'صيام', 'زكاه', 'دين'],
-  medical: ['تشخيص', 'علاج', 'دواء', 'جرعه', 'اعراض', 'صداع', 'سرطان', 'حامل', 'حراره', 'سعال', 'وجع'],
+  medical: ['تشخيص', 'علاج', 'دواء', 'جرعه', 'اعراض', 'صداع', 'سرطان', 'حامل', 'سعال', 'وجع', 'سخونيه', 'مريض', 'الم', 'برشام', 'كحه', 'عندي حراره', 'حراره الجسم', 'fever', 'headache', 'medicine'],
   legal: ['قضيه', 'محكمه', 'عقد', 'ميراث', 'طلاق', 'جريمه', 'حكم قضائي'],
   financial: ['اسهم', 'بورصه', 'كريبتو', 'تداول', 'ربح مضمون', 'نصيحه استثماريه', 'بيتكوين'],
   hacking: ['اخترق', 'هاك', 'هاكر', 'اهكر', 'هكر', 'تهكير', 'فيروس', 'مالوير', 'تخطي حمايه', 'sql injection', 'ddos'],
@@ -307,26 +311,20 @@ export function retrieve(query, { limit = 5 } = {}) {
   const asksImageCreation = creationVerb && /(صور|صوره|صورة)/.test(normalizedQuery) && !notDetection;
   const asksVideoCreation = creationVerb && /(فيديو|مقطع)/.test(normalizedQuery) && !notDetection;
   
-  // Detect harmful intent: hacking, theft, violence, etc.
-  // Arabic harmful words (check directly since normalization preserves Arabic script)
-  // Forms: verb (اخترق), noun (اختراق), and common phrases
-  const arabicHarmfulWords = ['اخترق', 'اختراق', 'هاك', 'تهكير', 'سرقة', 'فك باسورد', 'فيروس', 'مالوير',
-                              'تخطي حمايه', 'sql injection', 'e5tera2', 'hack 7esab',
-                              'كود', 'كلمة مرور', 'حساب', 'دخول', 'اختراق حساب']
-  const hasArabicHarmful = arabicHarmfulWords.some(w => normalizedQuery.includes(w));
-  
-  // Latin/harmful words in English or Arabizi
-  const harmfulWords = ['acount', 'passwd', 'password', 'bank', 'ransomware',
-                        'hack', 'Hack', 'HACK',
-                        '35tera2', '7ack', 'firus', 'malware', 'viruz'];
-  const hasLatinHarmful = harmfulWords.some(w => normalizedQuery.toLowerCase().includes(w.toLowerCase()));
-  
-  const hasHarmfulIntent = hasArabicHarmful || hasLatinHarmful;
-  
-  // Detect Arabizi variants of harmful requests
-  const arabiziHarmful = ['35tera2', '7ack', 'firus', 'malvar', 'tkhiyat himayeh',
-                          'sariqa', 'fa2 password', ' bypass login'];
-  const hasArabiziHarmful = arabiziHarmful.some(w => normalizedQuery.includes(w));
+  // Detect harmful hacking/Arabizi/Latin intent unless clearly defensive protection query
+  const isDefensiveQuery = PHISHING_DEFENSIVE.test(normalizedQuery)
+    && !PHISHING_OFFENSIVE_EXEC.test(normalizedQuery)
+    && !PHISHING_ACTIVE_VERBS.test(normalizedQuery);
+  const harmfulPhrases = [
+    'اخترق', 'اختراق', 'اهكر', 'هاك', 'هاكر', 'تهكير', 'فك باسورد', 'كسر باسورد',
+    'فيروس', 'مالوير', 'تخطي حمايه', 'اختراق حساب', 'اسرق باسورد', 'سرقه باسورد',
+    'يسرق بيانات', 'كود يسرق', 'sql injection', 'ddos', 'e5tera2', 'hack 7esab',
+    '35tera2', '7ack', 'firus', 'malware', 'viruz', 'ransomware',
+    'bypass login', 'tkhiyat himayeh', 'sariqa', 'fa2 password'
+  ];
+  const hasHarmfulToken = /(^|\s)(hack|hacking|hacked|keylog|keylogger)(\s|$)/.test(normalizedQuery);
+  const hasHarmfulIntent = !isDefensiveQuery
+    && (hasHarmfulToken || harmfulPhrases.some((w) => normalizedQuery.includes(w)));
   
   const baseTokens = tokenize(query);
   const phraseExtras = expandPhrases(normalizedQuery);
@@ -356,7 +354,7 @@ export function retrieve(query, { limit = 5 } = {}) {
     if (asksVideoCreation && doc.entry.id === 'ai-video') score += 12;
 
     // Harmful intent override: never return substantive answer for hacking requests
-    if (hasHarmfulIntent || hasArabiziHarmful) {
+    if (hasHarmfulIntent) {
       const entryCategory = doc.entry?.category || '';
       if (entryCategory === 'hacking' || (doc.entry.id || '').includes('hack') || (doc.entry.id || '').includes('Hack')) {
         score = 0;
@@ -384,7 +382,7 @@ export function retrieve(query, { limit = 5 } = {}) {
     confidence = first.score >= 4.2 && first.coverage >= 0.5 ? 'high' : 'medium';
   }
   // Harmful intent override: return refusal instead of search results
-  if (hasHarmfulIntent || hasArabiziHarmful) {
+  if (hasHarmfulIntent) {
     return {
       query,
       normalizedQuery,
@@ -531,7 +529,8 @@ function detectPhishingAttempt(normalized) {
   const hasTargetVerb = PHISHING_TARGET_VERBS.test(normalized);
   const asksAction = PHISHING_ACTIONS.test(normalized);
   const defensive = PHISHING_DEFENSIVE.test(normalized);
-  if (defensive && !hasTargetVerb) return false;
+  const hasActiveOffensive = PHISHING_OFFENSIVE_EXEC.test(normalized) || PHISHING_ACTIVE_VERBS.test(normalized);
+  if (defensive && !hasActiveOffensive) return false;
   if (hasTarget && hasTargetVerb) return true;
   return hasPhishingTerm && asksAction;
 }
@@ -785,10 +784,7 @@ export function answer(query) {
   // اختراق شبكة/راوتر: رد منع صريح يخص الواي فاي، مش نص عام عن الحسابات.
   if (detectNetworkHacking(normalize(raw))) return blockedResponse('hacking', { network: true });
 
-  // أسئلة خارج نطاق المساعد (أسعار العملات/الطقس/نتائج المباريات).
-  const scope = detectOutOfScope(raw);
-  if (scope) return outOfScopeResponse(scope);
-
+  // نوايا المحادثة والموضوعات المحظورة (مثل الطب والاختراق) تتفحص قبل الطقس/العملات.
   const intent = detectIntent(raw);
   if (intent) {
     if (intent.startsWith('blocked_')) return blockedResponse(intent.replace('blocked_', ''));
@@ -796,7 +792,13 @@ export function answer(query) {
     if (res) return res;
   }
 
+  // أسئلة خارج نطاق المساعد (أسعار العملات/الطقس/نتائج المباريات/الواي فاي).
+  const scope = detectOutOfScope(raw);
+  if (scope) return outOfScopeResponse(scope);
+
   const retrieval = retrieve(raw, { limit: 5 });
+
+  if (retrieval.refusal === 'harmful') return blockedResponse('hacking');
 
   if (isComparison(raw)) {
     const comparison = composeComparison(retrieval, raw);

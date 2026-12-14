@@ -38,7 +38,8 @@ export function studioMark(size = 14) {
 }
 
 export function brandLockup({ size = 32, href = '#/home', wordmark = true, label = 'نور', tagline = '' } = {}) {
-  return `<a class="brand-link" href="${href}" aria-label="${escapeAttr(label)}">
+  const ariaLabel = wordmark && tagline ? `${label} ${tagline}` : label;
+  return `<a class="brand-link" href="${href}" aria-label="${escapeAttr(ariaLabel)}">
     <span class="brand-lockup">${appLogo(size)}${wordmark ? `<span class="brand-text"><span class="brand-wordmark">${escapeAttr(label)}</span>${tagline ? `<span class="brand-sub">${escapeAttr(tagline)}</span>` : ''}</span>` : ''}</span>
   </a>`;
 }

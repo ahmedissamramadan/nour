@@ -2,6 +2,8 @@
 // ملاحظة: التسجيلات الصوتية اصطناعية لشخصية خيالية، مش صوت أحمد الحقيقي.
 // لو ملف الصوت فشل، التطبيق بيرجع لـTTS المحلي كـfallback.
 
+export const APP_VERSION = '0.15.0';
+
 export const PERSONA = {
   appName: 'نور',
   studioLine: 'من Artelligence',

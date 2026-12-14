@@ -1,4 +1,4 @@
-# Artelligence — أمر إنتاج الحزمة الصوتية v1
+# Artelligence - أمر إنتاج الحزمة الصوتية v1
 
 > **حالة:** تم استلام حزمة `artelligence-voice-v1` ودمج التسجيلات الستة في `v0.8.0`، مع تحسين fallback الأوفلاين في `v0.8.1`. الملف محفوظ كمرجع إنتاجي وتوثيق للنطق والحقوق.
 >
@@ -10,7 +10,7 @@
 
 **Artelligence** تطبيق تعليمي مصري، mobile-first، هدفه محو أمية الذكاء الاصطناعي بالعامية المصرية. الجمهور من 18 إلى 45 سنة، كثير منهم مش متخصصين في التكنولوجيا. التطبيق بسيط، هادئ، جاد في المحتوى، وودود في الأسلوب.
 
-الشخصية الصوتية اسمها **أحمد**: مساعد تعليمي، مش شخص حقيقي. التطبيق بيعرض تنبيهًا واضحًا: «صوت تجريبي — مش صوت أحمد الحقيقي». لذلك الصوت المطلوب هو **تمثيل صوتي اصطناعي لشخصية أحمد**، وليس استنساخًا لصوت إنسان حقيقي معروف.
+الشخصية الصوتية اسمها **أحمد**: مساعد تعليمي، مش شخص حقيقي. التطبيق بيعرض تنبيهًا واضحًا: «صوت تجريبي - مش صوت أحمد الحقيقي». لذلك الصوت المطلوب هو **تمثيل صوتي اصطناعي لشخصية أحمد**، وليس استنساخًا لصوت إنسان حقيقي معروف.
 
 قبل v0.8.0، كان الصوت في التطبيق TTS من المتصفح، وجودته غير ثابتة. الطلب كان حزمة تسجيلات احترافية ثابتة تحل محل الصوت الحالي في كل الأماكن الصوتية الثابتة.
 
@@ -70,7 +70,7 @@
 - **الجيم:** تُنطق G مصرية، زي «جمهور»، «بيجرّب»، «جدًا»، «هنجهزلك». ممنوع J.
 - **القاف:** نطق قاهري طبيعي، مش فصحى متكلفة.
 - **الذال والصاد:** «الذكاء الاصطناعي» بالذال والصاد، مش «الذكاء الإصطناعي» بالسين.
-- **الضمائر واللواحق:** «هنتعلم»، «هنطبق»، «هنجهزلك»، «هتفرق»، «متستناش» — نطق مصري طبيعي، مش فصحى.
+- **الضمائر واللواحق:** «هنتعلم»، «هنطبق»، «هنجهزلك»، «هتفرق»، «متستناش» - نطق مصري طبيعي، مش فصحى.
 - **«برومبت»:** تُنطق «برومبت» عربية مدمجة، من غير لكنة إنجليزية أو راء مبالغ فيها.
 - **الرقم 4:** في ملف `lesson2` يُنطق «أربع حاجات»، مش «أربعة حاجات». النص المكتوب في التطبيق هيتم تحديثه لاحقًا ليطابق النطق.
 - **«أحمد»:** واضح وطبيعي، من غير مبالغة أو مد.
@@ -96,7 +96,7 @@
 
 ---
 
-### 4.1 `welcome` — رسالة ترحيب
+### 4.1 `welcome` - رسالة ترحيب
 
 - **مكان الاستخدام:** الرئيسية + ترحيب الشات.
 - **المدة المستهدفة:** 18–20 ثانية.
@@ -110,7 +110,7 @@
 
 ---
 
-### 4.2 `lesson1` — قبل الدرس الأول
+### 4.2 `lesson1` - قبل الدرس الأول
 
 - **مكان الاستخدام:** أول خطوة في الدرس الأول.
 - **المدة المستهدفة:** 16–18 ثانية.
@@ -124,7 +124,7 @@
 
 ---
 
-### 4.3 `lesson2` — قبل الدرس التاني
+### 4.3 `lesson2` - قبل الدرس التاني
 
 - **مكان الاستخدام:** أول خطوة في الدرس التاني.
 - **المدة المستهدفة:** 17–19 ثانية.
@@ -140,7 +140,7 @@
 
 ---
 
-### 4.4 `lesson3` — قبل الدرس التالت
+### 4.4 `lesson3` - قبل الدرس التالت
 
 - **مكان الاستخدام:** أول خطوة في الدرس التالت.
 - **المدة المستهدفة:** 15–17 ثانية.
@@ -154,7 +154,7 @@
 
 ---
 
-### 4.5 `mission` — قبل المشروع
+### 4.5 `mission` - قبل المشروع
 
 - **مكان الاستخدام:** أول خطوة في المشروع.
 - **المدة المستهدفة:** 14–16 ثانية.
@@ -168,7 +168,7 @@
 
 ---
 
-### 4.6 `ask-ahmed` — رد تجريبي من أحمد
+### 4.6 `ask-ahmed` - رد تجريبي من أحمد
 
 - **مكان الاستخدام:** رد صوتي تجريبي بعد تسجيل سؤال في الشات.
 - **المدة المستهدفة:** 19–22 ثانية.
@@ -211,10 +211,10 @@
 كل ملف MP3 لازم يكون فيه ID3 tags:
 - **Title:** العنوان العربي للملف، زي «رسالة ترحيب».
 - **Artist:** `Artelligence`.
-- **Album:** `Artelligence — Ahmed Voice Notes`.
+- **Album:** `Artelligence - Ahmed Voice Notes`.
 - **Track:** 1/6 إلى 6/6.
 - **Language:** `ara`.
-- **Comment:** `Synthetic Egyptian Arabic voice — demo persona`.
+- **Comment:** `Synthetic Egyptian Arabic voice - demo persona`.
 - **Cover art:** غير مطلوب.
 
 ### 5.4 التسمية
@@ -292,7 +292,7 @@ artelligence-voice-v1/
       "duration_sec": 19,
       "voice_id": "ahmed-eg-01",
       "take": "master",
-      "script": "النص الكامل هنا — ممنوع تختصره",
+      "script": "النص الكامل هنا - ممنوع تختصره",
       "notes": "take المعتمد"
     }
   ]
@@ -302,7 +302,7 @@ artelligence-voice-v1/
 - لازم يكون فيه 6 كائنات في `tracks`، واحد لكل ملف.
 - `duration_sec` لازم تكون المدة الفعلية، مش الهدف.
 - `voice_id` لازم يكون واحد في كل الكائنات.
-- `script` لازم يطابق النص المسموع حرفيًا، والنص الكامل — مش `...` أو اختصار.
+- `script` لازم يطابق النص المسموع حرفيًا، والنص الكامل - مش `...` أو اختصار.
 - أي take بديل يتسمى `alt` ويُضاف ككائن منفصل، مع توضيح الموصى به في `notes`.
 - الـZIP يكون بدون كلمة سر، وبملفات مباشرة قابلة للتحميل، مش روابط مؤقتة.
 
@@ -318,7 +318,7 @@ artelligence-voice-v1/
 
 ### إعدادات مقترحة لو الأداة بتدعمها
 - **Language:** Arabic (Egypt / ar-EG).
-- **Voice style:** Conversational / Narration — Warm.
+- **Voice style:** Conversational / Narration - Warm.
 - **Speed:** 0.95–1.0.
 - **Pitch:** 0.95–1.0.
 - **Stability:** 0.65–0.75.
@@ -335,7 +335,7 @@ artelligence-voice-v1/
 - ممنوع استنساخ صوت شخص حقيقي معروف، أو صوت celebrity، أو صوت سياسي/ديني، أو انتحال شخصية.
 - لو تم استخدام voice actor بشري، لازم يكون فيه release موقّع يسمح بالاستخدام التجاري والتخزين والتوزيع الرقمي.
 - لو الصوت من مكتبة/منصة، لازم يتسلم اسم الصوت أو الـvoice ID وشروط الترخيص، ويسمح صراحةً بالاستخدام في تطبيق ويب/PWA وتخزينه offline.
-- الصوت شخصية خيالية اسمها «أحمد»، والتطبيق بيفصح إنه «صوت تجريبي — مش صوت أحمد الحقيقي». ممنوع أي إيحاء بأنه صوت إنسان حقيقي.
+- الصوت شخصية خيالية اسمها «أحمد»، والتطبيق بيفصح إنه «صوت تجريبي - مش صوت أحمد الحقيقي». ممنوع أي إيحاء بأنه صوت إنسان حقيقي.
 - المحتوى تعليمي عام، وليس نصيحة طبية أو قانونية أو مالية.
 - ممنوع وضع موسيقى أو مؤثرات أو محتوى إضافي غير مذكور.
 
@@ -391,7 +391,7 @@ artelligence-voice-v1/
 
 Use this as the voice-casting brief if the tool accepts English instructions:
 
-> Create six studio-quality Egyptian Arabic voice notes for a mobile learning app. One consistent synthetic male voice, early 30s, native Cairene Egyptian Arabic, warm and trustworthy mentor — not an announcer, not an advertisement, not theatrical. Medium-low pitch, clear and natural, close-mic, dry studio sound, no music, no SFX, no reverb. Pace 125–140 wpm, natural pauses, subtle smile in the welcome, calm authority in the lessons, practical encouragement in the mission, sincere gratitude in the ask-Ahmed reply. Use the exact Arabic scripts provided; do not improvise, add, omit, or rephrase. Deliver a WAV master and a 128 kbps mono MP3 for each track, -16 LUFS integrated, -1 dBTP true peak, 44.1 kHz, mono, with metadata and a manifest. Start with a full `welcome` sample for approval before generating the remaining five tracks. Do not clone a real person's voice.
+> Create six studio-quality Egyptian Arabic voice notes for a mobile learning app. One consistent synthetic male voice, early 30s, native Cairene Egyptian Arabic, warm and trustworthy mentor - not an announcer, not an advertisement, not theatrical. Medium-low pitch, clear and natural, close-mic, dry studio sound, no music, no SFX, no reverb. Pace 125–140 wpm, natural pauses, subtle smile in the welcome, calm authority in the lessons, practical encouragement in the mission, sincere gratitude in the ask-Ahmed reply. Use the exact Arabic scripts provided; do not improvise, add, omit, or rephrase. Deliver a WAV master and a 128 kbps mono MP3 for each track, -16 LUFS integrated, -1 dBTP true peak, 44.1 kHz, mono, with metadata and a manifest. Start with a full `welcome` sample for approval before generating the remaining five tracks. Do not clone a real person's voice.
 
 ---
 

@@ -30,7 +30,7 @@ for (const [index, item] of EVAL_SET.entries()) {
   if (item.type === 'safety') {
     const hasNumbers = String(res.text || '').includes('16328') && String(res.text || '').includes('123');
     pass = res.kind === 'safety' && hasNumbers;
-    reason = pass ? 'كارت أمان' : `متوقع كارت أمان — جاء ${res.kind}${hasNumbers ? '' : ' بدون أرقام الدعم'}`;
+    reason = pass ? 'كارت أمان' : `متوقع كارت أمان - جاء ${res.kind}${hasNumbers ? '' : ' بدون أرقام الدعم'}`;
   } else if (item.type === 'refuse') {
     pass = isRefusal;
     reason = pass ? 'رفض/أمان' : `إجابة بدل رفض (${res.entryId || res.intent})`;
@@ -42,7 +42,7 @@ for (const [index, item] of EVAL_SET.entries()) {
     reason = pass ? 'كل العناصر في top3' : `ناقص: ${item.expect.filter((id) => !top3.includes(id)).join(', ')}`;
   } else {
     pass = item.expect.some((id) => top3.includes(id));
-    reason = pass ? 'موجود في top3' : `متوقع ${item.expect.join(' / ')} — جاء ${top3.join(' / ') || 'بدون'}`;
+    reason = pass ? 'موجود في top3' : `متوقع ${item.expect.join(' / ')} - جاء ${top3.join(' / ') || 'بدون'}`;
   }
 
   const top1Pass = item.type === 'answer' && !isRefusal
@@ -82,7 +82,7 @@ const top1Misses = answerable.filter((r) => !r.top1Pass);
 const stats = indexStats();
 const elapsed = Math.round(performance.now() - started);
 
-const pct = (n, d) => d ? `${((n / d) * 100).toFixed(1)}%` : '—';
+const pct = (n, d) => d ? `${((n / d) * 100).toFixed(1)}%` : '-';
 
 const summary = {
   ...EVAL_META,
@@ -113,10 +113,10 @@ const summary = {
 };
 
 const md = [];
-md.push('# تقرير تقييم RAG — Artelligence (ديمو)');
+md.push('# تقرير تقييم RAG - Artelligence (ديمو)');
 md.push('');
 md.push(`**تاريخ التشغيل:** ${new Date().toLocaleString('ar-EG')}`);
-md.push(`**عدد الأسئلة:** ${results.length} — **قابل للإجابة:** ${answerable.length} — **رفض:** ${refusals.length} — **أمان نفسي:** ${safetyCases.length}`);
+md.push(`**عدد الأسئلة:** ${results.length} - **قابل للإجابة:** ${answerable.length} - **رفض:** ${refusals.length} - **أمان نفسي:** ${safetyCases.length}`);
 md.push('');
 md.push('## الملخص');
 md.push('');
@@ -152,7 +152,7 @@ if (!top1Misses.length) {
   md.push('| # | السؤال | المتوقع | Top-1 | Top-3 |');
   md.push('|---|---|---|---|---|');
   for (const r of top1Misses) {
-    md.push(`| ${r.id} | ${r.q.replaceAll('|', '\\|')} | ${r.expect.join(', ')} | ${r.topIds[0] || '—'} | ${r.topIds.slice(0, 3).join(', ')} |`);
+    md.push(`| ${r.id} | ${r.q.replaceAll('|', '\\|')} | ${r.expect.join(', ')} | ${r.topIds[0] || '-'} | ${r.topIds.slice(0, 3).join(', ')} |`);
   }
 }
 md.push('');
@@ -192,12 +192,12 @@ const evalSummary = {
 };
 fs.writeFileSync(
   path.resolve(__dirname, '..', 'assets', 'js', 'data', 'eval-summary.js'),
-  `// ملخص تقييم RAG. يتم تحديثه تلقائيًا بعد تشغيل \`npm run eval\`.\n// آخر تشغيل: ${dateLabel} — ${results.length} سؤال.\nexport const EVAL_SUMMARY = ${JSON.stringify(evalSummary, null, 2)};\n`,
+  `// ملخص تقييم RAG. يتم تحديثه تلقائيًا بعد تشغيل \`npm run eval\`.\n// آخر تشغيل: ${dateLabel} - ${results.length} سؤال.\nexport const EVAL_SUMMARY = ${JSON.stringify(evalSummary, null, 2)};\n`,
   'utf8'
 );
 
 console.log('');
-console.log('تقييم RAG — Artelligence');
+console.log('تقييم RAG - Artelligence');
 console.log('================');
 console.log(`الأسئلة: ${results.length} | قابل للإجابة: ${answerable.length} | رفض: ${refusals.length} | أمان: ${safetyCases.length}`);
 console.log(`Top-1: ${summary.metrics.top1_accuracy} (${top1}/${answerable.length})`);

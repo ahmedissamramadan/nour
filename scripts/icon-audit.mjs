@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Artelligence — فحص ثابت لحزمة الأيقونات قبل التصدير.
+// Artelligence - فحص ثابت لحزمة الأيقونات قبل التصدير.
 // التشغيل: npm run audit:icons
 
 import fs from 'node:fs';
@@ -149,10 +149,10 @@ check(
 );
 
 const passed = checks.filter((item) => item.ok).length;
-console.log('Artelligence — فحص حزمة الأيقونات');
+console.log('Artelligence - فحص حزمة الأيقونات');
 console.log('==================================');
 for (const item of checks) {
-  console.log(`${item.ok ? '✅' : '❌'} ${item.name}${item.detail ? ` — ${item.detail}` : ''}`);
+  console.log(`${item.ok ? '✅' : '❌'} ${item.name}${item.detail ? ` - ${item.detail}` : ''}`);
 }
 console.log('----------------------------------');
 console.log(`${passed}/${checks.length} ناجح`);

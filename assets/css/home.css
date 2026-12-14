@@ -13,20 +13,20 @@
   padding: 10px 0 34px;
   animation: fadeUp .4s var(--ease) both;
 }
-.onboard--welcome { text-align: center; padding-top: 19px; }
+.onboard--welcome { text-align: center; padding-top: 8px; }
 .hero-mark {
   position: relative;
-  width: 118px;
-  height: 118px;
-  margin: 4px auto 22px;
+  width: 92px;
+  height: 92px;
+  margin: 0 auto 12px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .hero-mark .logo-img {
-  width: 96px;
-  height: 96px;
-  border-radius: 26px;
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
   position: relative;
   z-index: 2;
   box-shadow: none;
@@ -44,8 +44,8 @@
   z-index: 3;
   inset-inline-end: 0;
   top: 2px;
-  width: 37px;
-  height: 37px;
+  width: 34px;
+  height: 34px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -55,15 +55,15 @@
   border: 2px solid var(--bg);
   box-shadow: var(--shadow-sm);
 }
-.onboard--welcome h1 { font-size: clamp(28px, 8vw, 36px); margin-bottom: 10px; }
-.onboard--welcome .lead { max-width: 370px; margin-inline: auto; font-size: 15px; }
+.onboard--welcome h1 { font-size: clamp(26px, 7.2vw, 34px); margin-bottom: 6px; }
+.onboard--welcome .lead { max-width: 370px; margin-inline: auto; font-size: 14px; line-height: 1.65; }
 .hero-quote {
   text-align: start;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 18px;
-  padding: 15px 16px 13px;
-  margin: 20px 0 18px;
+  padding: 12px 14px 10px;
+  margin: 12px 0 12px;
   position: relative;
   box-shadow: var(--shadow-sm);
 }
@@ -71,14 +71,14 @@
   position: absolute;
   top: -13px;
   inset-inline-start: 15px;
-  font-size: 46px;
+  font-size: 38px;
   line-height: 1;
   color: var(--accent);
   font-family: Georgia, serif;
 }
-.hero-quote p { font-size: 14px; color: var(--ink-2); line-height: 1.7; padding-top: 5px; }
-.hero-quote__by { display: block; font-size: 11px; color: var(--muted); margin-top: 7px; font-weight: 600; }
-.onboard .stack { margin-top: 17px; }
+.hero-quote p { font-size: 13px; color: var(--ink-2); line-height: 1.6; padding-top: 4px; }
+.hero-quote__by { display: block; font-size: 11px; color: var(--muted); margin-top: 5px; font-weight: 600; }
+.onboard .stack { margin-top: 12px; }
 .onboard .privacy-note { justify-content: center; }
 .privacy-note {
   display: flex;

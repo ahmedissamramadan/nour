@@ -50,7 +50,7 @@ const ui = {
   chat: { typing: false, prefill: '', queuePending: false, listening: false },
   tools: { category: 'all', query: '' },
   glossary: { query: '' },
-  office: { draft: '' },
+  office: { draft: '', output: '' },
   sheet: null
 };
 
@@ -130,7 +130,7 @@ function openDisclosure() {
     </div>
     <div class="sheet-block">
       <h3>${icon('lock', 17)} الخصوصية</h3>
-      <p>كل حاجة بتتخزن في متصفحك فقط. مفيش سيرفر، مفيش حساب، ومفيش تتبع. تقدر تمسح كل بياناتك من صفحة "أنا".</p>
+      <p>بياناتك بتتخزن محليًا على جهازك أولًا (المحادثات والمسودات مش بتتبعت لأي سيرفر). لو وافقت على حفظ التقدم، بنحفظ خطوات الدروس وإجابات «خدمات» باسم مجهول، ولو بعتّ طلب خدمة بموافقتك بنحفظ وسيلة التواصل اللي كتبتها. تقدر توقف الحفظ أو تمسح كل البيانات من صفحة «أنا».</p>
     </div>
     <div class="sheet-block">
       <h3>${icon('volume', 17)} الصوت</h3>
@@ -262,6 +262,7 @@ function resetUi() {
   ui.chat = { typing: false, prefill: '', queuePending: false, listening: false };
   ui.tools = { category: 'all', query: '' };
   ui.glossary = { query: '' };
+  ui.office = { draft: '', output: '' };
   ui.sheet = null;
   renderSheet();
 }
@@ -706,6 +707,38 @@ function filterGlossaryDom(value) {
   if (count) count.textContent = `${visible} مصطلح`;
   const empty = document.getElementById('glossary-empty');
   if (empty) empty.hidden = visible !== 0;
+}
+
+function captureOfficeInputs({ commit = false } = {}) {
+  const office = store.state.office || {};
+  const contract = { ...(office.contract || {}) };
+  const criteria = { ...(office.criteria || {}) };
+  let contractChanged = false;
+  let criteriaChanged = false;
+  ['role', 'job', 'sources', 'output', 'forbidden', 'escalate', 'criterion', 'owner', 'cost', 'review'].forEach((key) => {
+    const field = document.querySelector(`[data-input="office-c-${key}"]`);
+    if (field) {
+      contract[key] = field.value.trim().slice(0, 240);
+      contractChanged = true;
+    }
+  });
+  ['outC', 'resultC', 'normal', 'missing', 'conflict'].forEach((key) => {
+    const field = document.querySelector(`[data-input="office-k-${key}"]`);
+    if (field) {
+      criteria[key] = field.value.trim().slice(0, 240);
+      criteriaChanged = true;
+    }
+  });
+  const taskField = document.querySelector('[data-input="office-task"]');
+  if (taskField) ui.office.draft = taskField.value;
+  const outputField = document.querySelector('[data-input="office-output"]');
+  if (outputField) ui.office.output = outputField.value;
+  if (contractChanged || criteriaChanged) {
+    const patch = {};
+    if (contractChanged) patch.contract = contract;
+    if (criteriaChanged) patch.criteria = criteria;
+    store.saveOffice(patch, { commit });
+  }
 }
 
 function handleAction(actionEl, event) {
@@ -1352,8 +1385,9 @@ function handleAction(actionEl, event) {
         render();
         return;
       }
-      store.saveOffice({ step: 3 });
+      store.saveOffice({ step: 3, sub: 1 });
       render();
+      scrollToTop();
       showToast('العقد اتحفظ. دلوقتي المعيار.', 'success');
       return;
     }
@@ -1370,8 +1404,9 @@ function handleAction(actionEl, event) {
         render();
         return;
       }
-      store.saveOffice({ step: 4 });
+      store.saveOffice({ step: 4, sub: 1 });
       render();
+      scrollToTop();
       showToast('المعيار اتكتب قبل التشغيل. تمام.', 'success');
       return;
     }
@@ -1381,8 +1416,10 @@ function handleAction(actionEl, event) {
       const output = (area?.value || '').trim().slice(0, 4000);
       if (output.length < 10) { showToast('الصق مخرج الوكيل الأول.', 'warn'); return; }
       const run = { id: `run-${Date.now()}`, output, verdict: '', error: '', rule: '' };
-      store.saveOffice({ runs: [run, ...(office.runs || [])], step: 5 });
+      ui.office.output = '';
+      store.saveOffice({ runs: [run, ...(office.runs || [])], step: 5, sub: 1 });
       render();
+      scrollToTop();
       showToast('اتسجل. صنّفه في السجل.', 'success');
       return;
     }
@@ -1431,6 +1468,7 @@ function handleAction(actionEl, event) {
       return;
     }
     case 'office-next': {
+      captureOfficeInputs({ commit: true });
       const office = store.state.office;
       if (office.step === 1 && !office.chosen) { showToast('اختار مهمة الوكيل الأول.', 'warn'); return; }
       const step = Number(office.step) || 1;
@@ -1442,6 +1480,7 @@ function handleAction(actionEl, event) {
       return;
     }
     case 'office-back': {
+      captureOfficeInputs({ commit: true });
       const office = store.state.office;
       const step = Number(office.step) || 1;
       const sub = Number(office.sub) === 2 ? 2 : 1;
@@ -1455,6 +1494,7 @@ function handleAction(actionEl, event) {
     }
     case 'office-restart': {
       if (!window.confirm('هتبدأ وكيل جديد وتمسح عقد وسجل الوكيل الحالي. باقي تقدمك في نور مش هيتأثر. متأكد؟')) return;
+      ui.office = { draft: '', output: '' };
       store.saveOffice({ step: 1, sub: 1, tasks: [], chosen: '', contract: { role: '', job: '', sources: '', output: '', forbidden: '', escalate: '', criterion: '', owner: '', cost: '', review: '' }, criteria: { outC: '', resultC: '', normal: '', missing: '', conflict: '' }, runs: [], level: 1, decision: '' });
       render();
       scrollToTop();
@@ -1512,6 +1552,19 @@ document.addEventListener('input', (event) => {
   if (!input) return;
   const type = input.dataset.input;
   if (type === 'office-task') { ui.office.draft = input.value; return; }
+  if (type === 'office-output') { ui.office.output = input.value; return; }
+  if (type.startsWith('office-c-')) {
+    const key = type.slice('office-c-'.length);
+    const office = store.state.office || {};
+    store.saveOffice({ contract: { ...(office.contract || {}), [key]: input.value.slice(0, 240) } }, { commit: false });
+    return;
+  }
+  if (type.startsWith('office-k-')) {
+    const key = type.slice('office-k-'.length);
+    const office = store.state.office || {};
+    store.saveOffice({ criteria: { ...(office.criteria || {}), [key]: input.value.slice(0, 240) } }, { commit: false });
+    return;
+  }
   if (type === 'needs-note') { ui.needs.note = input.value.slice(0, 140); return; }
   if (type === 'lead-name') { ui.lead.name = input.value.slice(0, 60); return; }
   if (type === 'lead-contact') { ui.lead.contact = input.value.slice(0, 80); return; }
@@ -1572,7 +1625,9 @@ window.addEventListener('hashchange', () => {
 });
 
 function renderPrivacy() {
-  const html = privacyBanner();
+  const route = parseRoute();
+  const compact = route.path === 'onboarding' && ui.onboarding.step === 0;
+  const html = privacyBanner({ compact });
   const main = document.querySelector('.app-main');
   let root = document.getElementById('privacy-root');
   if (!html) {
@@ -1593,7 +1648,7 @@ function renderPrivacy() {
     root = document.createElement('div');
     root.id = 'privacy-root';
   }
-  root.className = 'privacy-root privacy-root--inline';
+  root.className = compact ? 'privacy-root privacy-root--inline privacy-root--compact' : 'privacy-root privacy-root--inline';
   root.innerHTML = html;
   if (root.parentNode !== main) main.insertBefore(root, main.firstChild);
 }
@@ -1605,6 +1660,13 @@ function init() {
   renderPrivacy();
   initSync();
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || reloaded) return;
+      reloaded = true;
+      location.reload();
+    });
     navigator.serviceWorker.register('./sw.js').catch(() => { /* offline cache optional */ });
   }
 }
