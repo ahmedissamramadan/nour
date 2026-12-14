@@ -21,6 +21,10 @@ export function formatText(value = '') {
     .join('');
 }
 
+export function copyPrivacyNote() {
+  return '<p class="tiny-muted copy-privacy-note">اللي هتلزقه في ChatGPT أو أي أداة تانية بيخضع لشروطها. شيل الأسماء وبيانات التواصل والتفاصيل الخاصة، أو استخدم مثال وهمي.</p>';
+}
+
 export function renderBlocks(blocks = []) {
   return blocks.map((block) => {
     switch (block.type) {
@@ -50,7 +54,7 @@ export function renderBlocks(blocks = []) {
         return `<div class="code-block-wrap">
           <div class="code-block__head"><span>${formatText(block.label || 'قالب')}</span><button type="button" class="code-block__copy" data-action="copy-code" aria-label="نسخ القالب">نسخ</button></div>
           <pre class="code-block" dir="rtl"><code>${escapeHtml(block.text || '')}</code></pre>
-        </div>`;
+        </div>${copyPrivacyNote()}`;
       case 'steps':
         return `<ol class="rich-list rich-list--ordered">${(block.items || []).map((item) => `<li>${formatText(item)}</li>`).join('')}</ol>`;
       case 'rounds':
