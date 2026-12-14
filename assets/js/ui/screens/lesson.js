@@ -6,10 +6,14 @@ import {
 } from '../components.js';
 import { escapeAttr, formatText, renderBlocks } from '../../core/utils.js';
 
+// أرقام عربي هندي (١ ٢ ٣) موحّدة مع خطوات مكتب الوكلاء.
+const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+const arNum = (n) => String(n).replace(/[0-9]/g, (d) => AR_DIGITS[Number(d)]);
+
 function lessonHeader(lesson, index, total) {
   return appHeader({
     start: `<button type="button" class="icon-btn" data-action="lesson-exit" aria-label="رجوع">${icon('arrowRight', 20)}</button>`,
-    center: `<div class="header-center"><span class="header-kicker">الدرس ${lesson.order} من 3</span><strong>${formatText(lesson.title)}</strong></div>`,
+    center: `<div class="header-center"><span class="header-kicker">الدرس ${arNum(lesson.order)} من ${arNum(3)}</span><strong>${formatText(lesson.title)}</strong></div>`,
     end: xpPill(lesson.xp),
     className: 'app-header--focus'
   });
@@ -17,7 +21,7 @@ function lessonHeader(lesson, index, total) {
 
 function stepProgress(current, total) {
   return `<div class="lesson-progress">
-    <div class="lesson-progress__top"><span>خطوة ${current + 1} من ${total}</span><span>${Math.round(((current + 1) / total) * 100)}%</span></div>
+    <div class="lesson-progress__top"><span>خطوة ${arNum(current + 1)} من ${arNum(total)}</span><span>${arNum(Math.round(((current + 1) / total) * 100))}%</span></div>
     ${progressBar(current + 1, total, 'تقدم الدرس')}
   </div>`;
 }
@@ -110,14 +114,14 @@ function renderQuizStep(step, ui) {
   const correctCount = step.questions.filter((q) => answers[q.id] === q.correct).length;
   const score = Math.round((correctCount / step.questions.length) * 100);
   const tally = answeredCount
-    ? `${correctCount} من ${answeredCount} صح${answeredCount === step.questions.length ? ` · ${score}%` : ''}`
+    ? `${arNum(correctCount)} من ${arNum(answeredCount)} صح${answeredCount === step.questions.length ? ` · ${arNum(score)}%` : ''}`
     : 'لسه ما جاوبتش';
   return `<div class="lesson-step">
     <div class="lesson-step__head">
       <span class="step-badge step-badge--quiz">${icon('question', 15)} اختبار</span>
       <h2>${formatText(step.title)}</h2>
     </div>
-    <div class="quiz-meta"><span>${answeredCount}/${step.questions.length} إجابات</span><span>${tally}</span></div>
+    <div class="quiz-meta"><span>${arNum(answeredCount)}/${arNum(step.questions.length)} إجابات</span><span>${tally}</span></div>
     <div class="quiz-list">
       ${step.questions.map((q, qi) => {
         const answered = answers[q.id] !== undefined;
@@ -173,10 +177,10 @@ function lockedScreen(lesson) {
   const prev = LESSONS[lesson.order - 2];
   const main = `<section class="locked-screen">
     <div class="locked-screen__icon">${icon('lock', 34)}</div>
-    <p class="eyebrow">الدرس ${lesson.order}</p>
+    <p class="eyebrow">الدرس ${arNum(lesson.order)}</p>
     <h1>لسه مقفول</h1>
     <p>كمّل الدرس اللي قبله الأول، وبعدين هيفتح لك. الترتيب مدروس عشان كل درس يبني على اللي قبله.</p>
-    ${prev ? `<a class="btn btn--primary" href="#/lesson/${prev.id}">${icon('arrowRight', 17)} ارجع للدرس ${prev.order}</a>` : ''}
+    ${prev ? `<a class="btn btn--primary" href="#/lesson/${prev.id}">${icon('arrowRight', 17)} ارجع للدرس ${arNum(prev.order)}</a>` : ''}
     <a class="btn btn--ghost" href="#/home">الرحلة</a>
   </section>`;
   return appShell({ main, className: 'app-frame--focus' });
