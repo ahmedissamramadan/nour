@@ -1,5 +1,5 @@
 /* Artelligence · service worker for the offline demo. */
-const CACHE = 'nour-v0.13.0';
+const CACHE = 'nour-v0.14.0';
 const ASSETS = [
   './',
   './index.html',
@@ -15,6 +15,7 @@ const ASSETS = [
   './assets/css/brand.css',
   './assets/css/nour.css',
   './assets/css/office.css',
+  './assets/css/nour-tokens.css',
   './assets/fonts/NotoKufiArabic-Variable-arabic.woff2',
   './assets/fonts/NotoNaskhArabic-Variable-arabic.woff2',
   './assets/fonts/Inter-Variable-latin.woff2',
