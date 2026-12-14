@@ -1432,7 +1432,10 @@ function handleAction(actionEl, event) {
     case 'office-next': {
       const office = store.state.office;
       if (office.step === 1 && !office.chosen) { showToast('اختار مهمة الوكيل الأول.', 'warn'); return; }
-      store.saveOffice({ step: Math.min((Number(office.step) || 1) + 1, 6) });
+      const step = Number(office.step) || 1;
+      const sub = Number(office.sub) === 2 ? 2 : 1;
+      if (sub === 1 && (step === 2 || step >= 5)) { store.saveOffice({ sub: 2 }); render(); scrollToTop(); return; }
+      store.saveOffice({ step: Math.min(step + 1, 6), sub: 1 });
       render();
       scrollToTop();
       return;
@@ -1440,15 +1443,18 @@ function handleAction(actionEl, event) {
     case 'office-back': {
       const office = store.state.office;
       const step = Number(office.step) || 1;
-      if (step <= 1) { location.hash = '#/home'; return; }
-      store.saveOffice({ step: step - 1 });
+      const sub = Number(office.sub) === 2 ? 2 : 1;
+      if (step <= 1 && sub === 1) { location.hash = '#/home'; return; }
+      if (sub === 2) { store.saveOffice({ sub: 1 }); render(); scrollToTop(); return; }
+      const prev = Math.max(step - 1, 1);
+      store.saveOffice({ step: prev, sub: (prev === 2 || prev >= 5) ? 2 : 1 });
       render();
       scrollToTop();
       return;
     }
     case 'office-restart': {
       if (!window.confirm('هتبدأ وكيل جديد وتمسح عقد وسجل الوكيل الحالي. باقي تقدمك في نور مش هيتأثر. متأكد؟')) return;
-      store.saveOffice({ step: 1, tasks: [], chosen: '', contract: { role: '', job: '', sources: '', output: '', forbidden: '', escalate: '', criterion: '', owner: '', cost: '', review: '' }, criteria: { outC: '', resultC: '', normal: '', missing: '', conflict: '' }, runs: [], level: 1, decision: '' });
+      store.saveOffice({ step: 1, sub: 1, tasks: [], chosen: '', contract: { role: '', job: '', sources: '', output: '', forbidden: '', escalate: '', criterion: '', owner: '', cost: '', review: '' }, criteria: { outC: '', resultC: '', normal: '', missing: '', conflict: '' }, runs: [], level: 1, decision: '' });
       render();
       scrollToTop();
       showToast('مكتب فاضي. ابدأ من المهمة.', 'info');
