@@ -150,9 +150,10 @@ function officeCard(state) {
   const runs = office.runs || [];
   const hasContract = Boolean(office.contract?.role);
   const status = office.decision ? 'فيه قرار' : hasContract ? 'عقد مكتوب' : office.chosen ? 'مهمة مختارة' : 'لسه فاضي';
-  const meta = runs.length ? `${runs.length} مخرج مسجل` : 'ابدأ بتفكيك شغلك';
+  const ar = (n) => String(n).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
+  const meta = runs.length ? `${ar(runs.length)} مخرج مسجل` : 'ابدأ بتفكيك شغلك';
   return `<a class="office-home-card" href="#/office">
-    <span class="office-home-card__top"><span class="pill pill--soft">${icon('route', 14)} مكتب الوكلاء</span><span class="pill">${status}</span></span>
+    <span class="office-home-card__top"><span class="office-home-card__meta">${icon('route', 14)} مكتب الوكلاء</span><span class="pill">${status}</span></span>
     <strong>وكيل واحد، ست خطوات</strong>
     <p>عقد، معيار قبل التشغيل، سجل مراجعة، وقرار. من غير موديل جوّه التطبيق.</p>
     <span class="office-home-card__meta">${meta} ${icon('chevronLeft', 15)}</span>
