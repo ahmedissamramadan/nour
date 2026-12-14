@@ -57,6 +57,17 @@ function defaultState() {
     chat: {
       messages: []
     },
+    office: {
+      step: 1,
+      tasks: [],
+      chosen: '',
+      contract: { role: '', job: '', sources: '', output: '', forbidden: '', escalate: '', criterion: '', owner: '', cost: '', review: '' },
+      criteria: { outC: '', resultC: '', normal: '', missing: '', conflict: '' },
+      runs: [],
+      level: 1,
+      decision: '',
+      updatedAt: null
+    },
     events: [],
     gaps: [],
     flags: {
@@ -215,6 +226,13 @@ class Store {
     this.track('badge_awarded', { badgeId });
     this.save();
     return true;
+  }
+
+  saveOffice(patch = {}, { commit = true } = {}) {
+    this.state.office = { ...this.state.office, ...patch, updatedAt: Date.now() };
+    if (commit) this.commit();
+    else this.save();
+    return this.state.office;
   }
 
   getLevel() {
