@@ -1,7 +1,7 @@
 import { TASKS, TASK_BY_ID, IMPROVEMENTS } from '../../data/tasks.js';
 import { PERSONA } from '../../data/persona.js';
 import { appShell, appHeader, brandLockup, icon } from '../components.js';
-import { escapeAttr, formatText, whatsappUrl } from '../../core/utils.js';
+import { escapeAttr, formatText, whatsappUrl, copyPrivacyNote } from '../../core/utils.js';
 
 function startDots(screen) {
   return `<div class="step-dots start-header-dots" aria-label="خطوة ${screen} من 5">
@@ -102,6 +102,7 @@ function screenThree(state) {
     <div class="start-prompt-card">
       <pre class="start-prompt">${formatText(prompt)}</pre>
       <button type="button" class="btn btn--primary btn--lg" data-action="start-copy-prompt">${icon('copy', 18)} انسخ الطلب</button>
+      ${copyPrivacyNote()}
     </div>
     <ol class="start-steps">
       <li>افتح <a href="https://chatgpt.com" target="_blank" rel="noopener noreferrer">ChatGPT</a> من المتصفح، من غير تحميل.</li>
@@ -135,6 +136,7 @@ function screenFour(ui) {
         </div>
         <p class="start-improve__prompt">${formatText(item.prompt)}</p>
         <button type="button" class="btn btn--outline btn--small" data-action="start-copy-improvement" data-improvement-id="${escapeAttr(item.id)}">${icon('copy', 15)} انسخ</button>
+        ${copyPrivacyNote()}
       </div>`).join('')}
     </div>
 
