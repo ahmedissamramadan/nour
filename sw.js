@@ -1,5 +1,5 @@
 /* Artelligence · service worker for the offline demo. */
-const CACHE = 'nour-v0.12.3';
+const CACHE = 'nour-v0.13.0';
 const ASSETS = [
   './',
   './index.html',
@@ -14,6 +14,7 @@ const ASSETS = [
   './assets/css/overlays.css',
   './assets/css/brand.css',
   './assets/css/nour.css',
+  './assets/css/office.css',
   './assets/fonts/NotoKufiArabic-Variable-arabic.woff2',
   './assets/fonts/NotoNaskhArabic-Variable-arabic.woff2',
   './assets/fonts/Inter-Variable-latin.woff2',
@@ -65,7 +66,8 @@ const ASSETS = [
   './assets/js/ui/screens/profile.js',
   './assets/js/ui/screens/glossary.js',
   './assets/js/ui/screens/about.js',
-  './assets/js/ui/screens/book.js'
+  './assets/js/ui/screens/book.js',
+  './assets/js/ui/screens/office.js'
 ];
 
 self.addEventListener('install', (event) => {
