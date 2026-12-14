@@ -11,7 +11,7 @@ import {
   speak, stopSpeaking, supportsSynthesis, supportsRecognition, recognize, hasArabicVoice
 } from './core/speech.js';
 import {
-  copyText, escapeAttr, formatText, scrollToTop, truncate
+  copyText, escapeAttr, formatText, scrollToTop, truncate, copyPrivacyNote
 } from './core/utils.js';
 import { icon } from './ui/components.js';
 import { privacyBanner } from './ui/privacy.js';
@@ -307,6 +307,16 @@ function render({ preserveScroll = false, scrollChat = false } = {}) {
   const previousTop = previousMain?.scrollTop || 0;
   const route = parseRoute();
   app.innerHTML = screenFor(route);
+  app.querySelectorAll('[data-action^="copy-"], [data-action^="start-copy-"]').forEach((button) => {
+    const action = button.dataset.action;
+    const target = action === 'copy-code' ? button.closest('.code-block-wrap')
+      : action === 'copy-prompt' ? button.closest('.prompt-card')
+        : action === 'copy-answer' ? button.closest('.msg__actions')
+          : button;
+    if (target && !target.nextElementSibling?.classList.contains('copy-privacy-note')) {
+      target.insertAdjacentHTML('afterend', copyPrivacyNote());
+    }
+  });
   if (preserveScroll) {
     const main = document.querySelector('.app-main');
     if (main) main.scrollTop = previousTop;
