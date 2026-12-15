@@ -148,6 +148,17 @@ const GOODBYES = ['باي', 'bye', 'مع السلامه', 'مع السلامة',
 
 const COMPARE_MARKERS = ['الفرق بين', 'فرق بين', 'بيفرق', 'يفرق', 'ولا', 'vs', 'أفضل من', 'افضل من', 'أحسن من', 'احسن من', 'مقارنه', 'مقارنة', 'أيهما', 'ايهما'];
 
+// طلبات شغل يومية: الشات بيرد عليها بقالب جاهز (خطوات + طلب + مثال)،
+// مش برفض. كل مسار مربوط بمدخل معرفة فيه template.
+const REQUEST_MARKER = /(اكتبلي|اكتب لي|اكتب لى|اعمللي|اعمل لي|جهزلي|جهّزلي|عايز|عاوز|محتاج|ممكن تعمل|ساعدني|ابعتلي|اديني)/;
+
+// سؤال عن سن المستخدم نفسه (مش عن طفل): بيتوجه لمدخل التعلم في أي سن.
+const SELF_AGE = /(عندي|عندى|عمري|سنى|سني)\s*[0-9]{1,2}\s*(سنه|سنة|سنه)?/;
+const AGE_CHILD_CONTEXT = /(ابني|ابنى|بنتي|بنتى|طفل|اطفال|ولادي|عيالي|ابويا|امي|امى|اخويا|اختي)/;
+
+// سؤال عن رقم سعر محدد: بنقول صريح إننا مش بجاوب على أسعار.
+const PRICE_NUMBER_ASK = /(^|\s)(بكام|بكم)(\s|$)|(كام|كم)\s+(سعر|سعرها|سعره)|(سعر|اسعار|السعر)\s+(كام|ايه|إيه)|how much/i;
+
 export const RETRIEVAL_CONFIG = {
   k1: 1.4,
   b: 0.72,
@@ -561,6 +572,49 @@ function phishingResponse() {
   };
 }
 
+function detectWorkRequest(normalized) {
+  const marker = REQUEST_MARKER.test(normalized);
+  const has = (re) => re.test(normalized);
+  if (has(/(بوست|منشور|اعلان|كابشن|بروموشن)/) && marker) return 'task-sell';
+  if (has(/(اعتذار|اعتذر)/)) return 'task-reply';
+  if (has(/(^|\s)(رد|ارد)(\s|$)/) && marker) return 'task-reply';
+  if (has(/(سي في|سيره ذاتيه|cv|resume)/) && marker) return 'task-cv';
+  if (has(/(عقد|شروط|فاتوره|ورقه)/) && marker) return 'task-doc';
+  if (has(/(فكره|بيتش|pitch)/) && marker) return 'task-idea';
+  if (has(/(فريلانس|فري لانس|خمسات|فايفر|مستقل|شغل حر|freelance)/)) return 'freelance-work';
+  if (has(/(اتعلم|تعلم)/) && has(/(ابدا|من الصفر|ابتد)/)) return 'start-learning';
+  return null;
+}
+
+function detectSelfAgeQuestion(normalized) {
+  if (!SELF_AGE.test(normalized)) return false;
+  if (AGE_CHILD_CONTEXT.test(normalized)) return false;
+  return /(اتعلم|تعلم|اقدر|ممكن|ينفع|ابدا)/.test(normalized);
+}
+
+function directAnswer(entryId, query, extra = {}) {
+  const entry = getEntry(entryId);
+  if (!entry) return null;
+  const retrieval = { confidence: 'high', top: [{ entry, score: 9, matched: [], anchor: true, coverage: 1 }] };
+  return { ...composeAnswer(entry, retrieval, query), ...extra };
+}
+
+function priceResponse(query) {
+  const base = directAnswer('cost', query);
+  if (!base) return null;
+  return {
+    ...base,
+    intent: 'price',
+    text: 'مش بجاوب على أسعار. الأرقام بتتغير كل شوية، ومش هخترعها لك.',
+    bullets: [
+      'الأسعار الرسمية في صفحة كل أداة، والخطط المجانية غير تكلفة الـAPI.',
+      'لو بتقرر تشتري، قارن الرقم من الصفحة الرسمية قبل الدفع.',
+      'اسألني عن حاجة تانية: ميناسبة الأداة لشغلك، أو إزاي تقلل الاستخدام.'
+    ],
+    caution: 'الرقم اللي في دماغك من فيديو قديم ممكن يكون غلط. راجع الصفحة الرسمية.'
+  };
+}
+
 function detectOutOfScope(query) {
   const normalized = normalize(query);
   if (AI_SCOPE_HINT.test(normalized)) return null;
@@ -722,7 +776,7 @@ function composeAnswer(entry, retrieval, query) {
   const normalized = normalize(query);
   const wantsSteps = /ازاي|كيف|خطوات|ابدء|ابدا|start|how/.test(normalized);
   const bullets = (entry.details || []).slice(0, wantsSteps ? 3 : 4);
-  const steps = wantsSteps ? (entry.steps || []).slice(0, 5) : [];
+  const steps = wantsSteps || entry.template ? (entry.steps || []).slice(0, 5) : [];
   return {
     kind: 'answer',
     intent: 'answer',
@@ -734,6 +788,7 @@ function composeAnswer(entry, retrieval, query) {
     related: relatedFor(entry),
     caution: entry.caution || (entry.category === 'tools' ? 'الميزات والأسعار بتتغير؛ راجع المصدر الرسمي.' : ''),
     entryId: entry.id,
+    template: entry.template || null,
     top: retrieval.top.map((item) => ({ id: item.entry.id, title: item.entry.title, score: item.score, matched: item.matched }))
   };
 }
@@ -743,16 +798,21 @@ function refusalResponse(retrieval) {
     .filter((item) => item.anchor && item.score >= RETRIEVAL_CONFIG.relatedMinScore && item.coverage >= RETRIEVAL_CONFIG.relatedMinCoverage)
     .slice(0, 3);
   const related = relatedItems.map((item) => item.entry.title);
+  const nearest = relatedItems.find((item) => item.entry.template)?.entry || null;
   const bullets = [
     'افتح ChatGPT أو Gemini، وابدأ سؤالك بالسياق: أنا في مصر، وعايز كذا، واللي عندي كذا.',
     'لو الإجابة هتستخدمها في شغل أو فلوس، راجعها من مصدر رسمي الأول.'
   ];
-  if (related.length) bullets.push(`يمكن تقصد: ${related.join(' · ')}`);
+  if (related.length) bullets.push(`أقرب حاجة عندي: ${related.join(' · ')}`);
   return {
     kind: 'refusal',
     intent: 'refusal',
     confidence: 'low',
-    text: 'مش عندي الإجابة، بس جرب كده.',
+    text: related.length ? 'مش عندي الإجابة على ده بالنص. بس أقرب حاجة عندي ممكن تفيدك:' : 'مش عندي الإجابة، بس جرب كده.',
+    relatedLabel: 'أقرب حاجة عندي',
+    cta: nearest?.template?.cardId
+      ? { label: 'جهّز الطلب', cardId: nearest.template.cardId }
+      : { label: 'اختار مهمة من شغلك', href: '#/start' },
     bullets,
     steps: [
       'انسخ سؤالك والصقه في الأداة مع السياق.',
@@ -795,6 +855,27 @@ export function answer(query) {
   // أسئلة خارج نطاق المساعد (أسعار العملات/الطقس/نتائج المباريات/الواي فاي).
   const scope = detectOutOfScope(raw);
   if (scope) return outOfScopeResponse(scope);
+
+  const normalizedRaw = normalize(raw);
+
+  // سؤال عن رقم سعر: رد صريح إننا مش بجاوب على أسعار، بدل تعريف عام.
+  if (PRICE_NUMBER_ASK.test(normalizedRaw)) {
+    const price = priceResponse(raw);
+    if (price) return price;
+  }
+
+  // سؤال عن سن المستخدم نفسه: مدخل التعلم في أي سن، مش مدخل الأطفال.
+  if (detectSelfAgeQuestion(normalizedRaw)) {
+    const age = directAnswer('learn-any-age', raw);
+    if (age) return age;
+  }
+
+  // طلب شغل يومي (بوست، رد، سي في، ورقة، فكرة، فريلانس): رد بقالب جاهز.
+  const work = detectWorkRequest(normalizedRaw);
+  if (work) {
+    const res = directAnswer(work, raw);
+    if (res) return res;
+  }
 
   const retrieval = retrieve(raw, { limit: 5 });
 
