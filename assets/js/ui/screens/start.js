@@ -1,4 +1,4 @@
-import { TASKS, TASK_BY_ID, IMPROVEMENTS } from '../../data/tasks.js';
+import { TASKS, TASK_BY_ID, IMPROVEMENTS, EXAMPLE_EDITS } from '../../data/tasks.js';
 import { PERSONA } from '../../data/persona.js';
 import { appShell, appHeader, brandLockup, icon } from '../components.js';
 import { escapeAttr, formatText, whatsappUrl, copyPrivacyNote } from '../../core/utils.js';
@@ -90,41 +90,52 @@ function screenTwo(state, ui) {
   </section>`;
 }
 
-function screenThree(state) {
+function screenThree(state, ui) {
   const task = TASK_BY_ID[state.profile.task.id];
-  const prompt = task.request({
-    choices: state.profile.task.choices || {},
-    text: state.profile.task.text || ''
-  });
-  return `<section class="onboard start-screen start-screen--prompt">
-    <p class="eyebrow">الطلب جاهز</p>
-    <h1>انسخ دي، والصقها في ChatGPT</h1>
-    <div class="start-prompt-card">
-      <pre class="start-prompt">${formatText(prompt)}</pre>
-      <button type="button" class="btn btn--primary btn--lg" data-action="start-copy-prompt">${icon('copy', 18)} انسخ الطلب</button>
+  const choices = state.profile.task.choices || {};
+  const text = state.profile.task.text || '';
+  const edit = ui.start.edit || '';
+  const example = task.example({ choices, text, edit });
+  const prompt = task.request({ choices, text });
+  return `<section class="onboard start-screen start-screen--ready">
+    <p class="eyebrow">الرد جاهز</p>
+    <h1>ده رد جاهز، مش مثال</h1>
+    <p class="start-lead">مبني على اختياراتك انت. بدّل كلمة واحدة لو مش عاجبك، وبعدها استخدمه على طول.</p>
+
+    <div class="start-example-card">
+      <pre class="start-example" data-start-example>${formatText(example)}</pre>
+      <div class="start-edits" role="group" aria-label="عدّل كلمة واحدة">
+        <span class="start-edits__label">عدّل كلمة واحدة:</span>
+        ${EXAMPLE_EDITS.map((item) => `<button type="button" class="chip ${edit === item.id ? 'is-selected' : ''}" data-action="start-edit-example" data-edit-id="${escapeAttr(item.id)}" aria-pressed="${edit === item.id ? 'true' : 'false'}">${formatText(item.label)}</button>`).join('')}
+      </div>
+      <button type="button" class="btn btn--primary btn--lg" data-action="start-copy-example">${icon('copy', 18)} انسخ الرد</button>
       ${copyPrivacyNote()}
     </div>
-    <ol class="start-steps">
-      <li>افتح <a href="https://chatgpt.com" target="_blank" rel="noopener noreferrer">ChatGPT</a> من المتصفح، من غير تحميل.</li>
-      <li>الصق الطلب واضغط Enter.</li>
-      <li>ارجع هنا، وحط اللي طلعلك في الشاشة الجاية.</li>
-    </ol>
-    <p class="start-hint">ChatGPT مجاني من المتصفح. لو عندك Gemini، نفس الطلب بيشتغل.</p>
+
+    <p class="start-hint">في أقواس [زي كده]؟ دي حاجات لازم تكتبها من عندك. مش بنخترع أرقام ولا مواعيد.</p>
+
+    <details class="start-prompt-details">
+      <summary>${icon('edit', 15)} الطلب اللي بنى الرد ده</summary>
+      <pre class="start-prompt">${formatText(prompt)}</pre>
+      <button type="button" class="btn btn--outline btn--small" data-action="start-copy-prompt">${icon('copy', 15)} انسخ الطلب</button>
+      <p class="start-hint">لو حبيت، الصقه في ChatGPT أو Gemini وشوف رد تاني. ده اختياري، ومش شرط تكمل.</p>
+    </details>
+
     <div class="start-actions">
-      <button type="button" class="btn btn--primary btn--lg" data-action="start-refine">عملت كده، رجعني</button>
-      <button type="button" class="btn btn--ghost" data-action="start-refine">مش عايز أفتح أداة دلوقتي</button>
+      <button type="button" class="btn btn--primary btn--lg" data-action="start-refine">خلاص، كمّل</button>
+      <button type="button" class="btn btn--ghost" data-action="start-back">${icon('chevronRight', 17)} رجوع</button>
     </div>
   </section>`;
 }
 
 function screenFour(ui) {
   return `<section class="onboard start-screen start-screen--refine">
-    <p class="eyebrow">التحسين</p>
-    <h1>اللي طلعلك، خلّيه أحسن</h1>
-    <p class="start-lead">أول رد مش النهاية. عادةً محتاج تعديل واحد أو اتنين.</p>
+    <p class="eyebrow">لو عايز تحسّنه</p>
+    <h1>خطوة زيادة، لو محتاجها</h1>
+    <p class="start-lead">الرد اللي عندك ينفع زي ما هو. لو عايز تجرّب تعديل، دي ٣ طلبات صغيرة.</p>
 
     <label class="field" for="start-output">
-      <span class="field__label">الصق اللي طلعلك (اختياري)</span>
+      <span class="field__label">عندك رد تاني عايز تظبطه؟ (اختياري)</span>
       <textarea class="input textarea" id="start-output" rows="4" data-input="start-output" placeholder="الصق الرد هنا">${escapeAttr(ui.start.output || '')}</textarea>
     </label>
 
@@ -147,7 +158,7 @@ function screenFour(ui) {
   </section>`;
 }
 
-function screenFive(state) {
+function screenFive(state, ui) {
   const task = TASK_BY_ID[state.profile.task.id];
   const supportHref = whatsappUrl(
     PERSONA.support.whatsapp,
@@ -164,11 +175,11 @@ function screenFive(state) {
 
     <div class="start-done-lines">
       <div><span>${icon('check', 15)}</span> اخترت مهمتك</div>
-      <div><span>${icon('check', 15)}</span> جهّزت الطلب بنفسك</div>
-      <div><span>${icon('check', 15)}</span> عدّلت الناتج مرة</div>
+      <div><span>${icon('check', 15)}</span> جهّزت رد ينفع تستخدمه</div>
+      <div><span>${icon('check', 15)}</span> ${ui.start.edit ? 'عدّلت كلمة واحدة في الرد' : 'عرفت تعدّل فيه لو احتجت'}</div>
     </div>
 
-    <p class="start-done-note">اللي عملته ده هو الدرس الأول والتاني والتالت، في ٣ دقايق. الفرق إنك عملته قبل ما تسمع عنه.</p>
+    <p class="start-done-note">اللي عملته ده أهم حاجة في التعلم: مهمة حقيقية، ونتيجة تقدر تستخدمها. الدرس الأول هيفسّرك ليه الطلب ده اشتغل، في ٥ دقايق.</p>
 
     <div class="start-actions">
       <a class="btn btn--primary btn--lg" href="#/lesson/ai-basics" data-action="start-open-lesson">افهم ليه اشتغل (٥ دقايق) ${icon('chevronLeft', 18)}</a>
@@ -184,9 +195,9 @@ export function renderStart(state, ui) {
   const screen = task ? (ui.start.screen || 1) : 1;
   const header = startHeader(screen);
   const main = screen === 2 && task ? screenTwo(state, ui)
-    : screen === 3 && task ? screenThree(state)
+    : screen === 3 && task ? screenThree(state, ui)
       : screen === 4 && task ? screenFour(ui)
-        : screen === 5 && task ? screenFive(state)
+        : screen === 5 && task ? screenFive(state, ui)
           : screenOne(state, ui);
   return appShell({ header, main, className: 'app-frame--focus app-frame--onboard app-frame--start' });
 }
