@@ -114,10 +114,10 @@ export function sourceChips(sources = []) {
   </div>`;
 }
 
-export function relatedChips(related = []) {
+export function relatedChips(related = [], label = '') {
   if (!related.length) return '';
   return `<div class="related-row">
-    <span class="related-row__label">${icon('spark', 14)} كمان:</span>
+    <span class="related-row__label">${icon('spark', 14)} ${formatText(label || 'كمان:')}</span>
     ${related.map((item) => `<button type="button" class="chip chip--suggest" data-action="ask" data-question="${escapeAttr(item.title)}">${formatText(item.title)}</button>`).join('')}
   </div>`;
 }
@@ -191,14 +191,14 @@ export function bookRewardCard(rw) {
   if (rw.mode === 'sell') {
     body = `<p>الكتاب بقى متاح.</p>${rw.sellUrl ? `<a class="btn btn--primary btn--small" href="${escapeAttr(safeUrl(rw.sellUrl))}" target="_blank" rel="noopener noreferrer">اطلب الكتاب</a>` : ''}`;
   } else if (rw.redeemed) {
-    body = `<p>كتابك اتفتح. كودك:</p><p class="reward-code" dir="ltr">${escapeAttr(rw.code)}</p><p class="tiny-muted">احتفظ بالكود. هنبعتلك الكتاب أو الرابط أول ما يجهز.</p>${link}`;
+    body = `<p>كودك محفوظ:</p><p class="reward-code" dir="ltr">${escapeAttr(rw.code)}</p><p class="tiny-muted">الكتاب لسه بيتجهز. الكود ده بيفضل باسمك، وهتلاقي الكتاب هنا أول ما ينزل.</p>${link}`;
   } else if (rw.unlocked) {
-    body = `<p>وصلت للحد المطلوب. الكتاب بتاعك.</p><button type="button" class="btn btn--primary btn--block" data-action="book-redeem">${icon('award', 16)} افتح الكتاب (redeem)</button>`;
+    body = `<p>وصلت للحد المطلوب. الكتاب لسه بيتجهز، بس تقدر تحفظ كودك دلوقتي.</p><button type="button" class="btn btn--primary btn--block" data-action="book-redeem">${icon('award', 16)} احفظ كودي</button>`;
   } else {
-    body = `<p>الكتاب مقفول. باقي <strong>${rw.left}</strong> نقطة لفتحه.</p>`;
+    body = `<p>الكتاب لسه بيتجهز. باقي <strong>${rw.left}</strong> نقطة، والكود بيتحفظ باسمك أول ما توصل.</p>`;
   }
   return `<section class="reward-card ${rw.unlocked || rw.redeemed ? 'is-open' : ''}">
-    <div class="reward-card__head"><span>${icon(rw.unlocked || rw.redeemed ? 'award' : 'lock', 18)}</span><strong>مكافأة الكتاب</strong><small>${rw.xp}/${rw.threshold} XP</small></div>
+    <div class="reward-card__head"><span>${icon(rw.unlocked || rw.redeemed ? 'award' : 'lock', 18)}</span><strong>مكافأة الكتاب</strong><small>${rw.xp}/${rw.threshold} نقطة</small></div>
     <div class="reward-bar" aria-hidden="true"><span style="width:${rw.pct}%"></span></div>
     ${body}
   </section>`;
