@@ -1,5 +1,5 @@
 /* Artelligence · service worker for the offline demo. */
-const CACHE = 'nour-v0.15.0';
+const CACHE = 'nour-v0.16.0';
 const ASSETS = [
   './',
   './index.html',
@@ -26,12 +26,6 @@ const ASSETS = [
   './assets/fonts/Inter-Variable-latin.woff2',
   './assets/fonts/PlusJakartaSans-Variable-latin.woff2',
   './assets/fonts/DejaVuSansMono-latin.woff2',
-  './assets/audio/welcome.mp3',
-  './assets/audio/lesson1.mp3',
-  './assets/audio/lesson2.mp3',
-  './assets/audio/lesson3.mp3',
-  './assets/audio/mission.mp3',
-  './assets/audio/ask-ahmed.mp3',
   './assets/icons/icon-32.png',
   './assets/icons/icon-48.png',
   './assets/icons/icon-180.png',
@@ -48,6 +42,7 @@ const ASSETS = [
   './assets/js/core/speech.js',
   './assets/js/core/utils.js',
   './assets/js/data/knowledge.js',
+  './assets/js/data/knowledge-work.js',
   './assets/js/data/lessons.js',
   './assets/js/data/tasks.js',
   './assets/js/data/tools.js',
@@ -76,6 +71,8 @@ const ASSETS = [
   './assets/js/ui/screens/office.js'
 ];
 
+// الصوت مش بيتحمّل مع أول فتح (حوالي ١.٦ ميجا). بيتخزن أول مرة يتشغّل،
+// وبعدها بيشتغل أوفلاين عادي من نفس الـcache.
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE)
