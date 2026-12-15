@@ -141,7 +141,9 @@
   z-index: 5;
 }
 .lesson-footer .btn { width: 100%; }
-.lesson-footer__hint { text-align: center; font-size: 10.5px; color: var(--muted); margin-bottom: 5px; }
+.lesson-footer__hint { text-align: center; font-size: 12px; line-height: 1.5; color: var(--ink-2); margin-bottom: 6px; }
+/* الفوتر بيلزق تحت، فلازم مساحة في آخر المحتوى عشان آخر اختيار يوصل فوقه */
+.app-frame--lesson .app-main { padding-bottom: 140px; }
 
 /* ---------- Reward ---------- */
 .app-frame--reward { background: radial-gradient(520px 380px at 50% 0%, var(--gold-soft), transparent 68%), var(--bg); }
