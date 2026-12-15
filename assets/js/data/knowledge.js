@@ -2,6 +2,8 @@
 // المصادر للاقتباس والتحقق، وليست نسخًا لنصوصها.
 // آخر مراجعة عامة: نوفمبر 2026.
 
+import { WORK_ENTRIES } from './knowledge-work.js';
+
 const S = {
   openai: { title: 'OpenAI · الموقع الرسمي', url: 'https://openai.com/', publisher: 'OpenAI', last_verified: '2026-11' },
   openaiHelp: { title: 'OpenAI Help Center', url: 'https://help.openai.com/', publisher: 'OpenAI', last_verified: '2026-11' },
@@ -1048,5 +1050,8 @@ export const KNOWLEDGE = [
     last_verified: '2026-11'
   }
 ];
+
+// مداخل طلبات الشغل اليومية (كروت أول ٣ دقايق): خطوات + طلب جاهز + مثال.
+KNOWLEDGE.push(...WORK_ENTRIES);
 
 export const KNOWLEDGE_BY_ID = Object.fromEntries(KNOWLEDGE.map((entry) => [entry.id, entry]));
