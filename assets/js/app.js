@@ -42,7 +42,7 @@ const defaultMissionDraft = () => ({
 
 const ui = {
   onboarding: { step: 0, edit: false, draft: { name: '', goal: '', level: '', usage: [], style: '' }, voice: true },
-  start: { screen: 1, text: '', output: '' },
+  start: { screen: 1, text: '', output: '', edit: '' },
   needs: { active: false, step: 0, answers: {}, note: '' },
   lead: { name: '', method: 'whatsapp', contact: '', consent: false },
   lesson: { id: null, stepIndex: 0, taskAnswer: null, quizAnswers: {}, quizPercent: 0, reward: false, rewardXp: 0, review: false },
@@ -315,6 +315,7 @@ function render({ preserveScroll = false, scrollChat = false } = {}) {
   renderPrivacy();
   app.querySelectorAll('[data-action^="copy-"], [data-action^="start-copy-"]').forEach((button) => {
     const action = button.dataset.action;
+    if (action === 'copy-template') return;
     const target = action === 'copy-code' ? button.closest('.code-block-wrap')
       : action === 'copy-prompt' ? button.closest('.prompt-card')
         : action === 'copy-answer' ? button.closest('.msg__actions')
@@ -848,6 +849,7 @@ function handleAction(actionEl, event) {
       store.beginTask(task);
       ui.start.text = '';
       ui.start.output = '';
+      ui.start.edit = '';
       ui.start.screen = 2;
       lastRouteKey = 'start/';
       render();
@@ -865,6 +867,7 @@ function handleAction(actionEl, event) {
       store.saveTaskDraft({ text: freeText });
       ui.start.text = freeText;
       ui.start.output = '';
+      ui.start.edit = '';
       ui.start.screen = 2;
       lastRouteKey = 'start/';
       render();
@@ -913,6 +916,40 @@ function handleAction(actionEl, event) {
       copyText(text).then((ok) => showToast(ok ? 'تم نسخ الطلب. الصقه في الأداة.' : 'تعذر النسخ. جرّب تحدد النص يدويًا.', ok ? 'success' : 'warn'));
       return;
     }
+    case 'start-edit-example': {
+      ui.start.edit = actionEl.dataset.editId || '';
+      render({ preserveScroll: true });
+      return;
+    }
+    case 'start-copy-example': {
+      const text = document.querySelector('[data-start-example]')?.textContent || '';
+      if (!text) return;
+      copyText(text).then((ok) => showToast(ok ? 'تم نسخ الرد. عدّله على مزاجك.' : 'تعذر النسخ. جرّب تحدد النص يدويًا.', ok ? 'success' : 'warn'));
+      return;
+    }
+    case 'copy-template': {
+      const block = actionEl.closest('.msg-template');
+      const wantsPrompt = actionEl.dataset.copy === 'prompt';
+      const text = wantsPrompt
+        ? block?.querySelector('.msg-template__prompt pre')?.textContent || ''
+        : block?.querySelector('[data-template-example]')?.textContent || '';
+      if (!text) return;
+      copyText(text).then((ok) => showToast(ok ? 'تم النسخ.' : 'تعذر النسخ. جرّب تحدد النص يدويًا.', ok ? 'success' : 'warn'));
+      return;
+    }
+    case 'start-from-card': {
+      const task = TASK_BY_ID[actionEl.dataset.cardId];
+      if (!task) return;
+      store.beginTask(task);
+      ui.start = { screen: 2, text: '', output: '', edit: '' };
+      if (parseRoute().path === 'start') {
+        lastRouteKey = 'start/';
+        render();
+      } else {
+        location.hash = '#/start';
+      }
+      return;
+    }
     case 'start-refine': {
       captureStartTexts();
       ui.start.screen = 4;
@@ -951,7 +988,7 @@ function handleAction(actionEl, event) {
     }
     case 'start-another': {
       store.clearTask();
-      ui.start = { screen: 1, text: '', output: '' };
+      ui.start = { screen: 1, text: '', output: '', edit: '' };
       if (parseRoute().path === 'start') {
         lastRouteKey = 'start/';
         render();
