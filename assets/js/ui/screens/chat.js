@@ -1,4 +1,5 @@
 import { PERSONA } from '../../data/persona.js';
+import { TASK_BY_ID } from '../../data/tasks.js';
 import { answer, indexStats } from '../../core/rag.js';
 import {
   appShell, appHeader, avatar, icon, sourceChips, relatedChips, disclosureNote
@@ -60,6 +61,26 @@ function voiceNoteInline(note) {
   </div>`;
 }
 
+function templateBlock(msg) {
+  const template = msg.template;
+  if (!template) return '';
+  const task = template.cardId ? TASK_BY_ID[template.cardId] : null;
+  const choices = template.choices || {};
+  const prompt = template.prompt || (task ? task.request({ choices, text: '' }) : '');
+  const example = template.example || (task ? task.example({ choices }) : '');
+  if (!example) return '';
+  return `<div class="msg-template">
+    <div class="msg-template__head">${icon('spark', 15)} جاهز تستخدمه</div>
+    <pre class="msg-template__body" data-template-example>${formatText(example)}</pre>
+    <div class="msg-template__actions">
+      <button type="button" class="btn btn--outline btn--small" data-action="copy-template">${icon('copy', 15)} انسخ المثال</button>
+      ${prompt ? `<button type="button" class="btn btn--ghost btn--small" data-action="copy-template" data-copy="prompt">${icon('copy', 15)} انسخ الطلب</button>` : ''}
+    </div>
+    ${prompt ? `<details class="msg-template__prompt"><summary>الطلب الجاهز</summary><pre>${formatText(prompt)}</pre></details>` : ''}
+    ${template.cardId ? `<button type="button" class="btn btn--primary btn--block" data-action="start-from-card" data-card-id="${escapeAttr(template.cardId)}">${icon('chevronLeft', 16)} جهّزه على اختياراتك</button>` : ''}
+  </div>`;
+}
+
 function feedbackRow(msg) {
   return `<div class="msg__actions">
     <button type="button" class="msg-action ${msg.feedback === 'up' ? 'is-active' : ''}" data-action="feedback" data-msg-id="${msg.id}" data-value="up" aria-label="إجابة مفيدة">${icon('check', 15)} <span>مفيدة</span></button>
@@ -116,10 +137,13 @@ function answerBody(msg) {
     ${msg.steps?.length ? `<div class="msg__steps-label">خطوات عملية</div><ol class="msg__steps">${msg.steps.map((item) => `<li>${formatText(item)}</li>`).join('')}</ol>` : ''}
     ${msg.caution ? `<div class="msg__caution">${icon('info', 14)} ${formatText(msg.caution)}</div>` : ''}
     ${msg.sources?.length ? sourceChips(msg.sources) : ''}
-    ${msg.related?.length ? relatedChips(msg.related) : ''}
+    ${msg.related?.length ? relatedChips(msg.related, msg.relatedLabel) : ''}
     ${msg.suggestions?.length && msg.kind !== 'safety' ? `<div class="msg__suggestions"><span>جرّب:</span>${msg.suggestions.slice(0, 4).map((q) => `<button type="button" class="chip chip--suggest" data-action="ask" data-question="${escapeAttr(q)}">${formatText(q)}</button>`).join('')}</div>` : ''}
     ${isNonAnswer ? '' : whyPanel(msg)}
   </div>
+  ${templateBlock(msg)}
+  ${msg.cta?.cardId ? `<button type="button" class="btn btn--primary btn--block" data-action="start-from-card" data-card-id="${escapeAttr(msg.cta.cardId)}">${icon('chevronLeft', 16)} ${formatText(msg.cta.label || 'جهّز الطلب')}</button>` : ''}
+  ${msg.cta?.href ? `<a class="btn btn--primary btn--block" href="${escapeAttr(msg.cta.href)}">${icon('chevronLeft', 16)} ${formatText(msg.cta.label || 'ابدأ')}</a>` : ''}
   ${isNonAnswer ? '' : feedbackRow(msg)}
   ${msg.askAhmed ? `<button type="button" class="ask-ahmed-btn" data-action="queue-ahmed">${icon('mic', 15)} ابعت سؤالك لأحمد</button>` : ''}
   ${msg.support || isRefusal || isOutOfScope ? humanSupportCta() : ''}`;
